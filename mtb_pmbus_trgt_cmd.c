@@ -675,6 +675,44 @@ mtb_pmbus_status_t mtb_pmbus_cmd_wr_protect(mtb_pmbus_stc_t *inst, uint32_t code
 }
 
 
+void mtb_pmbus_cmd_wr_byte_event_enable_disable_isr(mtb_pmbus_stc_t *inst, uint32_t code, bool status)
+{
+    uint32_t code_tmp = code;
+    mtb_pmbus_stc_config_cmd_t *cmd_table_ptr = NULL;
+    mtb_pmbus_cmd_lookup_tbl_t *cmd_lookup_tbl = NULL;
+
+    mtb_pmbus_int_get_table(inst, &code_tmp, &cmd_table_ptr, &cmd_lookup_tbl);
+
+    if (status)
+    {
+        cmd_lookup_tbl[code_tmp].flags &= (uint8_t)(~MTB_PMBUS_CMD_FLAG_NO_WR_BYTE_EVT);
+    }
+    else
+    {
+        cmd_lookup_tbl[code_tmp].flags |= MTB_PMBUS_CMD_FLAG_NO_WR_BYTE_EVT;
+    }
+}
+
+
+mtb_pmbus_status_t mtb_pmbus_cmd_wr_byte_event_enable_disable(mtb_pmbus_stc_t *inst, uint32_t code, bool status)
+{
+    mtb_pmbus_status_t ret_status;
+
+    CY_ASSERT(NULL != inst);
+
+    /* Check if requested data is valid */
+    ret_status = mtb_pmbus_int_cmd_arg_is_valid(inst, code, MTB_PMBUS_NO_PAGE_PHASE, MTB_PMBUS_NO_PAGE_PHASE, 0U, true);
+    if (ret_status == MTB_PMBUS_STATUS_SUCCESS)
+    {
+        inst->cfg->hw_config->disable_hw_irq_callback();
+        mtb_pmbus_cmd_wr_byte_event_enable_disable_isr(inst, code, status);
+        inst->cfg->hw_config->enable_hw_irq_callback();
+    }
+
+    return ret_status;
+}
+
+
 mtb_pmbus_status_t mtb_pmbus_cmd_all_wr_protect(mtb_pmbus_stc_t *inst, bool status)
 {
     mtb_pmbus_status_t ret_status = MTB_PMBUS_STATUS_SUCCESS;

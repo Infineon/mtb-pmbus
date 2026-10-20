@@ -177,6 +177,7 @@
   <ParamBool id='pagePlusReadCmdEna'  name='PAGE_PLUS_READ (0x06)'  group='Configurator General/Implemented Commands' default='`${pagesEnaInt}`'  visible='`${intConfig}`' editable='`${pagesEnaInt}`' desc='Enable the PAGE_PLUS_READ (0x06) command' />
   <ParamBool id='p2PlusWriteCmdEna'   name='P2_PLUS_WRITE (0x09)'   group='Configurator General/Implemented Commands' default='`${pagesEnaInt &amp;&amp; phasesEnaInt}`' visible='`${intConfig}`' editable='`${pagesEnaInt &amp;&amp; phasesEnaInt}`' desc='Enable the P2_PLUS_WRITE (0x09) command' />
   <ParamBool id='p2PlusReadCmdEna'    name='P2_PLUS_READ (0x0A)'    group='Configurator General/Implemented Commands' default='`${pagesEnaInt &amp;&amp; phasesEnaInt}`'  visible='`${intConfig}`' editable='`${pagesEnaInt &amp;&amp; phasesEnaInt}`' desc='Enable the P2_PLUS_READ (0x0A) command' />
+  <ParamBool id='smbalertMaskCmdEna'  name='SMBALERT_MASK (0x1B)'   group='Configurator General/Implemented Commands' default='`${pmbusEna &amp;&amp; smbalertEna}`'  visible='`${intConfig}`' editable='`${pmbusEna &amp;&amp; smbalertEna}`' desc='Enable the SMBALERT_MASK (0x1B) command' />
 
   <!-- External Tool Interface for Standard Command Table Code Generation -->
   <Repeat count='$PMBUS_STD_CMD_MAX'>
@@ -263,6 +264,7 @@
   <ParamBool id='ctoImplCmdPagePlusRead' name='Implement CMD PAGE_PLUS_READ' group='Configurator General/Compile Time Options' default='true' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='Enable or disable the automatic response to the PAGE_PLUS_READ (0x06) command.' />
   <ParamBool id='ctoImplCmdP2PlusWrite' name='Implement CMD P2_PLUS_WRITE' group='Configurator General/Compile Time Options' default='true' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='Enable or disable the automatic response on P2_PLUS_WRITE (0x09) command.' />
   <ParamBool id='ctoImplCmdP2PlusRead' name='Implement CMD P2_PLUS_READ' group='Configurator General/Compile Time Options' default='true' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='Enable or disable automatic response to the P2_PLUS_READ (0x0A) command.' />
+  <ParamBool id='ctoImplCmdSmbalertMask' name='Implement CMD SMBALERT_MASK' group='Configurator General/Compile Time Options' default='true' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='Enable or disable automatic response to the SMBALERT_MASK (0x1B) command.' />
   <ParamBool id='ctoImplCmdPageSelAdv' name='Page Selection Advanced' group='Configurator General/Compile Time Options' default='false' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='When enabled, the application can control the page selection initiated by the controller via the callback for all page-related commands.' />
   <ParamBool id='ctoImplCmdPhaseSelAdv' name='Phase Selection Advanced' group='Configurator General/Compile Time Options' default='false' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='When enabled, the application can control the phase selection initiated by the controller via the callback for all phase-related commands.' />
   <ParamBool id='ctoTrgtHNP' name='Target Host Notify Protocol' group='Configurator General/Compile Time Options' default='false' visible='`${isFirstInstance &amp;&amp; intConfig}`' editable='true' desc='Enable or disable Host Notify Protocol.' />
@@ -316,6 +318,10 @@
     <ParamString id='scbClkRes' name='scbClkRes' group='I2C HW' default='`${getOrDefault(getBlockFromSignal(makeId("i2c_hw", "clock_scb_en[0]")), "")}`' visible='`${debug}`' editable='false' desc='' />
     <ParamRange templateId='i2c_hw' id='scbClkHz' name='scbClkHz' group='I2C HW' default='`${getExposedMember(getBlockFromSignal("clock_scb_en[0]"), "frequency")}`' min='1' max='200000000' resolution='1' visible='false' editable='false' desc='SCB clock frequency in kHz' />
     <ParamString templateId='i2c_hw' id='ClkFreq' name='Clock Frequency' group='I2C HW' default='`${(scbClkHz &lt; 1000000) ? (scbClkHz / 1000.0) . " kHz" : (scbClkHz / 1000000.0) . " MHz"}`' visible='true' editable='false' desc='The connected clock frequency.' />
+    <ParamString templateId='i2c_hw' id='i2cSolver' name='i2cSolver' group='Internal' default='`${runTcl("pmbus_i2c_solver-1.0.tcl", (Master || MasterSlave) ? "Master" : "Slave", DataRate * 1000, scbClkHz)}`' visible='false' editable='false' desc='I2C controller data rate configurator.' />
+    <ParamBool templateId='i2c_hw' id='DigitalFilter' name='Digital Filter' group='Internal' default='`${getTclVar("digitalFilter", i2cSolver)}`' visible='false' editable='false' desc='Enables the digital filter calculated for the configured data rate.' />
+    <ParamRange templateId='i2c_hw' id='LowPhaseDutyCycle' name='SCL Low Phase (SCB Clocks)' group='Internal' default='`${getTclVar("lowOversample", i2cSolver)}`' min='0' max='16' resolution='1' visible='false' editable='false' desc='Number of SCB clocks in the SCL low phase.' />
+    <ParamRange templateId='i2c_hw' id='HighPhaseDutyCycle' name='SCL High Phase (SCB Clocks)' group='Internal' default='`${getTclVar("highOversample", i2cSolver)}`' min='0' max='16' resolution='1' visible='false' editable='false' desc='Number of SCB clocks in the SCL high phase.' />
     <ParamString templateId='i2c_hw' id='ipName' name='IP Block Name' group='I2C HW' default='`${getIpBlockName()}`' visible='`${pmbus_tcpwm.debug}`' editable='false' desc='The I2C block name.' />
 
     <!-- Routing -->
@@ -551,9 +557,10 @@
     <Variable id='pagePlusReadCmdBitMask'  value='`${pagePlusReadCmdEna ? ntab . tab . tab . tab . tab . " MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_EN |" : null}`' />
     <Variable id='p2PlusWriteCmdBitMask'   value='`${p2PlusWriteCmdEna ? ntab . tab . tab . tab . tab . " MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_EN |" : null}`' />
     <Variable id='p2PlusReadCmdBitMask'    value='`${p2PlusReadCmdEna ? ntab . tab . tab . tab . tab . " MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN |" : null}`' />
+    <Variable id='smbalertMaskCmdBitMask'  value='`${smbalertMaskCmdEna ? ntab . tab . tab . tab . tab . " MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN |" : null}`' />
     <Variable id='implCmdMask'              value='`${pageCmdBitMask . phaseCmdBitMask . capabilityCmdBitMask . queryCmdBitMask .
                                                       revisionCmdBitMask . zoneConfigCmdBitMask . zoneActiveCmdBitMask . pagePlusWriteCmdBitMask .
-                                                      pagePlusReadCmdBitMask . p2PlusWriteCmdBitMask . p2PlusReadCmdBitMask . " 0UL"}`' />
+                                                      pagePlusReadCmdBitMask . p2PlusWriteCmdBitMask . p2PlusReadCmdBitMask . smbalertMaskCmdBitMask . " 0UL"}`' />
 
     <!-- "cmd_cap" field components for standard command-->
     <Variable id='stdCmd$idxDirWrBitMask'    value='`${(stdCmd$idxEna &amp;&amp; (stdCmd$idxBinCap &amp; $PMBUS_CMD_CAP_DIR_WR)) ? ntab . tab . tab . tab . tab . "MTB_PMBUS_CMD_CAP_DIR_WR |" : null}`' repeatCount='$PMBUS_STD_CMD_MAX' />
@@ -593,6 +600,7 @@
       <FixIt action='SET_PARAM' target='`${toClkRes . ".intDivider"}`' value='`${ceil(getExposedMember(toClkRes, "divider") * toClkRefDivider)}`' valid='true' />
     </DRC>
     <DRC type='INFO' text='Extended commands are enabled, but no commands are defined. Configure commands to start using this feature.' condition='`${(extCmdNum eq 0) &amp;&amp; extCmdEna}`' paramId='extCmdEna' />
+    <DRC type='ERROR' text='SMBALERT_MASK (0x1B) must not be configured as a generic Standard Command. Disable this entry and use the "SMBALERT_MASK (0x1B)" checkbox under Implemented Commands instead, otherwise the write (Write Word) and read-back (Block Process Call) protocols conflict and the target will NACK/desync.' condition='`${stdCmd$idxEna &amp;&amp; (stdCmd$idxCode eq 0x1B)}`' paramId='stdCmd$idxCode' repeatCount='$PMBUS_STD_CMD_MAX' />
     <DRC type='ERROR' text="The target address `${targetAddr}` is reserved." condition='`${(smbalertEna &amp;&amp; (targetAddr eq 0x0C)) || (zoneEna &amp;&amp; ((targetAddr eq 0x28) || (targetAddr eq 0x37)))}`' paramId='targetAddr' >
       <FixIt action='SET_PARAM' target='targetAddr' value='`${$PMBUS_TARGET_ADDRESS + instNum}`' valid='true' />
     </DRC>
@@ -751,6 +759,7 @@
       <Line value='#define MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ  (`${ctoImplCmdPagePlusRead ? 1 : 0}`U)'/>
       <Line value='#define MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE   (`${ctoImplCmdP2PlusWrite ? 1 : 0}`U)'/>
       <Line value='#define MTB_PMBUS_IMPL_CMD_P2_PLUS_READ    (`${ctoImplCmdP2PlusRead ? 1 : 0}`U)'/>
+      <Line value='#define MTB_PMBUS_IMPL_CMD_SMBALERT_MASK   (`${ctoImplCmdSmbalertMask ? 1 : 0}`U)' include='`${ctoSupportSmbalert}`'/>
       <Line value='#define MTB_PMBUS_SUPPORT_HOST_NOTIFY      (`${ctoTrgtHNP ? 1 : 0}`U)'/>
       <Line value='#define MTB_PMBUS_CTRL_SUPPORT_HOST_NOTIFY (`${ctoCtrlHNP ? 1 : 0}`U)'/>
       <Line value=''/>
@@ -800,9 +809,9 @@
         <Member name='acceptAddrInFifo' value='`${pmbus_tcpwm.ctrlEna ? false :  true}`' />
         <Member name='ackGeneralAddr' value='`${(!pmbus_tcpwm.ctrlEna &amp;&amp; pmbus_tcpwm.genCallAddrRespEna) ? true : false}`' />
         <Member name='enableWakeFromSleep' value='false' />
-        <Member name='enableDigitalFilter' value='false' />
-        <Member name='lowPhaseDutyCycle' value='0' />
-        <Member name='highPhaseDutyCycle' value='0' />
+        <Member name='enableDigitalFilter' value='`${DigitalFilter ? "true" : "false"}`' />
+        <Member name='lowPhaseDutyCycle' value='`${LowPhaseDutyCycle}`' />
+        <Member name='highPhaseDutyCycle' value='`${HighPhaseDutyCycle}`' />
       </ConfigStruct>
 
       <ConfigStruct name='`${instName}`_tgs_config' type='cy_stc_scb_tgs_config_t' const='`${pmbus_tcpwm.inFlash}`' public='true' include='`${pmbus_tcpwm.ctoEnableTimeout &amp;&amp; !pmbus_tcpwm.toTmrResIsTCPWM}`' >

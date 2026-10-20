@@ -29,5 +29,6 @@ var group__group__pmbus__trgt__macro__conf =
     [ "MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE", "group__group__pmbus__trgt__macro__conf.html#gab048a796cfe832d069855be91dc21123", null ],
     [ "MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ", "group__group__pmbus__trgt__macro__conf.html#ga47750544a9be11a88d1045b6fe3ef2aa", null ],
     [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE", "group__group__pmbus__trgt__macro__conf.html#gab5eb9c083d22d88ac4444d2650cde7d2", null ],
-    [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_READ", "group__group__pmbus__trgt__macro__conf.html#ga8eabe16bb306f85c8c60da4cfc67e683", null ]
+    [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_READ", "group__group__pmbus__trgt__macro__conf.html#ga8eabe16bb306f85c8c60da4cfc67e683", null ],
+    [ "MTB_PMBUS_IMPL_CMD_SMBALERT_MASK", "group__group__pmbus__trgt__macro__conf.html#ga73417317aa72b560bc515b4aab9b73f9", null ]
 ];

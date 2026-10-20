@@ -1,5 +1,9 @@
 var group__group__pmbus__trgt__enums =
 [
+    [ "mtb_pmbus_smbalert_mask_entry_t", "group__group__pmbus__trgt__enums.html#structmtb__pmbus__smbalert__mask__entry__t", [
+      [ "cmd_code", "group__group__pmbus__trgt__enums.html#afa8995d6ad65feae6f20ba6dbf71b43b", null ],
+      [ "mask", "group__group__pmbus__trgt__enums.html#a82917759537713456f143c91f2bcb4ef", null ]
+    ] ],
     [ "mtb_pmbus_status_t", "group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5", [
       [ "MTB_PMBUS_STATUS_SUCCESS", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5", null ],
       [ "MTB_PMBUS_STATUS_INVALID_CMD_CODE", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abece8d02a72dc1d4ae08155b3ea9a314", null ],

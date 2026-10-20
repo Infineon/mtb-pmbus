@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -122,6 +122,9 @@ Functions</h2></td></tr>
 <tr class="memitem:gab4cd8eff85b99f5990f6ea6c0038532f" id="r_gab4cd8eff85b99f5990f6ea6c0038532f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab4cd8eff85b99f5990f6ea6c0038532f">mtb_pmbus_smbalert_clear_signal</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
 <tr class="memdesc:gab4cd8eff85b99f5990f6ea6c0038532f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set hign level for SMBALERT pin.  <br /></td></tr>
 <tr class="separator:gab4cd8eff85b99f5990f6ea6c0038532f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4fe476d7ea2bd3f29fc7330c0d3b953c" id="r_ga4fe476d7ea2bd3f29fc7330c0d3b953c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4fe476d7ea2bd3f29fc7330c0d3b953c">mtb_pmbus_smbalert_apply_mask</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t status_cmd_code, uint8_t status_bits)</td></tr>
+<tr class="memdesc:ga4fe476d7ea2bd3f29fc7330c0d3b953c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies the currently configured SMBALERT_MASK (0x1B) mask for the given STATUS_x command code to a set of candidate status bits.  <br /></td></tr>
+<tr class="separator:ga4fe476d7ea2bd3f29fc7330c0d3b953c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ga3f13960da8c4abc83e3de64a84db7ba6" name="ga3f13960da8c4abc83e3de64a84db7ba6"></a>
@@ -208,6 +211,56 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ga4fe476d7ea2bd3f29fc7330c0d3b953c" name="ga4fe476d7ea2bd3f29fc7330c0d3b953c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4fe476d7ea2bd3f29fc7330c0d3b953c">&#9670;&#160;</a></span>mtb_pmbus_smbalert_apply_mask()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t mtb_pmbus_smbalert_apply_mask </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status_cmd_code</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status_bits</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Applies the currently configured SMBALERT_MASK (0x1B) mask for the given STATUS_x command code to a set of candidate status bits. </p>
+<p>Per the PMBus specification, the bits in a SMBALERT_MASK mask byte align with the bits of the corresponding STATUS_x register: a mask bit of 1 blocks the associated status bit from causing the SMBALERT# signal to be assigned; a mask bit of 0 allows it. The application code that detects a fault/warning condition should call this function with the relevant STATUS_x command code and the raw candidate status bits, then only call <a class="el" href="#gab3eeac3e30475a95f759f76da130f4ff">mtb_pmbus_smbalert_set_signal</a> if the returned value is non-zero.</p>
+<p>In addition to a register's own mask, this function also applies the cross-register cascading effect that masking STATUS_BYTE or STATUS_WORD has on the following registers, when <code>status_cmd_code</code> identifies one of them: STATUS_VOUT, STATUS_IOUT, STATUS_INPUT, STATUS_TEMPERATURE, STATUS_CML, STATUS_OTHER, STATUS_MFR_SPECIFIC, STATUS_FANS_1_2, and STATUS_FANS_3_4. Masking via STATUS_BYTE/STATUS_WORD only ever adds more blocked bits; it never unblocks a bit already blocked by the register's own mask.</p>
+<dl class="section note"><dt>Note</dt><dd>Any other manufacturer-specific/uncategorized byte status command is unaffected by this cascading behavior - only the application knows which of its status commands fall outside the named list above (this corresponds to the catch-all "none of the above"/ "unknown" bit of STATUS_BYTE/STATUS_WORD). To honor that bit for such a command, call this function a second time with STATUS_BYTE's (0x78) or STATUS_WORD's (0x79) own command code and a candidate value with only that catch-all bit set (bit 0 for both); a return value of 0 means the catch-all bit is masked and the application should suppress SMBALERT# for the uncategorized condition as well, e.g.: <div class="fragment"><div class="line"><span class="keywordflow">if</span> (<a class="code hl_function" href="#ga4fe476d7ea2bd3f29fc7330c0d3b953c">mtb_pmbus_smbalert_apply_mask</a>(inst, 0x78U, 0x01U) == 0U)</div>
+<div class="line">{</div>
+<div class="line">    <span class="comment">// STATUS_BYTE&#39;s &quot;none of the above&quot; bit is masked: suppress SMBALERT# for any</span></div>
+<div class="line">    <span class="comment">// uncategorized fault/warning not covered by the named registers above.</span></div>
+<div class="line">}</div>
+<div class="ttc" id="agroup__group__pmbus__smbalert__func_html_ga4fe476d7ea2bd3f29fc7330c0d3b953c"><div class="ttname"><a href="#ga4fe476d7ea2bd3f29fc7330c0d3b953c">mtb_pmbus_smbalert_apply_mask</a></div><div class="ttdeci">uint8_t mtb_pmbus_smbalert_apply_mask(mtb_pmbus_stc_t *inst, uint8_t status_cmd_code, uint8_t status_bits)</div><div class="ttdoc">Applies the currently configured SMBALERT_MASK (0x1B) mask for the given STATUS_x command code to a s...</div></div>
+</div><!-- fragment --></dd>
+<dd>
+The mask is global per STATUS_x command code - it applies identically regardless of the active PAGE/PHASE, even if status_cmd_code identifies a register that itself varies by page (e.g. STATUS_VOUT, STATUS_IOUT). This is not a simplification: the SMBALERT_MASK wire protocol has no PAGE/PHASE field (only TARGET ADDRESS, SMBALERT_MASK command code, STATUS_x command code, and the mask byte), so a per-page mask has no standard representation and would be a specification deviation. Applications needing different masking per page/rail must track that distinction themselves and re-apply the appropriate mask value.</dd>
+<dd>
+This function is only available when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga73417317aa72b560bc515b4aab9b73f9">MTB_PMBUS_IMPL_CMD_SMBALERT_MASK</a> is enabled at compile time options.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure </td></tr>
+    <tr><td class="paramname">status_cmd_code</td><td>The STATUS_x command code the candidate bits belong to </td></tr>
+    <tr><td class="paramname">status_bits</td><td>The raw candidate status bits about to be signalled </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>uint8_t The subset of status_bits that are not masked (0 means fully masked - do not assert SMBALERT# for this condition) </dd></dl>
 
 </div>
 </div>

@@ -164,6 +164,8 @@ Besides the event, the PMBus middleware also informs about the active page/phase
 
 The callback can return the bool value, this value is ignored for all events except `MTB_PMBUS_CMD_WRITE_BYTE` and `MTB_PMBUS_CMD_MATCH`. For the `MTB_PMBUS_CMD_WRITE_BYTE` event, the return value will indicate which response (true - ACK, false - NACK) to send after receiving the data byte. The `MTB_PMBUS_CMD_WRITE_BYTE` event is triggered only for data bytes, for example, byte-count byte for Block Write/Read is completely handled inside the middleware. For `MTB_PMBUS_CMD_MATCH`, NACK command is possible if the command is not ready to be processed.
 
+If the application does not need to inspect or NACK individual data bytes of a command, it can disable the `MTB_PMBUS_CMD_WRITE_BYTE` event for this command with `mtb_pmbus_cmd_wr_byte_event_enable_disable()` (or `mtb_pmbus_cmd_wr_byte_event_enable_disable_isr()` inside a callback). The middleware then accepts each data byte without calling the command callback, which shortens the interrupt processing per byte and increases the achievable bus utilization for long write transfers. Write direction, write protection, data length and PEC are still checked, and all other events are unchanged. The setting is evaluated for every received data byte and is reset to enabled by `mtb_pmbus_init()`.
+
 Events visualization for write transfer:
 
 ![Command Callback Write](../images/pmbus_cmd_callback_write.png)
@@ -313,7 +315,7 @@ The same command can be paged and phased or only paged or only phased or neither
 
 ### Command Capabilities
 
-The commands have multiple capabilities, which define the command behavior. Refer to the [Command Capabilities Macros section in the API Reference Guide](https://github.com/Infineon/mtb-pmbus/blob/release-v1.2.0/docs/html/group__group__cmd__capabilities__macros.html) for more information.
+The commands have multiple capabilities, which define the command behavior. Refer to the [Command Capabilities Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/guide_design_considerations_protocols_and_features.html#command-capabilities) for more information.
 
 ### Implemented Commands
 
@@ -323,6 +325,14 @@ Perform the next steps to use implemented commands:
 - Enable implemented command by a corresponding compile time macro in the mtb_pmbus_conf.h file by setting the macro to 1 (this setting is applicable for all instances).
 - Add the corresponding run time macro to `mtb_pmbus_stc_config_t::impl_cmd_mask` (this setting is applicable only for specific instances)
 - Ensure that a command with the same code is not defined in the main command table: `mtb_pmbus_stc_config_t::cmd_table`
+
+> **Note:** SMBALERT_MASK (0x1B) is a special case. Per the PMBus Specification (revisions 1.4
+> and 1.5), it uses the Write Word protocol for the write direction but the Block Write-Block
+> Read Process Call protocol for the read direction. The general command table's `cmd_cap`
+> field assigns only one combined capability value per command and cannot express this
+> write/read protocol asymmetry. SMBALERT_MASK is therefore the only standard command that
+> cannot be added to `mtb_pmbus_stc_config_t::cmd_table` — it must be enabled as a
+> pre-implemented command instead (see below).
 
 **List of implemented commands:**
 
@@ -411,6 +421,13 @@ Perform the next steps to use implemented commands:
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_REVISION</code></td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_REVISION_EN</code></td>
 </tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;">SMBALERT_MASK</td>
+<td style="border: 1px solid black; padding: 8px;">0x1B</td>
+<td style="border: 1px solid black; padding: 8px;">The command stores and retrieves a per-STATUS_x-command SMBALERT# mask. See the note above the table for why this command must be implemented natively rather than through the general command table. Use <code>mtb_pmbus_smbalert_apply_mask</code> to apply the configured mask before asserting SMBALERT#.</td>
+<td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_SMBALERT_MASK</code></td>
+<td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN</code></td>
+</tr>
 </table>
 
 ### Extended Commands Support
@@ -493,7 +510,7 @@ The SMBus and PMBus specifications specify a set of optional signals. The middle
 
 ## Logging
 
-The PMBus middleware provides the possibility to enable the logging feature. The logging can be enabled by defining MTB_PMBUS_LOG_LEVEL with the selected log level in mtb_pmbus_conf.h file. See the available log levels in the [Logging Level Macros section in the API Reference Guide](https://github.com/Infineon/mtb-pmbus/blob/release-v1.2.0/docs/html/group__group__log__level__macros.html).
+The PMBus middleware provides the possibility to enable the logging feature. The logging can be enabled by defining MTB_PMBUS_LOG_LEVEL with the selected log level in mtb_pmbus_conf.h file. See the available log levels in the [Logging Level Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/group__group__pmbus__macro__log.html).
 
 By default, the logs are printed by the retarget-io middleware. So, initialize this middleware at the application level. If another output method is required, redirect the PMBus logging by defining MTB_PMBUS_CUSTOM_LOG in the mtb_pmbus_conf.h file and provide custom implementation of the mtb_pmbus_log function. Also, you can redefine the buffer size by MTB_PMBUS_LOG_BUF.
 
@@ -518,6 +535,6 @@ Also, if you disable some of the compile time options, not all APIs will be avai
 
 Use the mtb_pmbus_conf.h file to reflect PMBus Middleware configuration in your application. This file will be automatically copied into your project once the middleware is added by the Library Manager.
 
-The list of Compile Time Options for the target and their default values can be found in the [Target Compile Time Options Macros section in the API Reference Guide](https://github.com/Infineon/mtb-pmbus/blob/release-v1.2.0/docs/html/group__group__target__cto__macros.html).
-The list of Compile Time Options for both target and controller and their default values can be found in the [Common Compile Time Options Macros section in the API Reference Guide](https://github.com/Infineon/mtb-pmbus/blob/release-v1.2.0/docs/html/group__group__common__cto__macros.html).
+The list of Compile Time Options for the target and their default values can be found in the [Target Compile Time Options Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/group__group__pmbus__trgt__macro__conf.html).
+The list of Compile Time Options for both target and controller and their default values can be found in the [Common Compile Time Options Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/group__group__pmbus__common__macro__conf.html).
 

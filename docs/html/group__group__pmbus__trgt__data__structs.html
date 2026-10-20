@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -438,6 +438,22 @@ The maximum supported speed. <dl class="section note"><dt>Note</dt><dd>This fiel
 enable_ieee_format</td>
 <td class="fielddoc">
 If enabled the Numeric data is in IEEE Half Precision Floating Point Format, otherwise in LINEAR11, ULINEAR16 or DIRECT formats. <dl class="section note"><dt>Note</dt><dd>This field is only available when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#gafae395e1fc917b2d731383fd4703a515">MTB_PMBUS_IMPL_CMD_CAPABILITY</a> is enabled at compile time options. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a100529996ce24c98446de8308beaf36c" name="a100529996ce24c98446de8308beaf36c"></a>const uint8_t *</td>
+<td class="fieldname">
+smbalert_mfr_status_cmds</td>
+<td class="fielddoc">
+Optional list of manufacturer-specific STATUS_x command codes, in addition to the 11 standard PMBus status registers, that the SMBALERT_MASK (0x1B) command is allowed to mask. <p>Each entry is pre-populated into the SMBALERT_MASK table at init with mask 0x00 (nothing masked). Command codes not in the standard set and not listed here are rejected at runtime (<a class="el" href="group__group__pmbus__macro__error__evt.html#gaa47441ed40b6ec107ac7e313b5fff4e2">MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK</a>) instead of silently occupying a table slot. Set to NULL if there are no manufacturer-specific status registers to mask. </p><dl class="section note"><dt>Note</dt><dd>The combined total of standard (11) plus <a class="el" href="#a0e06f87e2e1cbf14971350223518009d">smbalert_mfr_status_cmds_num</a> entries must not exceed MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE; entries beyond that limit are dropped at init and logged. </dd>
+<dd>
+This field is only available when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga73417317aa72b560bc515b4aab9b73f9">MTB_PMBUS_IMPL_CMD_SMBALERT_MASK</a> is enabled at compile time options. </dd></dl>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a0e06f87e2e1cbf14971350223518009d" name="a0e06f87e2e1cbf14971350223518009d"></a>uint8_t</td>
+<td class="fieldname">
+smbalert_mfr_status_cmds_num</td>
+<td class="fielddoc">
+Number of entries in <a class="el" href="#a100529996ce24c98446de8308beaf36c">smbalert_mfr_status_cmds</a>. <dl class="section note"><dt>Note</dt><dd>This field is only available when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga73417317aa72b560bc515b4aab9b73f9">MTB_PMBUS_IMPL_CMD_SMBALERT_MASK</a> is enabled at compile time options. </dd></dl>
 </td></tr>
 </table>
 

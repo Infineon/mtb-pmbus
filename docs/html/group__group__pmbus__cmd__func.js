@@ -22,6 +22,8 @@ var group__group__pmbus__cmd__func =
     [ "mtb_pmbus_cmd_wr_protect_isr", "group__group__pmbus__cmd__func.html#ga23515719c552f37d16b701d8f0a9d83e", null ],
     [ "mtb_pmbus_cmd_wr_protect", "group__group__pmbus__cmd__func.html#ga3e39a34004452723e3ee086540001dbe", null ],
     [ "mtb_pmbus_cmd_all_wr_protect", "group__group__pmbus__cmd__func.html#gae3184e520f9fe373ce42ec8ed6efe665", null ],
+    [ "mtb_pmbus_cmd_wr_byte_event_enable_disable_isr", "group__group__pmbus__cmd__func.html#ga96b5563464b1b104e465ef91497912dd", null ],
+    [ "mtb_pmbus_cmd_wr_byte_event_enable_disable", "group__group__pmbus__cmd__func.html#ga32d7b7bd5984f81aa5540694795504b5", null ],
     [ "mtb_pmbus_get_acl", "group__group__pmbus__cmd__func.html#ga00295490ec3a6bb8f345d6af8b11be41", null ],
     [ "mtb_pmbus_set_acl_isr", "group__group__pmbus__cmd__func.html#ga56b8f86b07404870d79015e4eabdef33", null ],
     [ "mtb_pmbus_set_acl", "group__group__pmbus__cmd__func.html#gae94519d81fb6b824862b19fdc875dc37", null ],

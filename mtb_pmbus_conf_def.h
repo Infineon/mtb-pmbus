@@ -467,6 +467,24 @@
     #define MTB_PMBUS_IMPL_CMD_P2_PLUS_READ     (1U)
 #endif /* #if !defined (MTB_PMBUS_IMPL_CMD_P2_PLUS_READ) */
 
+#if !defined (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) || defined (MTB_PMBUS_DOXYGEN)
+/** Enable or disable automatic response on SMBALERT_MASK (0x1B) command
+ *
+ * Default: 0U (Disabled)
+ *
+ * Also, enable this command in the run-time configuration:
+ * \ref mtb_pmbus_stc_config_t::impl_cmd_mask
+ *
+ * \note \ref MTB_PMBUS_SUPPORT_SMBALERT must be enabled to use this command. Unlike some other
+ * pre-implemented commands, this defaults to disabled (rather than following the usual
+ * "enabled unless its prerequisite forbids it" convention) to avoid unconditionally growing
+ * \ref mtb_pmbus_stc_t with the \ref mtb_pmbus_smbalert_mask_entry_t "smbalert_mask_tbl" array
+ * for applications that enable \ref MTB_PMBUS_SUPPORT_SMBALERT but do not need per-STATUS_x
+ * masking. Define this macro to 1U before including this header to enable the command.
+ */
+    #define MTB_PMBUS_IMPL_CMD_SMBALERT_MASK    (0U)
+#endif /* #if !defined (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) */
+
 /** \} group_pmbus_trgt_macro_conf */
 
 /* Number of implemented commands */
@@ -475,7 +493,23 @@
                                                   MTB_PMBUS_IMPL_CMD_PHASE + MTB_PMBUS_IMPL_CMD_ZONE_CONFIG + \
                                                   MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE + \
                                                   MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE + MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ + \
-                                                  MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE + MTB_PMBUS_IMPL_CMD_P2_PLUS_READ)
+                                                  MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE + MTB_PMBUS_IMPL_CMD_P2_PLUS_READ + \
+                                                  MTB_PMBUS_IMPL_CMD_SMBALERT_MASK)
+
+#if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) || defined (MTB_PMBUS_DOXYGEN)
+#if !defined (MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE) || defined (MTB_PMBUS_DOXYGEN)
+/** Number of distinct STATUS_x command codes for which an SMBALERT_MASK value can be
+ * stored simultaneously by the pre-implemented SMBALERT_MASK (0x1B) command.
+ *
+ * Default: 11U (covers all standard PMBus status registers:
+ * STATUS_BYTE, STATUS_WORD, STATUS_VOUT, STATUS_IOUT, STATUS_INPUT, STATUS_TEMPERATURE,
+ * STATUS_CML, STATUS_OTHER, STATUS_MFR_SPECIFIC, STATUS_FANS_1_2, STATUS_FANS_3_4).
+ * Increase this value if the application also needs to mask manufacturer specific
+ * status registers concurrently with all the standard ones.
+ */
+    #define MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE  (11U)
+#endif /* #if !defined (MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE) */
+#endif /* #if MTB_PMBUS_SUPPORT_SMBALERT */
 
 /* Internal macros for configuration conditions to improve readability */
 #if ((defined(MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE) && (MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE != 0U)) || \
@@ -545,5 +579,10 @@
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY == 0U)) && \
     (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL != 0U))
     #error "MTB_PMBUS_SEC_LEVEL must be 0 when MTB_PMBUS_SUPPORT_SECURITY is disabled"
+#endif
+
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) && \
+    (MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE < 2U)
+    #error "MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE must be at least 2 (STATUS_BYTE and STATUS_WORD)"
 #endif
 #endif /* MTB_PMBUS_CONF_DEF_H */

@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -210,6 +210,12 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT</b>&#160;&#160;&#160;(0x2000000U)</td></tr>
 <tr class="memdesc:ga86843e3766958fb202328b5441e2ac1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PASSKEY fail counter reached the maximum allowed attempts and the device transitioned to the Locked Out state (no further PASSKEY unlock is possible). <br /></td></tr>
 <tr class="separator:ga86843e3766958fb202328b5441e2ac1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf7c7229cc857453193c54a9d5235caa7" id="r_gaf7c7229cc857453193c54a9d5235caa7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf7c7229cc857453193c54a9d5235caa7">MTB_PMBUS_ERR_INVALID_BLOCK_COUNT</a>&#160;&#160;&#160;(0x4000000U)</td></tr>
+<tr class="memdesc:gaf7c7229cc857453193c54a9d5235caa7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller sent a block count that does not match the fixed size required by a Block Write-Block Read Process Call command (e.g., SMBALERT_MASK, which requires exactly 1).  <br /></td></tr>
+<tr class="separator:gaf7c7229cc857453193c54a9d5235caa7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa47441ed40b6ec107ac7e313b5fff4e2" id="r_gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa47441ed40b6ec107ac7e313b5fff4e2">MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK</a>&#160;&#160;&#160;(0x8000000U)</td></tr>
+<tr class="memdesc:gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller referenced a STATUS_x command code that is not one of the standard PMBus status registers and is not listed in <a class="el" href="group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c">mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds</a>.  <br /></td></tr>
+<tr class="separator:gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga02da61a220f51bcd49596059ebf220c3" name="ga02da61a220f51bcd49596059ebf220c3"></a>
@@ -332,6 +338,40 @@ Macros</h2></td></tr>
 
 <p>A PASSKEY write was received without a valid PEC byte. </p>
 <p>PEC is mandatory for PASSKEY writes when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga3956be68469d51c67eb97fd415d1e957">MTB_PMBUS_SUPPORT_SECURITY</a> is enabled and PEC support is compiled in. </p>
+
+</div>
+</div>
+<a id="gaf7c7229cc857453193c54a9d5235caa7" name="gaf7c7229cc857453193c54a9d5235caa7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf7c7229cc857453193c54a9d5235caa7">&#9670;&#160;</a></span>MTB_PMBUS_ERR_INVALID_BLOCK_COUNT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_INVALID_BLOCK_COUNT&#160;&#160;&#160;(0x4000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The controller sent a block count that does not match the fixed size required by a Block Write-Block Read Process Call command (e.g., SMBALERT_MASK, which requires exactly 1). </p>
+<p>The request is rejected without producing a response. </p>
+
+</div>
+</div>
+<a id="gaa47441ed40b6ec107ac7e313b5fff4e2" name="gaa47441ed40b6ec107ac7e313b5fff4e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa47441ed40b6ec107ac7e313b5fff4e2">&#9670;&#160;</a></span>MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK&#160;&#160;&#160;(0x8000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The controller referenced a STATUS_x command code that is not one of the standard PMBus status registers and is not listed in <a class="el" href="group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c">mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds</a>. </p>
+<p>Applies to SMBALERT_MASK (0x1B) writes and Process Call reads; the request is rejected without updating the table or producing a response. </p>
 
 </div>
 </div>

@@ -94,7 +94,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"group__group__pmbus__trgt__data__structs.html#a3e613b86feb21a5cf5db6c425ff0ef99"
+"group__group__pmbus__smbalert__func.html#gab4cd8eff85b99f5990f6ea6c0038532f",
+"index.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

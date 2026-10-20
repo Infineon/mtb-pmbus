@@ -46,6 +46,9 @@
 #if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
 static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst);
 #endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U))
+static void mtb_pmbus_int_smbalert_mask_init_tbl(mtb_pmbus_stc_t *inst);
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) */
 #if defined(MTB_PMBUS_ENABLE_CONFIG_CHECK) && (MTB_PMBUS_ENABLE_CONFIG_CHECK != 0U)
 static mtb_pmbus_status_t mtb_pmbus_int_check_hw_cfg(mtb_pmbus_stc_t *inst);
 static mtb_pmbus_status_t mtb_pmbus_int_check_cmd_table(mtb_pmbus_stc_t *inst);
@@ -252,6 +255,11 @@ mtb_pmbus_status_t mtb_pmbus_init(mtb_pmbus_stc_t *inst, mtb_pmbus_stc_config_t 
                 {
                     inst->smbalert_mode = MTB_PMBUS_SMBALERT_MODE_AUTO;
                 }
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U))
+                /* Power-on default: pre-populate every supported STATUS_x command code with no
+                   mask configured (mask 0x00) */
+                mtb_pmbus_int_smbalert_mask_init_tbl(inst);
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) */
 #endif /* #if defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U) */
 
                 inst->received_byte = MTB_PMBUS_RECEIVED_BYTE_DEFAULT;
@@ -444,6 +452,190 @@ void mtb_pmbus_smbalert_clear_signal(mtb_pmbus_stc_t *inst)
         mtb_pmbus_hal_smbalert_clear(inst);
     }
 }
+
+
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U))
+/* Standard PMBus command codes for STATUS_BYTE/STATUS_WORD, referenced below to apply the
+   cascading effect those two commands have on the other named status registers when masked
+   through SMBALERT_MASK. */
+#define MTB_PMBUS_STATUS_BYTE_CMD_CODE             (0x78U)
+#define MTB_PMBUS_STATUS_WORD_CMD_CODE             (0x79U)
+
+/* STATUS_BYTE mask bits that block only a single specific bit of another status register
+   (rather than that register's entire content) from asserting SMBALERT#. */
+#define MTB_PMBUS_STATUS_BYTE_BIT_VOUT_OV_FAULT    (0x20U)
+#define MTB_PMBUS_STATUS_BYTE_BIT_IOUT_OC_FAULT    (0x10U)
+#define MTB_PMBUS_STATUS_BYTE_BIT_VIN_UV_FAULT     (0x08U)
+/* STATUS_BYTE mask bits that block another status register's entire content. */
+#define MTB_PMBUS_STATUS_BYTE_BIT_TEMPERATURE      (0x04U)
+#define MTB_PMBUS_STATUS_BYTE_BIT_CML              (0x02U)
+
+/* STATUS_WORD (upper byte) mask bits; each one blocks another status register's entire
+   content from asserting SMBALERT#. */
+#define MTB_PMBUS_STATUS_WORD_BIT_VOUT             (0x80U)
+#define MTB_PMBUS_STATUS_WORD_BIT_IOUT_POUT        (0x40U)
+#define MTB_PMBUS_STATUS_WORD_BIT_INPUT            (0x20U)
+#define MTB_PMBUS_STATUS_WORD_BIT_MFR_SPECIFIC     (0x10U)
+#define MTB_PMBUS_STATUS_WORD_BIT_FANS             (0x04U)
+#define MTB_PMBUS_STATUS_WORD_BIT_OTHER            (0x02U)
+
+/* Describes how STATUS_BYTE/STATUS_WORD masking cascades onto one named STATUS_x register.
+ * A bit-mask field of 0x00 means "this source command has no defined effect on this
+ * register". Covers only the registers PMBus assigns a fixed, well-known command code to;
+ * manufacturer-specific/uncategorized registers are intentionally out of scope (the
+ * application is the only party that knows which of its registers those are - see
+ * \ref mtb_pmbus_smbalert_apply_mask). */
+typedef struct
+{
+    /** The STATUS_x command code this rule applies to. */
+    uint8_t status_cmd_code;
+    /** STATUS_BYTE mask bit that, if set, affects this register (0x00 = none defined). */
+    uint8_t status_byte_bit;
+    /** If status_byte_bit is set and does NOT mask the whole register, the single bit of
+     * THIS register's content that gets blocked. Unused when status_byte_whole_reg is true. */
+    uint8_t status_byte_reg_bit;
+    /** true if status_byte_bit blocks this register's entire content; false if it only
+     * blocks the single bit identified by status_byte_reg_bit. */
+    bool status_byte_whole_reg;
+    /** STATUS_WORD (upper byte) mask bit that, if set, blocks this register's entire content
+     * (0x00 = none defined). */
+    uint8_t status_word_bit;
+} mtb_pmbus_smbalert_cascade_entry_t;
+
+static const mtb_pmbus_smbalert_cascade_entry_t mtb_pmbus_smbalert_cascade_tbl[] =
+{
+    /* STATUS_VOUT */
+    { 0x7AU, MTB_PMBUS_STATUS_BYTE_BIT_VOUT_OV_FAULT, 0x80U, false, MTB_PMBUS_STATUS_WORD_BIT_VOUT         },
+    /* STATUS_IOUT */
+    { 0x7BU, MTB_PMBUS_STATUS_BYTE_BIT_IOUT_OC_FAULT, 0x80U, false, MTB_PMBUS_STATUS_WORD_BIT_IOUT_POUT    },
+    /* STATUS_INPUT */
+    { 0x7CU, MTB_PMBUS_STATUS_BYTE_BIT_VIN_UV_FAULT,  0x10U, false, MTB_PMBUS_STATUS_WORD_BIT_INPUT        },
+    /* STATUS_TEMPERATURE */
+    { 0x7DU, MTB_PMBUS_STATUS_BYTE_BIT_TEMPERATURE,   0x00U, true,  0x00U                                  },
+    /* STATUS_CML */
+    { 0x7EU, MTB_PMBUS_STATUS_BYTE_BIT_CML,           0x00U, true,  0x00U                                  },
+    /* STATUS_OTHER */
+    { 0x7FU, 0x00U,                                   0x00U, false, MTB_PMBUS_STATUS_WORD_BIT_OTHER        },
+    /* STATUS_MFR_SPECIFIC */
+    { 0x80U, 0x00U,                                   0x00U, false, MTB_PMBUS_STATUS_WORD_BIT_MFR_SPECIFIC },
+    /* STATUS_FANS_1_2 */
+    { 0x81U, 0x00U,                                   0x00U, false, MTB_PMBUS_STATUS_WORD_BIT_FANS         },
+    /* STATUS_FANS_3_4 */
+    { 0x82U, 0x00U,                                   0x00U, false, MTB_PMBUS_STATUS_WORD_BIT_FANS         }
+};
+
+#define MTB_PMBUS_SMBALERT_CASCADE_TBL_SIZE \
+    (sizeof(mtb_pmbus_smbalert_cascade_tbl) / sizeof(mtb_pmbus_smbalert_cascade_tbl[0]))
+
+/* Pre-populates the SMBALERT_MASK table with every STATUS_x command code the device is
+ * allowed to mask: STATUS_BYTE, STATUS_WORD, the named registers covered by
+ * mtb_pmbus_smbalert_cascade_tbl, and any application-configured manufacturer-specific
+ * codes (mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds). Each entry starts at mask 0x00
+ * (nothing masked - the PMBus power-on default).
+ *
+ * Command codes not present in the table are rejected by
+ * mtb_pmbus_int_smbalert_mask_find_slot() at runtime instead of silently claiming a free
+ * slot; this bounds SMBALERT_MASK to genuinely supported STATUS_x registers and removes the
+ * possibility of an arbitrary code exhausting the table. */
+static void mtb_pmbus_int_smbalert_mask_init_tbl(mtb_pmbus_stc_t *inst)
+{
+    uint32_t slot;
+    uint32_t total_requested = 2U + MTB_PMBUS_SMBALERT_CASCADE_TBL_SIZE;
+
+    (void)memset(inst->smbalert_mask_tbl, 0, sizeof(inst->smbalert_mask_tbl));
+
+    /* MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE is guaranteed to be at least 2 (STATUS_BYTE and
+       STATUS_WORD) by the compile time validation in mtb_pmbus_conf_def.h. */
+    inst->smbalert_mask_tbl[0].cmd_code = MTB_PMBUS_STATUS_BYTE_CMD_CODE;
+    inst->smbalert_mask_tbl[1].cmd_code = MTB_PMBUS_STATUS_WORD_CMD_CODE;
+    slot = 2U;
+
+    {
+        uint32_t i = 0U;
+
+        while ((i < MTB_PMBUS_SMBALERT_CASCADE_TBL_SIZE) && (slot < MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE))
+        {
+            inst->smbalert_mask_tbl[slot].cmd_code = mtb_pmbus_smbalert_cascade_tbl[i].status_cmd_code;
+            slot++;
+            i++;
+        }
+    }
+
+    if ((inst->cfg->smbalert_mfr_status_cmds != NULL) && (inst->cfg->smbalert_mfr_status_cmds_num > 0U))
+    {
+        uint32_t i = 0U;
+
+        while ((i < inst->cfg->smbalert_mfr_status_cmds_num) && (slot < MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE))
+        {
+            inst->smbalert_mask_tbl[slot].cmd_code = inst->cfg->smbalert_mfr_status_cmds[i];
+            slot++;
+            i++;
+        }
+        total_requested += inst->cfg->smbalert_mfr_status_cmds_num;
+    }
+
+    if (slot < total_requested)
+    {
+        MTB_PMBUS_LOG_WRN(
+            "SMBALERT_MASK table size (%" PRIu32 ") is smaller than the %" PRIu32
+            " supported STATUS_x command codes; some were dropped",
+            (uint32_t)MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE, total_requested);
+    }
+}
+
+
+uint8_t mtb_pmbus_smbalert_apply_mask(mtb_pmbus_stc_t *inst, uint8_t status_cmd_code, uint8_t status_bits)
+{
+    uint8_t mask = 0x00U;
+
+    CY_ASSERT(NULL != inst);
+
+    if (inst->cfg->enable_smbalert)
+    {
+        mtb_pmbus_smbalert_mask_entry_t *slot = mtb_pmbus_int_smbalert_mask_find_slot(inst, status_cmd_code);
+
+        if ((slot != NULL) && (slot->cmd_code == status_cmd_code))
+        {
+            mask = slot->mask;
+        }
+
+        /* Cascade STATUS_BYTE/STATUS_WORD masking onto this register's own mask - masking
+           via STATUS_BYTE/STATUS_WORD only ever adds more blocked bits, never removes any
+           already blocked by this register's own SMBALERT_MASK entry. */
+        for (uint32_t i = 0U; i < MTB_PMBUS_SMBALERT_CASCADE_TBL_SIZE; i++)
+        {
+            const mtb_pmbus_smbalert_cascade_entry_t *rule = &mtb_pmbus_smbalert_cascade_tbl[i];
+
+            if (rule->status_cmd_code == status_cmd_code)
+            {
+                if (rule->status_byte_bit != 0x00U)
+                {
+                    slot = mtb_pmbus_int_smbalert_mask_find_slot(inst, MTB_PMBUS_STATUS_BYTE_CMD_CODE);
+                    if ((slot != NULL) && (slot->cmd_code == MTB_PMBUS_STATUS_BYTE_CMD_CODE) &&
+                        ((slot->mask & rule->status_byte_bit) != 0U))
+                    {
+                        mask |= rule->status_byte_whole_reg ? 0xFFU : rule->status_byte_reg_bit;
+                    }
+                }
+
+                if (rule->status_word_bit != 0x00U)
+                {
+                    slot = mtb_pmbus_int_smbalert_mask_find_slot(inst, MTB_PMBUS_STATUS_WORD_CMD_CODE);
+                    if ((slot != NULL) && (slot->cmd_code == MTB_PMBUS_STATUS_WORD_CMD_CODE) &&
+                        ((slot->mask & rule->status_word_bit) != 0U))
+                    {
+                        mask = 0xFFU;
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+
+    return (uint8_t)(status_bits & (uint8_t)(~mask));
+}
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) */
 #endif /* #if defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U) */
 
 #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) && (defined(MTB_PMBUS_SUPPORT_PMBUS) && \
@@ -611,10 +803,11 @@ mtb_pmbus_status_t mtb_pmbus_get_write_zone(mtb_pmbus_stc_t *inst, uint32_t *zon
 #if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
 static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
 {
-    uint8_t cmd_position = 0U;
+    uint8_t cmd_position;
 #if (MTB_PMBUS_IMPL_CMD_REVISION == 1U)
     if ((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_REVISION_EN) != 0U)
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_REVISION;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_REVISION_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_REVISION_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -625,13 +818,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl PMBUS_REVISION cmd %x is added", MTB_PMBUS_IMPL_CMD_REVISION_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_REVISION == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_CAPABILITY == 1U)
     if ((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_CAPABILITY_EN) != 0U)
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_CAPABILITY;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_CAPABILITY_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_CAPABILITY_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -642,13 +835,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl CAPABILITY cmd %x is added", MTB_PMBUS_IMPL_CMD_CAPABILITY_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_CAPABILITY == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_QUERY == 1U)
     if ((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_QUERY_EN) != 0U)
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_QUERY;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_QUERY_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_QUERY_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -659,13 +852,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl QUERY cmd %x is added", MTB_PMBUS_IMPL_CMD_QUERY_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_QUERY == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_PAGE == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_PAGE_EN) != 0U) && (inst->cfg->num_pages > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_PAGE;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_PAGE_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_PAGE_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -676,13 +869,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl PAGE cmd %x is added", MTB_PMBUS_IMPL_CMD_PAGE_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_PAGE == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_PHASE == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_PHASE_EN) != 0U) && (inst->cfg->num_phases > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_PHASE;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_PHASE_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_PHASE_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -693,13 +886,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl PHASE cmd %x is added", MTB_PMBUS_IMPL_CMD_PHASE_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_PHASE == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_ZONE_CONFIG == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_ZONE_CONFIG_EN) != 0U) && (inst->cfg->enable_zone))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_ZONE_CONFIG;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_ZONE_CONFIG_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_ZONE_CONFIG_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -710,13 +903,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl ZONE_CONFIG cmd %x is added", MTB_PMBUS_IMPL_CMD_ZONE_CONFIG_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_ZONE_CONFIG == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE_EN) != 0U) && (inst->cfg->enable_zone))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_ZONE_ACTIVE;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -727,13 +920,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl ZONE_ACTIVE cmd %x is added", MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE_EN) != 0U) && (inst->cfg->num_pages > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_WRITE;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -744,13 +937,13 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl PAGE_PLUS_WRITE cmd %x is added", MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE == 1U) */
 
 #if (MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ == 1U)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_EN) != 0U) && (inst->cfg->num_pages > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_READ;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -761,7 +954,6 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl PAGE_PLUS_READ cmd %x is added", MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ == 1U) */
 
@@ -769,6 +961,7 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_EN) != 0U) && (inst->cfg->num_pages > 0U) &&
         (inst->cfg->num_phases > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_P2_PLUS_WRITE;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -779,7 +972,6 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
 
         MTB_PMBUS_LOG_DBG("Pre-impl P2_PLUS_WRITE cmd %x is added", MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_CODE);
-        cmd_position++;
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE == 1U) */
 
@@ -787,6 +979,7 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
     if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN) != 0U) && (inst->cfg->num_pages > 0U) &&
         (inst->cfg->num_phases > 0U))
     {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_P2_PLUS_READ;
         inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_CODE;
         inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_CAP;
         inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
@@ -799,6 +992,23 @@ static void mtb_pmbus_int_add_impl_command(mtb_pmbus_stc_t *inst)
         MTB_PMBUS_LOG_DBG("Pre-impl P2_PLUS_READ cmd %x is added", MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_CODE);
     }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_P2_PLUS_READ == 1U) */
+
+#if (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK == 1U)
+    if (((inst->cfg->impl_cmd_mask & MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN) != 0U) && (inst->cfg->enable_smbalert))
+    {
+        cmd_position = MTB_PMBUS_IMPL_SLOT_SMBALERT_MASK;
+        inst->pre_impl_cmd_table[cmd_position].cmd_code = MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_CODE;
+        inst->pre_impl_cmd_table[cmd_position].cmd_cap  = MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_CAP;
+        inst->pre_impl_cmd_table[cmd_position].data_buf = NULL;
+        inst->pre_impl_cmd_table[cmd_position].data_size = MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_SIZE;
+        inst->pre_impl_cmd_table[cmd_position].callback = NULL;
+        inst->pre_impl_cmd_lookup_tbl[cmd_position].flags = MTB_PMBUS_CMD_FLAG_IS_PRESENT |
+                                                            MTB_PMBUS_CMD_FLAG_IS_ENABLED;
+        inst->pre_impl_cmd_lookup_tbl[cmd_position].cmd_pos = cmd_position;
+
+        MTB_PMBUS_LOG_DBG("Pre-impl SMBALERT_MASK cmd %x is added", MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_CODE);
+    }
+#endif /* #if (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK == 1U) */
 }
 #endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
 

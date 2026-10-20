@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -187,6 +187,12 @@ Functions</h2></td></tr>
 <tr class="memitem:gae3184e520f9fe373ce42ec8ed6efe665" id="r_gae3184e520f9fe373ce42ec8ed6efe665"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae3184e520f9fe373ce42ec8ed6efe665">mtb_pmbus_cmd_all_wr_protect</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, bool status)</td></tr>
 <tr class="memdesc:gae3184e520f9fe373ce42ec8ed6efe665"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables write protection for all PMBus commands.  <br /></td></tr>
 <tr class="separator:gae3184e520f9fe373ce42ec8ed6efe665"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga96b5563464b1b104e465ef91497912dd" id="r_ga96b5563464b1b104e465ef91497912dd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga96b5563464b1b104e465ef91497912dd">mtb_pmbus_cmd_wr_byte_event_enable_disable_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t code, bool status)</td></tr>
+<tr class="memdesc:ga96b5563464b1b104e465ef91497912dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64">MTB_PMBUS_CMD_WRITE_BYTE</a> event for a specific command.  <br /></td></tr>
+<tr class="separator:ga96b5563464b1b104e465ef91497912dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga32d7b7bd5984f81aa5540694795504b5" id="r_ga32d7b7bd5984f81aa5540694795504b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga32d7b7bd5984f81aa5540694795504b5">mtb_pmbus_cmd_wr_byte_event_enable_disable</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t code, bool status)</td></tr>
+<tr class="memdesc:ga32d7b7bd5984f81aa5540694795504b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64">MTB_PMBUS_CMD_WRITE_BYTE</a> event for a specific command.  <br /></td></tr>
+<tr class="separator:ga32d7b7bd5984f81aa5540694795504b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga00295490ec3a6bb8f345d6af8b11be41" id="r_ga00295490ec3a6bb8f345d6af8b11be41"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga00295490ec3a6bb8f345d6af8b11be41">mtb_pmbus_get_acl</a> (const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t cmd_code)</td></tr>
 <tr class="memdesc:ga00295490ec3a6bb8f345d6af8b11be41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the Access Control Byte for the specified command code.  <br /></td></tr>
 <tr class="separator:ga00295490ec3a6bb8f345d6af8b11be41"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1215,6 +1221,83 @@ Reading the command buffer is not an atomic operation and does not occur within 
   <table class="params">
     <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure. </td></tr>
     <tr><td class="paramname">status</td><td>Set to true to enable write protection, false to disable. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga96b5563464b1b104e465ef91497912dd" name="ga96b5563464b1b104e465ef91497912dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga96b5563464b1b104e465ef91497912dd">&#9670;&#160;</a></span>mtb_pmbus_cmd_wr_byte_event_enable_disable_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mtb_pmbus_cmd_wr_byte_event_enable_disable_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>code</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables or disables the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64">MTB_PMBUS_CMD_WRITE_BYTE</a> event for a specific command. </p>
+<p>By default, the command callback receives <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64">MTB_PMBUS_CMD_WRITE_BYTE</a> for every data byte written by the controller. When the event is disabled (status = false), the middleware accepts each data byte without calling the command callback; all other checks (write direction, write protection, data length, PEC) and the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947">MTB_PMBUS_CMD_MATCH</a>, <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> and <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a517ac20b8341cb513ac5acd7d34e9c12">MTB_PMBUS_CMD_DONE</a> events are unchanged. Disabling the event reduces the interrupt processing time per received byte. Because the callback does not decide ACK/NACK for individual data bytes, validate the received data in the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event.</p>
+<p>The setting is evaluated for every received data byte, so it can also be changed inside the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947">MTB_PMBUS_CMD_MATCH</a> event for the current transfer; a change applies from the next data byte. <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init</a> enables the event for all commands.</p>
+<p>To apply this function to an extended command, put parameter code into macros <a class="el" href="group__group__pmbus__trgt__macro.html#gac459838e5d256d7c585eec910ca26fa4">MTB_PMBUS_CONV_CMD_EXT_CMD_FORMAT</a>. The setting does not apply to pre-implemented commands.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure </td></tr>
+    <tr><td class="paramname">code</td><td>The command code </td></tr>
+    <tr><td class="paramname">status</td><td>Set to true to enable the event, set to false to disable the event </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga32d7b7bd5984f81aa5540694795504b5" name="ga32d7b7bd5984f81aa5540694795504b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga32d7b7bd5984f81aa5540694795504b5">&#9670;&#160;</a></span>mtb_pmbus_cmd_wr_byte_event_enable_disable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_cmd_wr_byte_event_enable_disable </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>code</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enables or disables the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64">MTB_PMBUS_CMD_WRITE_BYTE</a> event for a specific command. </p>
+<p>Same as <a class="el" href="#ga96b5563464b1b104e465ef91497912dd">mtb_pmbus_cmd_wr_byte_event_enable_disable_isr</a>, with parameter validation and the PMBus interrupt disabled while the setting is updated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure </td></tr>
+    <tr><td class="paramname">code</td><td>The command code </td></tr>
+    <tr><td class="paramname">status</td><td>Set to true to enable the event, set to false to disable the event </td></tr>
   </table>
   </dd>
 </dl>

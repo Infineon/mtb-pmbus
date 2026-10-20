@@ -46,7 +46,16 @@
 #include "cy_result.h"
 
 
-#define MTB_PMBUS_HAL_WRITE_BUF_SIZE           (2U)
+#define MTB_PMBUS_HAL_WRITE_BUF_SIZE           (32U)
+
+/** \cond INTERNAL */
+/* HAL runtime state embedded in the PMBus instance; accessed only by the HAL */
+typedef struct
+{
+    /* Lower bound of the free space in the PDL write buffer */
+    uint8_t wr_buf_left;
+} mtb_pmbus_hal_state_t;
+/** \endcond */
 
 
 /**

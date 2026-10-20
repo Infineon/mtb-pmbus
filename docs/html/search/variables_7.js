@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['num_5fpages_0',['num_pages',['../group__group__pmbus__trgt__data__structs.html#a97f37a4379f497fd61977691b8f3d4ed',1,'mtb_pmbus_stc_config_t']]],
-  ['num_5fphases_1',['num_phases',['../group__group__pmbus__trgt__data__structs.html#ae96785d99460cf26d8873a5fcd5fbd18',1,'mtb_pmbus_stc_config_t']]]
+  ['mask_0',['mask',['../group__group__pmbus__trgt__enums.html#a82917759537713456f143c91f2bcb4ef',1,'mtb_pmbus_smbalert_mask_entry_t']]]
 ];

@@ -88,11 +88,15 @@ extern "C" {
 /** WRITE_PROTECT value: enable all writes (no protection) */
 #define MTB_PMBUS_WP_VAL_NO_PROTECTION          (0x00U)
 
-/** Minimum block count ACK'd without error in Locked/LockedOut state (spec §19.3.9). */
+/** Minimum block count ACK'd without error in Locked/LockedOut state.
+ * \ingroup group_pmbus_access_control_macro
+ */
 #define MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN       (2U)
 /** Maximum block count ACK'd without error in Locked/LockedOut state.
  *  The stealth window is [MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN, MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN]
- *  — counts outside this range are NACKed. */
+ *  — counts outside this range are NACKed.
+ * \ingroup group_pmbus_access_control_macro
+ */
 #define MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN       (8U)
 /** Maximum number of non-matching unlock attempts before lockout */
 #define MTB_PMBUS_PASSKEY_MAX_FAIL_CNT          (14U)
@@ -128,8 +132,19 @@ extern "C" {
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
 #define MTB_PMBUS_CMD_CAP_FORMAT_POS            (6U)
+/** Mask for the three command capability format bits. */
+#define MTB_PMBUS_CMD_CAP_FORMAT_MASK           (0x7U)
+/** Size of the SMBus Block Count byte.
+ * \ingroup group_pmbus_trgt_macro
+ */
 #define MTB_PMBUS_BLOCK_COUNT_BYTE_SIZE         (1U)
+/** Zone Read Page status payload size.
+ * \ingroup group_pmbus_trgt_macro
+ */
 #define MTB_PMBUS_ZONE_READ_PAGE_STATUS_SIZE    (2U)
+/** SMBus Host Notify address.
+ * \ingroup group_pmbus_trgt_macro
+ */
 #define MTB_PMBUS_HOST_NOTIFY_ADDR              (0x08U)
 
 /**
@@ -181,6 +196,16 @@ extern "C" {
  * \ref MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL can not be selected for one command
  * - MTB_PMBUS_CMD_CAP_DIR_WR | MTB_PMBUS_CMD_CAP_DIR_RD: At least one numeric format must be
  * selected
+ *
+ * \note Known limitation: `cmd_cap` assigns a single, fixed capability value to a command
+ * in the general command table (\ref mtb_pmbus_stc_config_t::cmd_table), so it cannot express a
+ * command whose write and read directions use two different wire protocols (for example,
+ * Write Word for the write direction combined with Block Write-Block Read Process Call for
+ * the read direction). Within the PMBus Specification (revisions 1.4 and 1.5), SMBALERT_MASK
+ * (0x1B) is the only standard command with this write/read protocol asymmetry. Because of
+ * this, SMBALERT_MASK cannot be added to the general command table; it is instead handled by
+ * the dedicated pre-implemented command. See \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN and
+ * \ref mtb_pmbus_smbalert_apply_mask.
  *
  * \{
  */
@@ -312,6 +337,16 @@ extern "C" {
 /** The PASSKEY fail counter reached the maximum allowed attempts and the device
  *  transitioned to the Locked Out state (no further PASSKEY unlock is possible). */
 #define MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT        (0x2000000U)
+/** The controller sent a block count that does not match the fixed size required by a
+ *  Block Write-Block Read Process Call command (e.g., SMBALERT_MASK, which requires
+ *  exactly 1). The request is rejected without producing a response. */
+#define MTB_PMBUS_ERR_INVALID_BLOCK_COUNT       (0x4000000U)
+/** The controller referenced a STATUS_x command code that is not one of the standard
+ *  PMBus status registers and is not listed in \ref
+ * mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds.
+ *  Applies to SMBALERT_MASK (0x1B) writes and Process Call reads; the request is rejected
+ *  without updating the table or producing a response. */
+#define MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK (0x8000000U)
 
 /** \} group_pmbus_macro_error_evt */
 
@@ -354,6 +389,11 @@ extern "C" {
 #define MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_EN     (1UL << 9U)
 /** Enable the P2_PLUS_READ (0x0A) command */
 #define MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN      (1UL << 10U)
+/** Enable the SMBALERT_MASK (0x1B) command
+ * \note This command can be disabled only if \ref mtb_pmbus_stc_config_t::enable_smbalert
+ * is true or related compile-time option is disabled.
+ */
+#define MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN     (1UL << 11U)
 
 /** \} group_pmbus_macro_impl_cmd */
 
@@ -429,6 +469,24 @@ typedef enum
      */
     MTB_PMBUS_SMBALERT_MODE_AUTO   = 1U
 } mtb_pmbus_smbalert_mode_t;
+
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) || \
+    defined (MTB_PMBUS_DOXYGEN)
+/** A single SMBALERT_MASK (0x1B) table entry: the mask byte currently configured for a
+ * given STATUS_x command code.
+ * \note This struct is only available when \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK is enabled at
+ * compile time.
+ */
+typedef struct
+{
+    /** The STATUS_x command code this mask applies to. 0x00 marks an unused slot. */
+    uint8_t cmd_code;
+    /** The mask byte, aligned with the bits of the corresponding status register. */
+    uint8_t mask;
+} mtb_pmbus_smbalert_mask_entry_t;
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK !=
+          0U)) ||
+          defined (MTB_PMBUS_DOXYGEN) */
 #endif \
     /* #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) || defined
        (MTB_PMBUS_DOXYGEN) */
@@ -475,7 +533,8 @@ typedef enum
     MTB_PMBUS_CMD_MATCH         = 0U,
     /** The controller sends a data byte. Using this event,
      * the application may decide whether ACK or NACK will be sent
-     * after receiving the byte.
+     * after receiving the byte. The event can be disabled per command
+     * with \ref mtb_pmbus_cmd_wr_byte_event_enable_disable.
      */
     MTB_PMBUS_CMD_WRITE_BYTE    = 1U,
     /** Write is completed. The application can read the received data
@@ -976,6 +1035,30 @@ typedef struct
 #endif \
     /* #if (defined(MTB_PMBUS_IMPL_CMD_CAPABILITY) && (MTB_PMBUS_IMPL_CMD_CAPABILITY != 0U)) ||
        defined (MTB_PMBUS_DOXYGEN) */
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) || \
+    defined (MTB_PMBUS_DOXYGEN)
+    /** Optional list of manufacturer-specific STATUS_x command codes, in addition to the 11
+     * standard PMBus status registers, that the SMBALERT_MASK (0x1B) command is allowed to
+     * mask. Each entry is pre-populated into the SMBALERT_MASK table at init with mask 0x00
+     * (nothing masked). Command codes not in the standard set and not listed here are
+     * rejected at runtime (\ref MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK) instead of
+     * silently occupying a table slot. Set to NULL if there are no manufacturer-specific
+     * status registers to mask.
+     * \note The combined total of standard (11) plus \ref smbalert_mfr_status_cmds_num entries
+     * must not exceed MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE; entries beyond that limit are
+     * dropped at init and logged.
+     * \note This field is only available when \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK is enabled
+     * at compile time options.
+     */
+    const uint8_t *smbalert_mfr_status_cmds;
+    /** Number of entries in \ref smbalert_mfr_status_cmds.
+     * \note This field is only available when \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK is enabled
+     * at compile time options.
+     */
+    uint8_t smbalert_mfr_status_cmds_num;
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK !=
+          0U)) || \
+          defined (MTB_PMBUS_DOXYGEN) */
 } mtb_pmbus_stc_config_t;
 
 /** \cond INTERNAL */
@@ -1059,9 +1142,17 @@ typedef struct
     mtb_pmbus_cmd_lookup_tbl_t *active_lookup_tbl;
     /* Byte for Received byte protocol */
     uint8_t received_byte;
+    mtb_pmbus_hal_state_t hal_state;
 #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U))
     mtb_pmbus_smbalert_mode_t smbalert_mode;
     bool smbalert_is_trig;
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U))
+    /** Per-STATUS_x-command SMBALERT_MASK storage, populated/consulted by the
+     * pre-implemented SMBALERT_MASK (0x1B) command handler.
+     * cmd_code == 0x00 marks an unused slot (0x00 is the PAGE command code and is
+     * never a valid SMBALERT_MASK target per PMBus specification. */
+    mtb_pmbus_smbalert_mask_entry_t smbalert_mask_tbl[MTB_PMBUS_SMBALERT_MASK_TABLE_SIZE];
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) */
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) */
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
@@ -1662,6 +1753,43 @@ mtb_pmbus_status_t mtb_pmbus_cmd_wr_protect(mtb_pmbus_stc_t *inst, uint32_t code
  */
 mtb_pmbus_status_t mtb_pmbus_cmd_all_wr_protect(mtb_pmbus_stc_t *inst, bool status);
 
+/**
+ * @brief Enables or disables the \ref MTB_PMBUS_CMD_WRITE_BYTE event for a specific command.
+ *
+ * By default, the command callback receives \ref MTB_PMBUS_CMD_WRITE_BYTE for every data byte
+ * written by the controller. When the event is disabled (status = false), the middleware accepts
+ * each data byte without calling the command callback; all other checks (write direction, write
+ * protection, data length, PEC) and the \ref MTB_PMBUS_CMD_MATCH, \ref MTB_PMBUS_CMD_WRITE_DONE
+ * and \ref MTB_PMBUS_CMD_DONE events are unchanged. Disabling the event reduces the interrupt
+ * processing time per received byte. Because the callback does not decide ACK/NACK for individual
+ * data bytes, validate the received data in the \ref MTB_PMBUS_CMD_WRITE_DONE event.
+ *
+ * The setting is evaluated for every received data byte, so it can also be changed inside the
+ * \ref MTB_PMBUS_CMD_MATCH event for the current transfer; a change applies from the next data
+ * byte. \ref mtb_pmbus_init enables the event for all commands.
+ *
+ * To apply this function to an extended command, put parameter code into macros \ref
+ * MTB_PMBUS_CONV_CMD_EXT_CMD_FORMAT. The setting does not apply to pre-implemented commands.
+ *
+ * @param inst The pointer to the PMBus instance structure
+ * @param code The command code
+ * @param status Set to true to enable the event, set to false to disable the event
+ */
+void mtb_pmbus_cmd_wr_byte_event_enable_disable_isr(mtb_pmbus_stc_t *inst, uint32_t code, bool status);
+
+/**
+ * @brief Enables or disables the \ref MTB_PMBUS_CMD_WRITE_BYTE event for a specific command.
+ *
+ * Same as \ref mtb_pmbus_cmd_wr_byte_event_enable_disable_isr, with parameter validation and the
+ * PMBus interrupt disabled while the setting is updated.
+ *
+ * @param inst The pointer to the PMBus instance structure
+ * @param code The command code
+ * @param status Set to true to enable the event, set to false to disable the event
+ * @return \ref mtb_pmbus_status_t
+ */
+mtb_pmbus_status_t mtb_pmbus_cmd_wr_byte_event_enable_disable(mtb_pmbus_stc_t *inst, uint32_t code, bool status);
+
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
 /**
@@ -2103,6 +2231,64 @@ void mtb_pmbus_smbalert_set_signal(mtb_pmbus_stc_t *inst);
  * @param inst The pointer to the PMBus instance structure
  */
 void mtb_pmbus_smbalert_clear_signal(mtb_pmbus_stc_t *inst);
+
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) || \
+    defined (MTB_PMBUS_DOXYGEN)
+/**
+ * @brief Applies the currently configured SMBALERT_MASK (0x1B) mask for the given STATUS_x
+ * command code to a set of candidate status bits.
+ *
+ * Per the PMBus specification, the bits in a SMBALERT_MASK mask byte align with the bits of
+ * the corresponding STATUS_x register: a mask bit of 1 blocks the associated status bit from
+ * causing the SMBALERT# signal to be assigned; a mask bit of 0 allows it.
+ * The application code that detects a fault/warning condition should call this function
+ * with the relevant STATUS_x command code and the raw candidate status bits, then only call
+ * \ref mtb_pmbus_smbalert_set_signal if the returned value is non-zero.
+ *
+ * In addition to a register's own mask, this function also applies the cross-register
+ * cascading effect that masking STATUS_BYTE or STATUS_WORD has on the following registers,
+ * when \c status_cmd_code identifies one of them: STATUS_VOUT, STATUS_IOUT, STATUS_INPUT,
+ * STATUS_TEMPERATURE, STATUS_CML, STATUS_OTHER, STATUS_MFR_SPECIFIC, STATUS_FANS_1_2, and
+ * STATUS_FANS_3_4. Masking via STATUS_BYTE/STATUS_WORD only ever adds more blocked bits; it
+ * never unblocks a bit already blocked by the register's own mask.
+ *
+ * \note Any other manufacturer-specific/uncategorized byte status command is unaffected by
+ * this cascading behavior - only the application knows which of its status commands fall
+ * outside the named list above (this corresponds to the catch-all "none of the above"/
+ * "unknown" bit of STATUS_BYTE/STATUS_WORD). To honor that bit for such a command, call this
+ * function a second time with STATUS_BYTE's (0x78) or STATUS_WORD's (0x79) own command code
+ * and a candidate value with only that catch-all bit set (bit 0 for both); a return value of
+ * 0 means the catch-all bit is masked and the application should suppress SMBALERT# for the
+ * uncategorized condition as well, e.g.:
+ * \code
+ * if (mtb_pmbus_smbalert_apply_mask(inst, 0x78U, 0x01U) == 0U)
+ * {
+ *     // STATUS_BYTE's "none of the above" bit is masked: suppress SMBALERT# for any
+ *     // uncategorized fault/warning not covered by the named registers above.
+ * }
+ * \endcode
+ *
+ * \note The mask is global per STATUS_x command code - it applies identically regardless of
+ * the active PAGE/PHASE, even if status_cmd_code identifies a register that itself varies by
+ * page (e.g. STATUS_VOUT, STATUS_IOUT). This is not a simplification: the SMBALERT_MASK wire
+ * protocol has no PAGE/PHASE field (only TARGET ADDRESS, SMBALERT_MASK command code, STATUS_x
+ * command code, and the mask byte), so a per-page mask has no standard representation and
+ * would be a specification deviation. Applications needing different masking per page/rail
+ * must track that distinction themselves and re-apply the appropriate mask value.
+ *
+ * \note This function is only available when \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK is enabled
+ * at compile time options.
+ *
+ * @param inst The pointer to the PMBus instance structure
+ * @param status_cmd_code The STATUS_x command code the candidate bits belong to
+ * @param status_bits The raw candidate status bits about to be signalled
+ * @return uint8_t The subset of status_bits that are not masked (0 means fully masked - do not
+ * assert SMBALERT# for this condition)
+ */
+uint8_t mtb_pmbus_smbalert_apply_mask(mtb_pmbus_stc_t *inst, uint8_t status_cmd_code, uint8_t status_bits);
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK !=
+          0U)) || defined
+          (MTB_PMBUS_DOXYGEN) */
 #endif \
     /* #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) || defined
        (MTB_PMBUS_DOXYGEN) */

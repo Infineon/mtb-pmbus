@@ -108,7 +108,7 @@ Refer to [Release Notes](./RELEASE.md) for a list of supported toolchains.
 
 The PMBus middleware is designed to comply with the following industry standards:
 
-- [PMBus Power System Management Protocol Specification](https://pmbus.org/current-specifications/) - Revision 1.4
+- [PMBus Power System Management Protocol Specification](https://pmbus.org/current-specifications/) - Revision 1.5, Secure Device Application Profile: Security Level 0.
 - [System Management Bus (SMBus) Specification](https://www.smbus.org/specs/) - Version 3.3.1
 
 ## MISRA-C:2012 Compliance

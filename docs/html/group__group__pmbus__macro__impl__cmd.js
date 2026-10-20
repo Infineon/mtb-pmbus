@@ -10,5 +10,6 @@ var group__group__pmbus__macro__impl__cmd =
     [ "MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE_EN", "group__group__pmbus__macro__impl__cmd.html#ga0371e4d068b084b713c8013492ea77cd", null ],
     [ "MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_EN", "group__group__pmbus__macro__impl__cmd.html#ga226f5ccd2052045871f0573352fcfbb3", null ],
     [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE_EN", "group__group__pmbus__macro__impl__cmd.html#ga4ed834543eba440681db379b81811984", null ],
-    [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN", "group__group__pmbus__macro__impl__cmd.html#ga97694d353ae6cae579b772a0e817ba09", null ]
+    [ "MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN", "group__group__pmbus__macro__impl__cmd.html#ga97694d353ae6cae579b772a0e817ba09", null ],
+    [ "MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN", "group__group__pmbus__macro__impl__cmd.html#ga6b196b22f817d2e9c7d6ae90832a1356", null ]
 ];

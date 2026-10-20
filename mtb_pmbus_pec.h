@@ -40,6 +40,16 @@
 #define MTB_PMBUS_PEC_H
 
 #include <stdint.h>
+#include "cmsis_compiler.h"
 
-uint8_t mtb_pmbus_int_crc8_update(uint8_t current_crc, uint8_t byte);
+/* CRC-8 lookup table: polynomial 0x07 (x^8 + x^2 + x + 1), initial value 0x00 */
+extern const uint8_t mtb_pmbus_int_crc8_table[256U];
+
+/* Updates the CRC-8 value with a new byte */
+__STATIC_FORCEINLINE uint8_t mtb_pmbus_int_crc8_update(uint8_t current_crc, uint8_t byte)
+{
+    return mtb_pmbus_int_crc8_table[current_crc ^ byte];
+}
+
+
 #endif /* MTB_PMBUS_PEC_H */

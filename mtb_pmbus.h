@@ -68,6 +68,45 @@
  * <table class="doxtable">
  *   <tr><th>Version</th><th>Changes</th><th>Reason for Change</th></tr>
  *   <tr>
+ *     <td rowspan="2">1.4.0</td>
+ *     <td>
+ *       <ul>
+ *         <li>
+ *           \ref MTB_PMBUS_IMPL_CMD_SMBALERT_MASK adds SMBALERT_MASK (0x1B) as a
+ *           pre-implemented command that handles its asymmetric write and read wire protocols.
+ *         </li>
+ *         <li>
+ *           Improvements to PMBus utilization were introduced:
+ *           <ul>
+ *             <li><b>Command lookup:</b> pre-implemented commands now use fixed slots,
+ *                 including \c MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_WRITE and
+ *                 \c MTB_PMBUS_IMPL_SLOT_SMBALERT_MASK, and a switch instead of the
+ *                 scan.</li>
+ *             <li><b>CRC:</b> the CRC-8 table \c mtb_pmbus_int_crc8_table is exported,
+ *                 and \c mtb_pmbus_int_crc8_update and \c mtb_pmbus_int_crc_calc are
+ *                 forced inline.</li>
+ *             <li><b>HAL callbacks:</b> \ref mtb_pmbus_i2c_isr and the HAL callbacks load
+ *                 \ref mtb_pmbus_stc_t and the HAL configuration once.</li>
+ *             <li><b>New API:</b> \ref mtb_pmbus_cmd_wr_byte_event_enable_disable and
+ *                 \ref mtb_pmbus_cmd_wr_byte_event_enable_disable_isr.</li>
+ *             <li><b>HAL write buffer:</b> \c MTB_PMBUS_HAL_WRITE_BUF_SIZE increases
+ *                 from 2 to 32.</li>
+ *           </ul>
+ *         </li>
+ *         <li>The PMBus I2C personality includes corrected low/high phase
+ *         calculation for configured data rates.</li>
+ *         <li>Public API macros and constants have been added to the
+ *         documentation.</li>
+ *       </ul>
+ *     </td>
+ *     <td>New functionality and improvements</td>
+ *   </tr>
+ *   <tr>
+ *     <td>Fixed the pre-implemented QUERY (0x1A) command returning incorrect command capabilities
+ *     (read direction and data format bits).</td>
+ *     <td>Bug fixing</td>
+ *   </tr>
+ *   <tr>
  *     <td rowspan="1">1.3.0</td>
  *     <td>Add support for the WRITE_PROTECT, ACCESS_CONTROL and PASSKEY commands.</td>
  *     <td>New functionality</td>
@@ -184,14 +223,20 @@ extern "C" {
 *                          Middleware Version
 *******************************************************************************/
 
-/** PMBus middleware major version */
+/** PMBus middleware major version
+ * \ingroup group_pmbus_common_macro_conf
+ */
 #define MTB_PMBUS_MW_VERSION_MAJOR                (1U)
 
-/** PMBus middleware minor version */
-#define MTB_PMBUS_MW_VERSION_MINOR                (3U)
+/** PMBus middleware minor version
+ * \ingroup group_pmbus_common_macro_conf
+ */
+#define MTB_PMBUS_MW_VERSION_MINOR                (4U)
 
-/** PMBus middleware version */
-#define MTB_PMBUS_MW_VERSION                      (13U)
+/** PMBus middleware version
+ * \ingroup group_pmbus_common_macro_conf
+ */
+#define MTB_PMBUS_MW_VERSION                      (14U)
 
 
 /**

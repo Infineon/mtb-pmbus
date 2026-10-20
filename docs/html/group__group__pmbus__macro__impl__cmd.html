@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -153,6 +153,9 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN</b>&#160;&#160;&#160;(1UL &lt;&lt; 10U)</td></tr>
 <tr class="memdesc:ga97694d353ae6cae579b772a0e817ba09"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the P2_PLUS_READ (0x0A) command. <br /></td></tr>
 <tr class="separator:ga97694d353ae6cae579b772a0e817ba09"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6b196b22f817d2e9c7d6ae90832a1356" id="r_ga6b196b22f817d2e9c7d6ae90832a1356"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6b196b22f817d2e9c7d6ae90832a1356">MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN</a>&#160;&#160;&#160;(1UL &lt;&lt; 11U)</td></tr>
+<tr class="memdesc:ga6b196b22f817d2e9c7d6ae90832a1356"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the SMBALERT_MASK (0x1B) command.  <br /></td></tr>
+<tr class="separator:ga6b196b22f817d2e9c7d6ae90832a1356"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga4c88013372706a521689b1620be8e027" name="ga4c88013372706a521689b1620be8e027"></a>
@@ -220,6 +223,23 @@ Macros</h2></td></tr>
 
 <p>Enable the ZONE_ACTIVE (0x08) command. </p>
 <dl class="section note"><dt>Note</dt><dd>This command can be disabled only if <a class="el" href="group__group__pmbus__trgt__data__structs.html#ad16f0e442359da4a589714002103b592">mtb_pmbus_stc_config_t::enable_zone</a> is true or related compile-time option is disabled. </dd></dl>
+
+</div>
+</div>
+<a id="ga6b196b22f817d2e9c7d6ae90832a1356" name="ga6b196b22f817d2e9c7d6ae90832a1356"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6b196b22f817d2e9c7d6ae90832a1356">&#9670;&#160;</a></span>MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_IMPL_CMD_SMBALERT_MASK_EN&#160;&#160;&#160;(1UL &lt;&lt; 11U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enable the SMBALERT_MASK (0x1B) command. </p>
+<dl class="section note"><dt>Note</dt><dd>This command can be disabled only if <a class="el" href="group__group__pmbus__trgt__data__structs.html#af3a98f3f5cedfcba5f0a5b5d3ade0125">mtb_pmbus_stc_config_t::enable_smbalert</a> is true or related compile-time option is disabled. </dd></dl>
 
 </div>
 </div>

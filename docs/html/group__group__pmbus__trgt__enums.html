@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.3.0.1943</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -105,12 +105,19 @@ $(function(){initNavTree('group__group__pmbus__trgt__enums.html',''); initResiza
 
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Data Structures</a> &#124;
 <a href="#enum-members">Enumerations</a>  </div>
   <div class="headertitle"><div class="title">Enumerated Types<div class="ingroups"><a class="el" href="group__group__pmbus__trgt__api.html">Target API</a></div></div></div>
 </div><!--header-->
 <div class="contents">
 <a name="details" id="details"></a><h2 class="groupheader">General Description</h2>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Data Structures</h2></td></tr>
+<tr class="memitem:structmtb__pmbus__smbalert__mask__entry__t" id="r_structmtb__pmbus__smbalert__mask__entry__t"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#structmtb__pmbus__smbalert__mask__entry__t">mtb_pmbus_smbalert_mask_entry_t</a></td></tr>
+<tr class="memdesc:structmtb__pmbus__smbalert__mask__entry__t"><td class="mdescLeft">&#160;</td><td class="mdescRight">A single SMBALERT_MASK (0x1B) table entry: the mask byte currently configured for a given STATUS_x command code.  <a href="#structmtb__pmbus__smbalert__mask__entry__t">More...</a><br /></td></tr>
+<tr class="separator:structmtb__pmbus__smbalert__mask__entry__t"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
 <tr class="memitem:gacd0443505a96d8e7fb968dbaeb98d9e5" id="r_gacd0443505a96d8e7fb968dbaeb98d9e5"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> { <br />
@@ -254,6 +261,37 @@ Enumerations</h2></td></tr>
 <tr class="memdesc:ga9326cea03b903096ddf50cc7b4dfa76e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Bus Speed.  <a href="#ga9326cea03b903096ddf50cc7b4dfa76e">More...</a><br /></td></tr>
 <tr class="separator:ga9326cea03b903096ddf50cc7b4dfa76e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<hr/><h2 class="groupheader">Data Structure Documentation</h2>
+<a name="structmtb__pmbus__smbalert__mask__entry__t" id="structmtb__pmbus__smbalert__mask__entry__t"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#structmtb__pmbus__smbalert__mask__entry__t">&#9670;&#160;</a></span>mtb_pmbus_smbalert_mask_entry_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct mtb_pmbus_smbalert_mask_entry_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="3">Data Fields</th></tr>
+<tr><td class="fieldtype">
+<a id="afa8995d6ad65feae6f20ba6dbf71b43b" name="afa8995d6ad65feae6f20ba6dbf71b43b"></a>uint8_t</td>
+<td class="fieldname">
+cmd_code</td>
+<td class="fielddoc">
+The STATUS_x command code this mask applies to. <p>0x00 marks an unused slot. </p>
+</td></tr>
+<tr><td class="fieldtype">
+<a id="a82917759537713456f143c91f2bcb4ef" name="a82917759537713456f143c91f2bcb4ef"></a>uint8_t</td>
+<td class="fieldname">
+mask</td>
+<td class="fielddoc">
+The mask byte, aligned with the bits of the corresponding status register. </td></tr>
+</table>
+
+</div>
+</div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="gacd0443505a96d8e7fb968dbaeb98d9e5" name="gacd0443505a96d8e7fb968dbaeb98d9e5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gacd0443505a96d8e7fb968dbaeb98d9e5">&#9670;&#160;</a></span>mtb_pmbus_status_t</h2>
@@ -397,7 +435,7 @@ Enumerations</h2></td></tr>
 <p>Inside this event, the application can protect or disable the command. In this case, the middleware sends NACK after receiving the command code. If the callback returns false for this event, the middleware will also send a NACK for the command, but the command will not be disabled for next transactions. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64" name="gga426197c6d8c9f79a45b1acf2325238c8ab9f7a7856c3b56c3da41d53edb60ea64"></a>MTB_PMBUS_CMD_WRITE_BYTE&#160;</td><td class="fielddoc"><p>The controller sends a data byte. </p>
-<p>Using this event, the application may decide whether ACK or NACK will be sent after receiving the byte. </p>
+<p>Using this event, the application may decide whether ACK or NACK will be sent after receiving the byte. The event can be disabled per command with <a class="el" href="group__group__pmbus__cmd__func.html#ga32d7b7bd5984f81aa5540694795504b5">mtb_pmbus_cmd_wr_byte_event_enable_disable</a>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa" name="gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa"></a>MTB_PMBUS_CMD_WRITE_DONE&#160;</td><td class="fielddoc"><p>Write is completed. </p>
 <p>The application can read the received data inside the callback by <a class="el" href="group__group__pmbus__cmd__func.html#gafbe4c341f5e456a5fc9c740116c8db92">mtb_pmbus_cmd_read_data_isr</a> or <a class="el" href="group__group__pmbus__cmd__func.html#ga5cfb6169e12446fc8cf3486e2a88520e">mtb_pmbus_cmd_read_data_ext_isr</a>. For complex protocols, like Group Protocol, it is recommended to apply the received value only when the <a class="el" href="#gga426197c6d8c9f79a45b1acf2325238c8a517ac20b8341cb513ac5acd7d34e9c12">MTB_PMBUS_CMD_DONE</a> event occurs on the bus. </p>

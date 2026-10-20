@@ -110,6 +110,25 @@
 #define MTB_PMBUS_CMD_EXT_MASK                  (0x000000FFU)
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U)) */
 
+#if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
+/* Fixed position of each compiled-in pre-implemented command in pre_impl_cmd_table */
+#define MTB_PMBUS_IMPL_SLOT_REVISION            (0U)
+#define MTB_PMBUS_IMPL_SLOT_CAPABILITY          (MTB_PMBUS_IMPL_SLOT_REVISION + MTB_PMBUS_IMPL_CMD_REVISION)
+#define MTB_PMBUS_IMPL_SLOT_QUERY               (MTB_PMBUS_IMPL_SLOT_CAPABILITY + MTB_PMBUS_IMPL_CMD_CAPABILITY)
+#define MTB_PMBUS_IMPL_SLOT_PAGE                (MTB_PMBUS_IMPL_SLOT_QUERY + MTB_PMBUS_IMPL_CMD_QUERY)
+#define MTB_PMBUS_IMPL_SLOT_PHASE               (MTB_PMBUS_IMPL_SLOT_PAGE + MTB_PMBUS_IMPL_CMD_PAGE)
+#define MTB_PMBUS_IMPL_SLOT_ZONE_CONFIG         (MTB_PMBUS_IMPL_SLOT_PHASE + MTB_PMBUS_IMPL_CMD_PHASE)
+#define MTB_PMBUS_IMPL_SLOT_ZONE_ACTIVE         (MTB_PMBUS_IMPL_SLOT_ZONE_CONFIG + MTB_PMBUS_IMPL_CMD_ZONE_CONFIG)
+#define MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_WRITE     (MTB_PMBUS_IMPL_SLOT_ZONE_ACTIVE + MTB_PMBUS_IMPL_CMD_ZONE_ACTIVE)
+#define MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_READ      \
+    (MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_WRITE + MTB_PMBUS_IMPL_CMD_PAGE_PLUS_WRITE)
+#define MTB_PMBUS_IMPL_SLOT_P2_PLUS_WRITE       (MTB_PMBUS_IMPL_SLOT_PAGE_PLUS_READ + MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ)
+#define MTB_PMBUS_IMPL_SLOT_P2_PLUS_READ        (MTB_PMBUS_IMPL_SLOT_P2_PLUS_WRITE + MTB_PMBUS_IMPL_CMD_P2_PLUS_WRITE)
+#define MTB_PMBUS_IMPL_SLOT_SMBALERT_MASK       (MTB_PMBUS_IMPL_SLOT_P2_PLUS_READ + MTB_PMBUS_IMPL_CMD_P2_PLUS_READ)
+/* The command code is not a compiled-in pre-implemented command */
+#define MTB_PMBUS_IMPL_SLOT_NONE                (0xFFU)
+#endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
+
 #define MTB_PMBUS_CMD_BLOCK_EXTRA_BYTE          (1U)
 /* The value for extra bytes requested by Controller */
 #define MTB_PMBUS_EXTRA_BYTE_VAL                (0xFFU)
@@ -122,6 +141,8 @@
 #define MTB_PMBUS_CMD_FLAG_IS_COM_ACTIVE        (0x10U)
 /* The process call response is paused */
 #define MTB_PMBUS_CMD_FLAG_IS_PAUSED            (0x20U)
+/* The command callback does not receive MTB_PMBUS_CMD_WRITE_BYTE */
+#define MTB_PMBUS_CMD_FLAG_NO_WR_BYTE_EVT       (0x40U)
 
 /* The maximum number of pages */
 #define MTB_PMBUS_PAGE_MAX_NUM                  (0x20U)
@@ -208,6 +229,13 @@ void mtb_pmbus_hal_init(mtb_pmbus_stc_t *inst);
 #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) || defined (MTB_PMBUS_DOXYGEN)
 void mtb_pmbus_hal_smbalert_set(mtb_pmbus_stc_t *inst);
 void mtb_pmbus_hal_smbalert_clear(mtb_pmbus_stc_t *inst);
+#if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U))
+/* Find the pre-populated table slot for status_cmd_code. Returns NULL if status_cmd_code is
+ * not one of the standard or application-configured manufacturer-specific STATUS_x command
+ * codes SMBALERT_MASK supports (the table is never grown at runtime). */
+mtb_pmbus_smbalert_mask_entry_t* mtb_pmbus_int_smbalert_mask_find_slot(mtb_pmbus_stc_t *inst,
+                                                                       uint8_t status_cmd_code);
+#endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK != 0U)) */
 #endif \
     /* #if (defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) || defined
        (MTB_PMBUS_DOXYGEN) */

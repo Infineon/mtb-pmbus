@@ -24,5 +24,7 @@ var group__group__pmbus__trgt__data__structs_structmtb__pmbus__stc__config__t =
     [ "errors_callback", "group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c", null ],
     [ "revision", "group__group__pmbus__trgt__data__structs.html#aa2cbb26b86367ce398c334723624c9fc", null ],
     [ "speed", "group__group__pmbus__trgt__data__structs.html#aeb33473b67f29ff0253738da1c247b5b", null ],
-    [ "enable_ieee_format", "group__group__pmbus__trgt__data__structs.html#a00acac891a66d0232c6acc6750fa4891", null ]
+    [ "enable_ieee_format", "group__group__pmbus__trgt__data__structs.html#a00acac891a66d0232c6acc6750fa4891", null ],
+    [ "smbalert_mfr_status_cmds", "group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c", null ],
+    [ "smbalert_mfr_status_cmds_num", "group__group__pmbus__trgt__data__structs.html#a0e06f87e2e1cbf14971350223518009d", null ]
 ];

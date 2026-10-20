@@ -25,5 +25,7 @@ var group__group__pmbus__macro__error__evt =
     [ "MTB_PMBUS_ERR_RD_FROM_PROT_CMD", "group__group__pmbus__macro__error__evt.html#ga8a90682ae4babfff919ae0947fdac695", null ],
     [ "MTB_PMBUS_ERR_ACL_WR_REJECTED", "group__group__pmbus__macro__error__evt.html#ga3b226925adb4c332ff190ff1dec6135e", null ],
     [ "MTB_PMBUS_ERR_PEC_REQUIRED", "group__group__pmbus__macro__error__evt.html#ga9308bb17ee7c75c0c6bdda26b3806e93", null ],
-    [ "MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT", "group__group__pmbus__macro__error__evt.html#ga86843e3766958fb202328b5441e2ac1e", null ]
+    [ "MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT", "group__group__pmbus__macro__error__evt.html#ga86843e3766958fb202328b5441e2ac1e", null ],
+    [ "MTB_PMBUS_ERR_INVALID_BLOCK_COUNT", "group__group__pmbus__macro__error__evt.html#gaf7c7229cc857453193c54a9d5235caa7", null ],
+    [ "MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK", "group__group__pmbus__macro__error__evt.html#gaa47441ed40b6ec107ac7e313b5fff4e2", null ]
 ];

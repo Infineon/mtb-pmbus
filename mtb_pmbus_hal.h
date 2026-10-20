@@ -44,6 +44,9 @@
 #include "mtb_pmbus_conf_def.h"
 #include "cy_result.h"
 
+/** Host Notify payload size in bytes.
+ * \ingroup group_pmbus_common_hal_apis
+ */
 #define MTB_PMBUS_HOST_NOTIFY_DATA_SIZE        (3U)
 
 /**
