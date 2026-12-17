@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -117,6 +117,9 @@ Build and Program</h1>
 <li>Check if I2C transport is initialized correctly and all commands are registered.</li>
 </ol>
 <p><img src="../images/pmbus_qsg_pmbus_start.png" alt="PMBus Start" class="inline"/></p>
+<blockquote class="doxtable">
+<p><b>Note:</b> The screenshot was captured for the manual configuration flow, where the commands 0x10 and 0x11 are registered. In the Solution personality flow, the manufacturer-specific commands 0xC4 and 0xC5 are registered instead, so the terminal shows "Command c4 is added to lookup table" and "Command c5 is added to lookup table". The rest of the output is the same. </p>
+</blockquote>
 <ol type="1">
 <li>Connect the I2C Controller to the device.</li>
 </ol>
@@ -128,7 +131,7 @@ Quick Command and Read 32 protocols test (SMBus/PMBus mode)</h1>
 <p><img src="../images/pmbus_qsg_quick_cmd.png" alt="Quick Command" class="inline"/></p>
 <ol type="1">
 <li>Repeat the previous step with Quick Command several more times.</li>
-<li>Send Read 32 protocol with CMD1 command code (0x10) to the device address (the Controller will read User LED toggle counter (#2.0)).</li>
+<li>Send Read 32 protocol with CMD1 command code (0x10; 0xC4 in the Solution personality flow) to the device address (the Controller will read User LED toggle counter (#2.0)).</li>
 </ol>
 <p><img src="../images/pmbus_qsg_read32protocol.png" alt="Read 32 Protocol" class="inline"/></p>
 <h1><a class="anchor" id="page-command-and-writeread-word-protocols-with-page-support-test-pmbus-mode-only"></a>
@@ -138,7 +141,7 @@ PAGE command and Write/Read Word protocols with page support test (PMBus mode on
 </ol>
 <p><img src="../images/pmbus_qsg_page_cmd.png" alt="PAGE Command" class="inline"/></p>
 <ol type="1">
-<li>Send Write Word to the device address with CMD2 command code (0x11) and data bytes (0xAB 0xCD) (Target will write command data buffer on page 1).</li>
+<li>Send Write Word to the device address with CMD2 command code (0x11; 0xC5 in the Solution personality flow) and data bytes (0xAB 0xCD) (Target will write command data buffer on page 1).</li>
 </ol>
 <p><img src="../images/pmbus_qsg_write_word.png" alt="Write Word" class="inline"/></p>
 <ol type="1">

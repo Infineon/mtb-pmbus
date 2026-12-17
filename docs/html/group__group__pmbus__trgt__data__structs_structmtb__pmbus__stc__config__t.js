@@ -22,9 +22,13 @@ var group__group__pmbus__trgt__data__structs_structmtb__pmbus__stc__config__t =
     [ "hnp_callback", "group__group__pmbus__trgt__data__structs.html#aeec44c6721661713e87aaa27fbaf27e2", null ],
     [ "gen_callback", "group__group__pmbus__trgt__data__structs.html#a9f24428d797902acba38fc8854665523", null ],
     [ "errors_callback", "group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c", null ],
+    [ "enable_security", "group__group__pmbus__trgt__data__structs.html#ae53aa65c88662a212dacbbaab5c4881b", null ],
+    [ "passkey_match_cb", "group__group__pmbus__trgt__data__structs.html#aadf1c27bce869552307c2a4b8e527625", null ],
+    [ "sec_hal", "group__group__pmbus__trgt__data__structs.html#ab287d80c1ec6cf71e134475fc61690c6", null ],
     [ "revision", "group__group__pmbus__trgt__data__structs.html#aa2cbb26b86367ce398c334723624c9fc", null ],
     [ "speed", "group__group__pmbus__trgt__data__structs.html#aeb33473b67f29ff0253738da1c247b5b", null ],
     [ "enable_ieee_format", "group__group__pmbus__trgt__data__structs.html#a00acac891a66d0232c6acc6750fa4891", null ],
     [ "smbalert_mfr_status_cmds", "group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c", null ],
-    [ "smbalert_mfr_status_cmds_num", "group__group__pmbus__trgt__data__structs.html#a0e06f87e2e1cbf14971350223518009d", null ]
+    [ "smbalert_mfr_status_cmds_num", "group__group__pmbus__trgt__data__structs.html#a0e06f87e2e1cbf14971350223518009d", null ],
+    [ "errors_callback_ext", "group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf", null ]
 ];

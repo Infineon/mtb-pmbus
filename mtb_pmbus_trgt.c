@@ -76,6 +76,10 @@ mtb_pmbus_status_t mtb_pmbus_init(mtb_pmbus_stc_t *inst, mtb_pmbus_stc_config_t 
 #endif /* #if defined(MTB_PMBUS_ENABLE_CONFIG_CHECK) && (MTB_PMBUS_ENABLE_CONFIG_CHECK != 0U) */
         {
             mtb_pmbus_hal_init(inst);
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+            defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+            mtb_pmbus_int_sec_mem_init(inst);
+#endif /* #if (MTB_PMBUS_SEC_LEVEL >= 1U) */
             /* Fill the lookup tables with default value */
             for (uint16_t i = 0U; i < MTB_PMBUS_CMD_MAX_NUM; i++)
             {
@@ -280,18 +284,70 @@ mtb_pmbus_status_t mtb_pmbus_init(mtb_pmbus_stc_t *inst, mtb_pmbus_stc_config_t 
                  * mtb_pmbus_passkey_force_locked_isr() before enabling the PMBus HAL IRQ. */
                 inst->passkey_state    = MTB_PMBUS_PASSKEY_ST_UNLOCKED;
                 inst->passkey_fail_cnt = 0U;
+                inst->passkey_rx_result = MTB_PMBUS_PASSKEY_RX_NONE;
+#if (defined(MTB_PMBUS_SUPPORT_DYN_PASSKEY) && (MTB_PMBUS_SUPPORT_DYN_PASSKEY != 0U))
+                /* mtb_pmbus_int_nonce_init() enables the dynamic passkey for a secured instance */
+                inst->dyn_active        = false;
+                inst->passkey_unlocking = false;
+                inst->nonce_pending     = false;
+                inst->nonce_epoch       = 0U;
+                inst->dyn_key_len       = 0U;
+#endif /* #if MTB_PMBUS_SUPPORT_DYN_PASSKEY */
 
                 /* WRITE_PROTECT — power-on default is 0x00 (no protection) */
                 inst->write_protect_val = MTB_PMBUS_WP_VAL_NO_PROTECTION;
+                inst->acl_profile_defaults = false;
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
                 defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL == 0U))
                 /* Verify all mandatory Security Level 0 commands are registered */
-                status = mtb_pmbus_sec_check_l0_cmds(inst, NULL);
+                status = MTB_PMBUS_STATUS_SUCCESS;
+                if (inst->cfg->enable_security)
+                {
+                    status = mtb_pmbus_sec_check_l0_cmds(inst, NULL);
+                }
+#elif (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+                /* Verify all mandatory Security Level 1 commands are registered and
+                 * SECURITY_BYTE carries mandatory PEC */
+                status = MTB_PMBUS_STATUS_SUCCESS;
+                if (inst->cfg->enable_security)
+                {
+                    status = mtb_pmbus_sec_check_l1_cmds(inst, NULL);
+                    if (MTB_PMBUS_STATUS_SUCCESS == status)
+                    {
+                        /* Verify the application-supplied Security HAL provides every
+                         * callback mandated by the compiled Security Level */
+                        status = mtb_pmbus_sec_hal_check(inst);
+                    }
+                    if (MTB_PMBUS_STATUS_SUCCESS == status)
+                    {
+                        mtb_pmbus_int_nonce_init(inst);
+                        mtb_pmbus_int_sec_attest_init(inst);
+                    }
+                }
+                else if (((inst->cmd_lookup_tbl[MTB_PMBUS_SECURITY_BYTE_CMD_CODE].flags &
+                           MTB_PMBUS_CMD_FLAG_IS_PRESENT) != 0U) ||
+                         ((inst->cmd_lookup_tbl[MTB_PMBUS_SECURITY_BLOCK_CMD_CODE].flags &
+                           MTB_PMBUS_CMD_FLAG_IS_PRESENT) != 0U) ||
+                         ((inst->cmd_lookup_tbl[MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE].flags &
+                           MTB_PMBUS_CMD_FLAG_IS_PRESENT) != 0U) ||
+                         ((inst->cmd_lookup_tbl[MTB_PMBUS_READ_NONCE_CMD_CODE].flags &
+                           MTB_PMBUS_CMD_FLAG_IS_PRESENT) != 0U))
+                {
+                    /* These commands use the security HAL and the nonce state, which are
+                     * validated and initialized only when enable_security is set */
+                    MTB_PMBUS_LOG_ERR("Security Level 1 commands are registered, but enable_security is false");
+                    status = MTB_PMBUS_STATUS_BAD_PARAM;
+                }
+                else
+                {
+                    /* Nothing to check: the instance is not secured */
+                }
 #else
                 status = MTB_PMBUS_STATUS_SUCCESS;
-#endif /* MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL == 0 */
+#endif /* MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL */
             }
         }
     }
@@ -318,6 +374,7 @@ mtb_pmbus_status_t mtb_pmbus_enable(mtb_pmbus_stc_t *inst)
     inst->is_cmd_block = false;
     inst->is_pause_allowed = false;
     inst->cmd_code_full = 0U;
+    inst->tx_filler_cnt = 0U;
 #if defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)
     inst->crc = 0U;
 #endif /* #if defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U) */
@@ -326,6 +383,10 @@ mtb_pmbus_status_t mtb_pmbus_enable(mtb_pmbus_stc_t *inst)
 #if defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U)
     inst->smbalert_is_trig = false;
 #endif /* #if defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U) */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+    inst->sec_rd_errors = 0U;
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U */
 #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U))
     inst->cmd_ctrl_byte = 0U;
     inst->zone_sts_mask = 0U;
@@ -1310,6 +1371,14 @@ static mtb_pmbus_status_t mtb_pmbus_int_check_cfg(mtb_pmbus_stc_t *inst)
                 MTB_PMBUS_LOG_ERR("enable_ext_cmd is set, but PMBus is disabled");
             }
 #endif /* defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U) */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+            defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+            if (inst->cfg->enable_security)
+            {
+                status = MTB_PMBUS_STATUS_BAD_PARAM;
+                MTB_PMBUS_LOG_ERR("enable_security is set, but PMBus is disabled");
+            }
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 #if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
             if (inst->cfg->impl_cmd_mask != 0U)
             {

@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['and_20features_0',['Design Considerations: Protocols and Features',['../guide_design_considerations_protocols_and_features.html',1,'']]],
-  ['and_20initialization_1',['Design Considerations: Setup and Initialization',['../guide_design_considerations_setup_and_initialization.html',1,'']]],
-  ['and_20timeout_2',['Design Considerations: Hardware and Timeout',['../guide_design_considerations_hardware_and_timeout.html',1,'']]]
+  ['1_205_0',['Target Mode: Security Configuration (PMBus 1.5)',['../guide_target_mode_security_manual_configuration.html',1,'']]]
 ];

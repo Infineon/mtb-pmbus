@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -110,6 +110,63 @@ $(function(){initNavTree('group_pmbus_changelog.html',''); initResizable(true); 
 <div class="textblock"><table class="doxtable">
 <tr>
 <th>Version</th><th>Changes</th><th>Reason for Change </th></tr>
+<tr>
+<td rowspan="2">1.5.0 </td><td><ul>
+<li>
+Security Level 1 of the PMBus 1.5 Secure Device Application Profile (see <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga3956be68469d51c67eb97fd415d1e957">MTB_PMBUS_SUPPORT_SECURITY</a> and <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga1b01ade4d92f1579e15c2d255d2e5ca5">MTB_PMBUS_SEC_LEVEL</a>): <ul>
+<li>
+The Security Memory Map with the SECURITY_BYTE (0x70), SECURITY_BLOCK (0x71) and SECURITY_AUTOINCREMENT (0x72) commands, and the READ_NONCE (0x0D) command. </li>
+<li>
+Security Actions with attestation and PSK0 provisioning, supported by the application-provided Security HAL <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__sec__hal__t">mtb_pmbus_sec_hal_t</a>. </li>
+<li>
+Dynamic PASSKEY (<a class="el" href="group__group__pmbus__trgt__macro__conf.html#gab704e84a26fbfb738608e43f04c7c544">MTB_PMBUS_SUPPORT_DYN_PASSKEY</a> and <a class="el" href="group__group__pmbus__sec__func.html#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a>). </li>
+<li>
+New compile time options <code>MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX</code>, <code>MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX</code>, <code>MTB_PMBUS_NONCE_SIZE</code> and <code>MTB_PMBUS_DYN_PASSKEY_SIZE</code>. </li>
+<li>
+Security Level 2 and above, and the firmware update through the Security Action 01h, are not supported. Security Level 1 requires more commands than the Profile does. </li>
+</ul>
+</li>
+<li>
+New APIs at Security Level 0: <a class="el" href="group__group__pmbus__cmd__func.html#ga6e319f644d5dd75febb2c62b1f1f14fe">mtb_pmbus_acl_read_isr</a>, which builds the read response of ACCESS_CONTROL, and <a class="el" href="group__group__pmbus__cmd__func.html#gad3b02cac425d154d7b1bb4c2fa6d6e27">mtb_pmbus_set_write_protect</a>, <a class="el" href="group__group__pmbus__cmd__func.html#ga8c13b1d8a15e1d060c3a9b372aaa7b00">mtb_pmbus_sec_apply_default_acl</a> and <a class="el" href="group__group__pmbus__cmd__func.html#ga5a7ba2630810a0c82e6e41c54e3b3c36">mtb_pmbus_passkey_restore_state</a>, each with its <code>_isr</code> variant. </li>
+<li>
+New APIs at Security Level 1: <a class="el" href="group__group__pmbus__sec__func.html#ga154cf54eefdb9f8d098e563993ea88f5">mtb_pmbus_sec_set_fw_version</a>, the Security Memory Map functions <code>mtb_pmbus_sec_mem_read_isr</code>, <code>mtb_pmbus_sec_mem_write_isr</code>, <code>mtb_pmbus_sec_block_read_isr</code>, <code>mtb_pmbus_sec_block_write_isr</code>, <code>mtb_pmbus_sec_autoinc_read_isr</code> and <code>mtb_pmbus_sec_autoinc_write_isr</code>, the nonce functions <code>mtb_pmbus_get_nonce_isr</code> and <code>mtb_pmbus_nonce_consume_isr</code>, the Security Action functions <code>mtb_pmbus_sec_act_get_status</code>, <code>mtb_pmbus_sec_act_complete</code>, <code>mtb_pmbus_sec_attest_complete</code> and <code>mtb_pmbus_sec_attest_kdf_input_a</code>, the checks <code>mtb_pmbus_sec_check_l1_cmds</code> and <code>mtb_pmbus_sec_hal_check</code>, and <a class="el" href="group__group__pmbus__sec__func.html#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a>. </li>
+<li>
+The target error events are 64-bit values. When set, the new optional callback <a class="el" href="group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf">mtb_pmbus_stc_config_t::errors_callback_ext</a> is called instead of <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t::errors_callback</a> and receives all of them, including the new <a class="el" href="group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a>. Without it, <code>errors_callback</code> keeps its signature and receives the events 0-31; <a class="el" href="group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a> is reported to it as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga6fc42223ebc7acebc248ce30cf1a6a27">MTB_PMBUS_ERR_APP_NACK_BYTE</a>. </li>
+<li>
+The new option Enable Extended Bus Recovery of the TGS PMBus personality. </li>
+<li>
+The PMBus Configurator and the personalities do not support the PMBus 1.5 features. Create the configuration for the PMBus specification 1.5 manually. Support from the PMBus Configurator will be provided in the next release (1.6.0). </li>
+<li>
+New guide "Target Mode: Security Configuration (PMBus 1.5)" and the "Error Event
+        Classification" section. </li>
+</ul>
+</td><td>New functionality and improvements  </td></tr>
+<tr>
+<td><ul>
+<li>
+Fixed the false <a class="el" href="group__group__pmbus__macro__error__evt.html#ga20affc71dab47ce9654fcaa56f14bc7e">MTB_PMBUS_ERR_RD_TOO_MANY_BYTES</a> event and the lost READ_DONE and DONE events of a one-byte read. </li>
+<li>
+Changes with <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga3956be68469d51c67eb97fd415d1e957">MTB_PMBUS_SUPPORT_SECURITY</a> enabled (PMBus Part II 11.1, 19.2, 19.3): <ul>
+<li>
+WRITE_PROTECT protects the PASSKEY and ACCESS_CONTROL commands like any other command. A write to them is reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#gac8ca50fb30b365928def7cd87b8225d7">MTB_PMBUS_ERR_WR_TO_PROT_CMD</a>. This includes a PASSKEY write without data, which was reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a>. </li>
+<li>
+A WRITE_PROTECT value that Table 6 does not define (for example 01h to 03h) is NACKed. It is reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a> to <a class="el" href="group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf">mtb_pmbus_stc_config_t::errors_callback_ext</a> and as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga6fc42223ebc7acebc248ce30cf1a6a27">MTB_PMBUS_ERR_APP_NACK_BYTE</a> to a legacy <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t::errors_callback</a>. <a class="el" href="group__group__pmbus__cmd__func.html#gad3b02cac425d154d7b1bb4c2fa6d6e27">mtb_pmbus_set_write_protect</a> returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> for such a value. Up to 1.4.0 any value was accepted. </li>
+<li>
+An ACCESS_CONTROL write for a command that the target does not support is rejected and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga3b226925adb4c332ff190ff1dec6135e">MTB_PMBUS_ERR_ACL_WR_REJECTED</a>. </li>
+<li>
+A Process Call command that is protected by WRITE_PROTECT or by its Access Control Byte acknowledges the write phase, so that the read phase succeeds. A write is discarded and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#gac8ca50fb30b365928def7cd87b8225d7">MTB_PMBUS_ERR_WR_TO_PROT_CMD</a>. Up to 1.4.0 the first data byte was NACKed. </li>
+<li>
+PASSKEY block counts from <a class="el" href="group__group__pmbus__access__control__macro.html#ga3b3f4c1d52f845b740f560b681299338">MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN</a> to the larger of 8 and the PASSKEY <code>data_size</code> are acknowledged in every state. In the states Locked and LockedOut a truncated write no longer reports <a class="el" href="group__group__pmbus__macro__error__evt.html#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a> and a <code>false</code> result of the application callback no longer NACKs a byte. A longer count in the state Locked is NACKed, counts as a failed attempt and is reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga02da61a220f51bcd49596059ebf220c3">MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG</a>. A count of 2 or more in the state LockedOut is acknowledged and discarded. </li>
+<li>
+<code>MTB_PMBUS_PASSKEY_MAX_FAIL_CNT</code> must be in the range 1 to 15. </li>
+<li>
+Set <a class="el" href="group__group__pmbus__trgt__data__structs.html#ae53aa65c88662a212dacbbaab5c4881b">mtb_pmbus_stc_config_t::enable_security</a> to <code>true</code> on every instance that follows the security requirements. The default <code>false</code> skips the checks of the mandatory security commands. </li>
+</ul>
+</li>
+<li>
+The structures <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> and <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a> have changed. <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a> has the new member <code>errors_callback_ext</code> at the end and, with <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga3956be68469d51c67eb97fd415d1e957">MTB_PMBUS_SUPPORT_SECURITY</a> enabled, the members <code>enable_security</code>, <code>passkey_match_cb</code> and <code>sec_hal</code>. Rebuild the application with all files of this release and do not mix files of different versions. </li>
+</ul>
+</td><td>Bug fixing and compliance with PMBus 1.5  </td></tr>
 <tr>
 <td rowspan="2">1.4.0 </td><td><ul>
 <li>

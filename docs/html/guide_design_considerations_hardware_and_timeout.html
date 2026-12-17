@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -233,6 +233,45 @@ Timeout Detection Configuration</h2>
 <li><b>Target mode</b>: Add this code after the SCB I2C initialization.</li>
 <li><b>Controller mode</b>: Place this code in the <code><a class="el" href="group__group__pmbus__ctrl__data__structs.html#gacaecddc4f747db1655f6ef2261e5075c" title="Provides the typedef for the callback function called in mtb_pmbus_ctrl_enable and mtb_pmbus_ctrl_dis...">mtb_pmbus_ctrl_hw_resources_ctrl_t</a></code> callback (callback_hw) in the MTB_PMBUS_CTRL_HW_RESOURCES_INIT event.</li>
 </ul>
+<blockquote class="doxtable">
+<p><b>Note:</b> The same initialization code is used for the <a class="el" href="#tgs-extended-bus-recovery">TGS Extended Bus Recovery</a> configuration. Only the content of the TGS configuration structure differs. </p>
+</blockquote>
+<h3><a class="anchor" id="tgs-extended-bus-recovery"></a>
+TGS Extended Bus Recovery</h3>
+<p>The default TGS configuration above only measures the time the SCL line is held low, as required by the SMBus specification. It cannot detect a bus that is stuck with SCL held high (for example, the controller resets or loses power in the middle of a transaction), and it does not reset the SCB communication interface when a timeout occurs. This has two consequences:</p>
+<ul>
+<li>If the controller stops during the ACK bit, the target keeps driving SDA low and waits for the next SCL pulse. A new controller cannot generate a START condition, so the bus is blocked.</li>
+<li>If the controller stops outside the ACK bit, the target state machine stays in the abandoned transaction. A START condition from the controller that recovers is interpreted as a Repeated Start, and the first transaction can be handled with stale state.</li>
+</ul>
+<p>The Extended Bus Recovery changes the TGS timer settings to detect the absence of SCL edges (SCL held either low or high) during an active transaction, and to reset the SCB communication interface and FIFOs when the timer expires. The timer period is the same as for the clock-low timeout (25 ms for the Auto timing configuration). On expiration, the middleware reports the timeout in the same way as the clock-low timeout and resets its transaction state, so a command that was active during the failure is released. The timer is paused outside of an active transaction, so no timeout is generated while the bus is idle.</p>
+<blockquote class="doxtable">
+<p><b>Note:</b> With this option, a controller that keeps SCL high without any edge for longer than the timer period in the middle of a transaction is also treated as a timeout. </p>
+</blockquote>
+<p>This option is not required by the current SMBus specification and is disabled by default. It is available only for the TGS timeout detection.</p>
+<p><b>PMBus Solution Personality</b></p>
+<p>In the Device Configurator, open the Solutions tab, select the PMBus instance, and enable the <b>Enable Extended Bus Recovery</b> option in the <b>Timeout Detection</b> section. The option is visible when the timeout detection is enabled and TGS is the selected HW Resource. The generated TGS configuration structure contains the extended settings, and the initialization code described above does not change.</p>
+<p><b>Manual configuration</b></p>
+<p>Configure the TGS timer with the following settings. The Reload value and the other settings are the same as in the default configuration.</p>
+<table style="border-collapse: collapse; width: 100%;">
+<tr>
+<th style="border: 1px solid black; padding: 8px;"><code>cy_stc_scb_tgs_config_t</code> member </th><th style="border: 1px solid black; padding: 8px;">Default </th><th style="border: 1px solid black; padding: 8px;">Extended Bus Recovery </th><th style="border: 1px solid black; padding: 8px;">Description  </th></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadClkFall</code> </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Reload the counter on the falling edge of SCL.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadClkRise</code> </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Reload the counter on the rising edge of SCL.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadI2cStart</code> </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Reload the counter on the START or Repeated START condition.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>gateClkHigh</code> </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">Pause the counter while SCL is high. Must be disabled to detect SCL held high.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>gateFrameN</code> </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Pause the counter outside of an active communication frame.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>stopClkRise</code> </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">Stop the counter on the rising edge of SCL.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>stopI2cStop</code> </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Stop the counter on the STOP condition.  </td></tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>enableReset</code> </td><td style="border: 1px solid black; padding: 8px;">false </td><td style="border: 1px solid black; padding: 8px;">true </td><td style="border: 1px solid black; padding: 8px;">Reset the SCB communication state and FIFOs when the timer expires.  </td></tr>
+</table>
 <p><b>To initialize the TCPWM timeout handling, follow these steps:</b></p>
 <ol type="1">
 <li>Open the Device Configurator: Navigate to the Peripherals tab and enable the TCPWM as the Timer-Counter.</li>
@@ -291,7 +330,7 @@ Timeout Detection Configuration</h2>
 <div class="line">    .smbalert_pin_num = PMBUS_SMBALERT_PIN,</div>
 <div class="line"><span class="preprocessor">#endif </span><span class="comment">/* #if (defined (MTB_PMBUS_SUPPORT_SMBALERT) &amp;&amp; (MTB_PMBUS_SUPPORT_SMBALERT != 0U)) */</span><span class="preprocessor"></span></div>
 <div class="line">};</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__hal__apis_html_structmtb__pmbus__stc__config__hal__t"><div class="ttname"><a href="group__group__pmbus__trgt__hal__apis.html#structmtb__pmbus__stc__config__hal__t">mtb_pmbus_stc_config_hal_t</a></div><div class="ttdoc">HAL Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_hal.h:93</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__hal__apis_html_structmtb__pmbus__stc__config__hal__t"><div class="ttname"><a href="group__group__pmbus__trgt__hal__apis.html#structmtb__pmbus__stc__config__hal__t">mtb_pmbus_stc_config_hal_t</a></div><div class="ttdoc">HAL Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_hal.h:100</div></div>
 </div><!-- fragment --><p>Provide/update <code><a class="el" href="group__group__pmbus__trgt__data__structs.html#ga689d7dcd582c582d84a78c110d1fcdb7" title="Provides the typedef for the callback function called in mtb_pmbus_enable and mtb_pmbus_disable to pe...">mtb_pmbus_hw_resources_ctrl_t</a></code> for TCPWM as HW resource:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">void</span> hw_resource_enable_callback(<a class="code hl_enumeration" href="group__group__pmbus__trgt__enums.html#ga1bb31edd0dd7bfd77d22956fcdaf3802">mtb_pmbus_hw_resources_ctrl_action_t</a> action)</div>
 <div class="line">{</div>
@@ -314,9 +353,9 @@ Timeout Detection Configuration</h2>
 <div class="line"><span class="preprocessor">#endif </span><span class="comment">/* #if (defined (MTB_PMBUS_ENABLE_TIMEOUT) &amp;&amp; (MTB_PMBUS_ENABLE_TIMEOUT == 1U)) */</span><span class="preprocessor"></span></div>
 <div class="line">    }</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga1bb31edd0dd7bfd77d22956fcdaf3802"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga1bb31edd0dd7bfd77d22956fcdaf3802">mtb_pmbus_hw_resources_ctrl_action_t</a></div><div class="ttdeci">mtb_pmbus_hw_resources_ctrl_action_t</div><div class="ttdoc">I2C HW actions.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:702</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d">MTB_PMBUS_HW_RESOURCES_ENABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_ENABLE</div><div class="ttdoc">Enable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:704</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84">MTB_PMBUS_HW_RESOURCES_DISABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_DISABLE</div><div class="ttdoc">Disable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:706</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga1bb31edd0dd7bfd77d22956fcdaf3802"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga1bb31edd0dd7bfd77d22956fcdaf3802">mtb_pmbus_hw_resources_ctrl_action_t</a></div><div class="ttdeci">mtb_pmbus_hw_resources_ctrl_action_t</div><div class="ttdoc">I2C HW actions.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1087</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d">MTB_PMBUS_HW_RESOURCES_ENABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_ENABLE</div><div class="ttdoc">Enable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1089</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84">MTB_PMBUS_HW_RESOURCES_DISABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_DISABLE</div><div class="ttdoc">Disable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1091</div></div>
 </div><!-- fragment --><p>Provide/update <code><a class="el" href="group__group__pmbus__trgt__data__structs.html#gab9d931bac6c6292561db1a1164400b2c" title="Provides the typedef for the callback function called inside the middleware to enable/disable PMBus r...">mtb_pmbus_hw_isr_ctrl_t</a></code> to enable/disable TCPWM interrupt:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">void</span> hw_isr_enable(<span class="keywordtype">void</span>)</div>
 <div class="line">{</div>

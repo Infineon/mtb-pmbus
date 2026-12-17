@@ -325,7 +325,7 @@ cy_en_scb_uart_status_t init_status;
     printf("\n\r--- Example 2: Read 32 Protocol ---\n\r");
     printf("Reading 4 bytes from CMD1 (0x%02X) - LED toggle counter\n\r", PMBUS_TEST_CMD_1_CODE);
     uint8_t read32_buffer[4U] = {0U};
-    status = mtb_pmbus_ctrl_ex_read_32(&qsg_ctrl_inst, PMBUS_TARGET_ADDRESS, 
+    status = mtb_pmbus_ctrl_ex_read_32(&qsg_ctrl_inst, PMBUS_TARGET_ADDRESS,
                                         PMBUS_TEST_CMD_1_CODE, read32_buffer, false);
 
     if (status == MTB_PMBUS_CTRL_STATUS_SUCCESS)

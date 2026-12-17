@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -115,10 +115,10 @@ $(function(){initNavTree('group__group__pmbus__access__control__macro.html','');
 Macros</h2></td></tr>
 <tr class="memitem:ga3b3f4c1d52f845b740f560b681299338" id="r_ga3b3f4c1d52f845b740f560b681299338"><td class="memItemLeft" align="right" valign="top"><a id="ga3b3f4c1d52f845b740f560b681299338" name="ga3b3f4c1d52f845b740f560b681299338"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN</b>&#160;&#160;&#160;(2U)</td></tr>
-<tr class="memdesc:ga3b3f4c1d52f845b740f560b681299338"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimum block count ACK'd without error in Locked/LockedOut state. <br /></td></tr>
+<tr class="memdesc:ga3b3f4c1d52f845b740f560b681299338"><td class="mdescLeft">&#160;</td><td class="mdescRight">Minimum PASSKEY block count; smaller counts are NACKed in every state (PMBus Part II 19.3.9). <br /></td></tr>
 <tr class="separator:ga3b3f4c1d52f845b740f560b681299338"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga86f3213382c407435606f8d4f24e4e2c" id="r_ga86f3213382c407435606f8d4f24e4e2c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga86f3213382c407435606f8d4f24e4e2c">MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN</a>&#160;&#160;&#160;(8U)</td></tr>
-<tr class="memdesc:ga86f3213382c407435606f8d4f24e4e2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum block count ACK'd without error in Locked/LockedOut state.  <br /></td></tr>
+<tr class="memdesc:ga86f3213382c407435606f8d4f24e4e2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">PASSKEY block count that is always accepted (PMBus Part II 19.3.9).  <br /></td></tr>
 <tr class="separator:ga86f3213382c407435606f8d4f24e4e2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga59ba2582afa650ca9f152eb53596e484" id="r_ga59ba2582afa650ca9f152eb53596e484"><td class="memItemLeft" align="right" valign="top"><a id="ga59ba2582afa650ca9f152eb53596e484" name="ga59ba2582afa650ca9f152eb53596e484"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_BIT_WRITE_ACCESS</b>&#160;&#160;&#160;(0x80U)</td></tr>
@@ -140,9 +140,8 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_BIT_NVM_RESTORE</b>&#160;&#160;&#160;(0x08U)</td></tr>
 <tr class="memdesc:gae1b857f66ff17ed2fb343f4bc3064389"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access Control Byte bit [3]: block NVM RESTORE for the target command. <br /></td></tr>
 <tr class="separator:gae1b857f66ff17ed2fb343f4bc3064389"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gace7e5864abe97460b88ca6821e0904d6" id="r_gace7e5864abe97460b88ca6821e0904d6"><td class="memItemLeft" align="right" valign="top"><a id="gace7e5864abe97460b88ca6821e0904d6" name="gace7e5864abe97460b88ca6821e0904d6"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_BIT_WRITE_ONCE</b>&#160;&#160;&#160;(0x04U)</td></tr>
-<tr class="memdesc:gace7e5864abe97460b88ca6821e0904d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access Control Byte bit [2]: allow one write only, then block subsequent writes. <br /></td></tr>
+<tr class="memitem:gace7e5864abe97460b88ca6821e0904d6" id="r_gace7e5864abe97460b88ca6821e0904d6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gace7e5864abe97460b88ca6821e0904d6">MTB_PMBUS_ACL_BIT_WRITE_ONCE</a>&#160;&#160;&#160;(0x04U)</td></tr>
+<tr class="memdesc:gace7e5864abe97460b88ca6821e0904d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access Control Byte bit [2]: allow one write only, then block subsequent writes.  <br /></td></tr>
 <tr class="separator:gace7e5864abe97460b88ca6821e0904d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad10e2e5c30bb8b9a51d76d77a0c9d37f" id="r_gad10e2e5c30bb8b9a51d76d77a0c9d37f"><td class="memItemLeft" align="right" valign="top"><a id="gad10e2e5c30bb8b9a51d76d77a0c9d37f" name="gad10e2e5c30bb8b9a51d76d77a0c9d37f"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_BIT_NO_MORE</b>&#160;&#160;&#160;(0x02U)</td></tr>
@@ -152,6 +151,44 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_BIT_NEVER_AGAIN</b>&#160;&#160;&#160;(0x01U)</td></tr>
 <tr class="memdesc:gae08c115302d927039c9e591c2b92e777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access Control Byte bit [0]: ACL byte permanently locked (set at POR) <br /></td></tr>
 <tr class="separator:gae08c115302d927039c9e591c2b92e777"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad954253b408def77b64bee8bf4a8adc6" id="r_gad954253b408def77b64bee8bf4a8adc6"><td class="memItemLeft" align="right" valign="top"><a id="gad954253b408def77b64bee8bf4a8adc6" name="gad954253b408def77b64bee8bf4a8adc6"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_READ_OPT_CURRENT</b>&#160;&#160;&#160;(0x00U)</td></tr>
+<tr class="memdesc:gad954253b408def77b64bee8bf4a8adc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read option 00h of an ACCESS_CONTROL read: the current Access Control Byte. <br /></td></tr>
+<tr class="separator:gad954253b408def77b64bee8bf4a8adc6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaec6adae6eafe607cc75464055ed1facb" id="r_gaec6adae6eafe607cc75464055ed1facb"><td class="memItemLeft" align="right" valign="top"><a id="gaec6adae6eafe607cc75464055ed1facb" name="gaec6adae6eafe607cc75464055ed1facb"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_READ_OPT_SETTABLE</b>&#160;&#160;&#160;(0x02U)</td></tr>
+<tr class="memdesc:gaec6adae6eafe607cc75464055ed1facb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read option 02h of an ACCESS_CONTROL read: the bits of the Access Control Byte that can be set. <br /></td></tr>
+<tr class="separator:gaec6adae6eafe607cc75464055ed1facb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga4100171ffbd0eb362892d63824f9ae6e" id="r_ga4100171ffbd0eb362892d63824f9ae6e"><td class="memItemLeft" align="right" valign="top"><a id="ga4100171ffbd0eb362892d63824f9ae6e" name="ga4100171ffbd0eb362892d63824f9ae6e"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_READ_OPT_STORABLE</b>&#160;&#160;&#160;(0x80U)</td></tr>
+<tr class="memdesc:ga4100171ffbd0eb362892d63824f9ae6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read option 80h of an ACCESS_CONTROL read: the bits of the Access Control Byte that can be stored to the application's non-volatile memory. <br /></td></tr>
+<tr class="separator:ga4100171ffbd0eb362892d63824f9ae6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga983e361fe0586b3951ff1ce79ad8e6c8" id="r_ga983e361fe0586b3951ff1ce79ad8e6c8"><td class="memItemLeft" align="right" valign="top"><a id="ga983e361fe0586b3951ff1ce79ad8e6c8" name="ga983e361fe0586b3951ff1ce79ad8e6c8"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_UNSUPPORTED_CMD_VAL</b>&#160;&#160;&#160;(0xFFU)</td></tr>
+<tr class="memdesc:ga983e361fe0586b3951ff1ce79ad8e6c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value reported for the Access Control Byte of an unsupported command (read option 00h) <br /></td></tr>
+<tr class="separator:ga983e361fe0586b3951ff1ce79ad8e6c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac5db788c1d2aa6985dbcf32ecf87d653" id="r_gac5db788c1d2aa6985dbcf32ecf87d653"><td class="memItemLeft" align="right" valign="top"><a id="gac5db788c1d2aa6985dbcf32ecf87d653" name="gac5db788c1d2aa6985dbcf32ecf87d653"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_INVALID_READ_VAL</b>&#160;&#160;&#160;(0xFFU)</td></tr>
+<tr class="memdesc:gac5db788c1d2aa6985dbcf32ecf87d653"><td class="mdescLeft">&#160;</td><td class="mdescRight">Value of both response bytes of an ACCESS_CONTROL read with a reserved read option (PMBus Part II Section 10.9.3: a read of invalid data returns all ones) <br /></td></tr>
+<tr class="separator:gac5db788c1d2aa6985dbcf32ecf87d653"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa2a53a3015ae630862a1f5e8fa083a75" id="r_gaa2a53a3015ae630862a1f5e8fa083a75"><td class="memItemLeft" align="right" valign="top"><a id="gaa2a53a3015ae630862a1f5e8fa083a75" name="gaa2a53a3015ae630862a1f5e8fa083a75"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_ALL_BITS</b>&#160;&#160;&#160;(0xFFU)</td></tr>
+<tr class="memdesc:gaa2a53a3015ae630862a1f5e8fa083a75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mask of all Access Control Byte bits, reported for read options 02h and 80h. <br /></td></tr>
+<tr class="separator:gaa2a53a3015ae630862a1f5e8fa083a75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab796250c26776aa13a0bf2ae7a027d40" id="r_gab796250c26776aa13a0bf2ae7a027d40"><td class="memItemLeft" align="right" valign="top"><a id="gab796250c26776aa13a0bf2ae7a027d40" name="gab796250c26776aa13a0bf2ae7a027d40"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_READ_RESP_SIZE</b>&#160;&#160;&#160;(2U)</td></tr>
+<tr class="memdesc:gab796250c26776aa13a0bf2ae7a027d40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the ACCESS_CONTROL read response: command code (low byte), value (high byte) <br /></td></tr>
+<tr class="separator:gab796250c26776aa13a0bf2ae7a027d40"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga495afc56a0a73a501810db8d469572e8" id="r_ga495afc56a0a73a501810db8d469572e8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga495afc56a0a73a501810db8d469572e8">MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS</a>&#160;&#160;&#160;(0x01U)</td></tr>
+<tr class="memdesc:ga495afc56a0a73a501810db8d469572e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Policy flag of <a class="el" href="group__group__pmbus__cmd__func.html#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr()</a>: Voltage Dynamics group (Profile Table 9-3 group 2): write access disabled and No More set.  <br /></td></tr>
+<tr class="separator:ga495afc56a0a73a501810db8d469572e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gadf59fc0b8f16273b1dfbd79ff2a63c51" id="r_gadf59fc0b8f16273b1dfbd79ff2a63c51"><td class="memItemLeft" align="right" valign="top"><a id="gadf59fc0b8f16273b1dfbd79ff2a63c51" name="gadf59fc0b8f16273b1dfbd79ff2a63c51"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ACL_DEFAULT_DEVICE_ATTRIBUTES</b>&#160;&#160;&#160;(0x02U)</td></tr>
+<tr class="memdesc:gadf59fc0b8f16273b1dfbd79ff2a63c51"><td class="mdescLeft">&#160;</td><td class="mdescRight">Policy flag of <a class="el" href="group__group__pmbus__cmd__func.html#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr()</a>: Device Attributes group (group 5): write access disabled (Profile Table 9-2, recommendation) <br /></td></tr>
+<tr class="separator:gadf59fc0b8f16273b1dfbd79ff2a63c51"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8aec40f680524c147ac0f7dabab33944" id="r_ga8aec40f680524c147ac0f7dabab33944"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8aec40f680524c147ac0f7dabab33944">MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS</a>&#160;&#160;&#160;(0x04U)</td></tr>
+<tr class="memdesc:ga8aec40f680524c147ac0f7dabab33944"><td class="mdescLeft">&#160;</td><td class="mdescRight">Policy flag of <a class="el" href="group__group__pmbus__cmd__func.html#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr()</a>: Protect Locks group (group 0: PASSKEY, ACCESS_CONTROL, WRITE_PROTECT): write access disabled and No More set (Profile Table 9-2, recommendation).  <br /></td></tr>
+<tr class="separator:ga8aec40f680524c147ac0f7dabab33944"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ga86f3213382c407435606f8d4f24e4e2c" name="ga86f3213382c407435606f8d4f24e4e2c"></a>
@@ -166,8 +203,59 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Maximum block count ACK'd without error in Locked/LockedOut state. </p>
-<p>The stealth window is [MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN, MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN] — counts outside this range are NACKed. </p>
+<p>PASSKEY block count that is always accepted (PMBus Part II 19.3.9). </p>
+<p>Counts from <code>MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN</code> to the larger of this value and the PASSKEY <code>data_size</code> are ACKed in every state. A longer count is NACKed and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga02da61a220f51bcd49596059ebf220c3">MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG</a>; while Locked it also counts as a failed attempt, while LockedOut it is ACKed without an error event and the state does not change (19.3.7); the command callback events are still delivered. A value longer than <code>data_size</code> is stored truncated to <code>data_size</code>. </p>
+
+</div>
+</div>
+<a id="gace7e5864abe97460b88ca6821e0904d6" name="gace7e5864abe97460b88ca6821e0904d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gace7e5864abe97460b88ca6821e0904d6">&#9670;&#160;</a></span>MTB_PMBUS_ACL_BIT_WRITE_ONCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ACL_BIT_WRITE_ONCE&#160;&#160;&#160;(0x04U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Access Control Byte bit [2]: allow one write only, then block subsequent writes. </p>
+<p>A read, including the read use of a Process Call, does not consume it. </p>
+
+</div>
+</div>
+<a id="ga495afc56a0a73a501810db8d469572e8" name="ga495afc56a0a73a501810db8d469572e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga495afc56a0a73a501810db8d469572e8">&#9670;&#160;</a></span>MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS&#160;&#160;&#160;(0x01U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Policy flag of <a class="el" href="group__group__pmbus__cmd__func.html#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr()</a>: Voltage Dynamics group (Profile Table 9-3 group 2): write access disabled and No More set. </p>
+<p>Profile 10.1 recommends it (not a requirement) when the output voltage is controlled by a bus other than PMBus VOUT_COMMAND. </p>
+
+</div>
+</div>
+<a id="ga8aec40f680524c147ac0f7dabab33944" name="ga8aec40f680524c147ac0f7dabab33944"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8aec40f680524c147ac0f7dabab33944">&#9670;&#160;</a></span>MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS&#160;&#160;&#160;(0x04U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Policy flag of <a class="el" href="group__group__pmbus__cmd__func.html#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr()</a>: Protect Locks group (group 0: PASSKEY, ACCESS_CONTROL, WRITE_PROTECT): write access disabled and No More set (Profile Table 9-2, recommendation). </p>
+<p>Applied together with the write protection rules, the device keeps these commands and their access control bytes unchanged until the next reset. </p>
 
 </div>
 </div>

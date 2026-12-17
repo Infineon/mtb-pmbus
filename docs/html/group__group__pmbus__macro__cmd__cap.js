@@ -13,5 +13,6 @@ var group__group__pmbus__macro__cmd__cap =
     [ "MTB_PMBUS_CMD_CAP_FORMAT_8_BIT", "group__group__pmbus__macro__cmd__cap.html#ga115625adb6338c65a5ea2dac91d05985", null ],
     [ "MTB_PMBUS_CMD_CAP_FORMAT_VID_MODE", "group__group__pmbus__macro__cmd__cap.html#gacb7289dc4f7c5fe055f5a038677e8db3", null ],
     [ "MTB_PMBUS_CMD_CAP_FORMAT_MFC_SPEC", "group__group__pmbus__macro__cmd__cap.html#gae8d995d663a7906e6197e63f13aee915", null ],
-    [ "MTB_PMBUS_CMD_CAP_FORMAT_NO_NUM", "group__group__pmbus__macro__cmd__cap.html#ga506f2a39524670d79b1f45beee0764e9", null ]
+    [ "MTB_PMBUS_CMD_CAP_FORMAT_NO_NUM", "group__group__pmbus__macro__cmd__cap.html#ga506f2a39524670d79b1f45beee0764e9", null ],
+    [ "MTB_PMBUS_CMD_CAP_PEC_MANDATORY", "group__group__pmbus__macro__cmd__cap.html#gacdc74f96adb7acf74bbe20e49af26d6a", null ]
 ];

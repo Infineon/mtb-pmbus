@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -107,8 +107,12 @@ $(function(){initNavTree('functions_vars.html',''); initResizable(true); });
 <div class="textblock">Here is a list of all documented variables with links to the struct/union documentation for each field:</div>
 
 <h3><a id="index_a" name="index_a"></a>- a -</h3><ul>
+<li>act_mfr_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a57d426659360fe78ac9abfe541f644d8">mtb_pmbus_sec_hal_t</a></li>
+<li>act_state_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a6504a54e0756c767b8a52facee721ad9">mtb_pmbus_sec_hal_t</a></li>
 <li>addr&#160;:&#160;<a class="el" href="group__group__pmbus__ctrl__data__structs.html#ae831158f88578e1b2ffc505dae75e350">mtb_pmbus_ctrl_stc_transfer_cfg_t</a></li>
 <li>address&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a0c378a0c5119f97cbe83612a48b915dc">mtb_pmbus_stc_config_t</a></li>
+<li>attest_algo_sets&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a80291e7dc49aa8e2b0ba178ce217f1ac">mtb_pmbus_sec_hal_t</a></li>
+<li>attest_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ac97241a0f0c8f89f2aee9b193dbcba17">mtb_pmbus_sec_hal_t</a></li>
 </ul>
 
 
@@ -131,6 +135,7 @@ $(function(){initNavTree('functions_vars.html',''); initResizable(true); });
 <li>data_buf&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ab394adda85af83b2795327aac7a60d7a">mtb_pmbus_stc_config_cmd_t</a></li>
 <li>data_size&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a123a74478cdc811a9f2a5f4af667d5d9">mtb_pmbus_stc_config_cmd_t</a></li>
 <li>disable_hw_irq_callback&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#abc1b03842559c98819c0a26ae25787bd">mtb_pmbus_stc_config_hw_t</a></li>
+<li>dyn_passkey_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#af5a9a9987ee0614392ea483b0ca56aca">mtb_pmbus_sec_hal_t</a></li>
 </ul>
 
 
@@ -141,9 +146,11 @@ $(function(){initNavTree('functions_vars.html',''); initResizable(true); });
 <li>enable_ieee_format&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a00acac891a66d0232c6acc6750fa4891">mtb_pmbus_stc_config_t</a></li>
 <li>enable_pec&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ac6ee99196564e5ab772952f5ef93ae81">mtb_pmbus_stc_config_t</a></li>
 <li>enable_pmbus&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ab0696ae11f984bd21e49dbd7b376ad6e">mtb_pmbus_stc_config_t</a></li>
+<li>enable_security&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ae53aa65c88662a212dacbbaab5c4881b">mtb_pmbus_stc_config_t</a></li>
 <li>enable_smbalert&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#af3a98f3f5cedfcba5f0a5b5d3ade0125">mtb_pmbus_stc_config_t</a></li>
 <li>enable_zone&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ad16f0e442359da4a589714002103b592">mtb_pmbus_stc_config_t</a></li>
 <li>errors_callback&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t</a></li>
+<li>errors_callback_ext&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf">mtb_pmbus_stc_config_t</a></li>
 <li>execute_stop&#160;:&#160;<a class="el" href="group__group__pmbus__ctrl__data__structs.html#a400cae5736fcb81e6793bf1e359b1d73">mtb_pmbus_ctrl_stc_transfer_cfg_t</a></li>
 <li>ext_acl_table&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a04b9fb5696538edac2509c73de3864ae">mtb_pmbus_stc_config_t</a></li>
 <li>ext_cmd_num&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a83f21af5a09c1fa52730741048d3c2d6">mtb_pmbus_stc_config_t</a></li>
@@ -180,25 +187,41 @@ $(function(){initNavTree('functions_vars.html',''); initResizable(true); });
 
 
 <h3><a id="index_n" name="index_n"></a>- n -</h3><ul>
+<li>nonce&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#afda7b7e9c1986b423e3f3483d4d7b195">mtb_pmbus_sec_attest_req_t</a></li>
+<li>nonce_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a6d7bafc005cd1d836d7c09ff094c8411">mtb_pmbus_sec_hal_t</a></li>
 <li>num_pages&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a97f37a4379f497fd61977691b8f3d4ed">mtb_pmbus_stc_config_t</a></li>
 <li>num_phases&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ae96785d99460cf26d8873a5fcd5fbd18">mtb_pmbus_stc_config_t</a></li>
 </ul>
 
 
+<h3><a id="index_o" name="index_o"></a>- o -</h3><ul>
+<li>output_on_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a3af8ff6f50cabffaee37775f92976146">mtb_pmbus_sec_hal_t</a></li>
+</ul>
+
+
 <h3><a id="index_p" name="index_p"></a>- p -</h3><ul>
 <li>page_callback&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a0d8dc658e793dd707e0d71c4b525f9b2">mtb_pmbus_stc_config_t</a></li>
+<li>passkey_match_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#aadf1c27bce869552307c2a4b8e527625">mtb_pmbus_stc_config_t</a></li>
 <li>pdl_i2c_context&#160;:&#160;<a class="el" href="group__group__pmbus__ctrl__hal__apis.html#a4097ee9e58050f282092effbc6f43dc3">mtb_pmbus_ctrl_stc_config_hal_t</a>, <a class="el" href="group__group__pmbus__trgt__hal__apis.html#adb3e02f01c975c01ae6172030be9e34b">mtb_pmbus_stc_config_hal_t</a></li>
 <li>phase_callback&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a1a0878dcfe8dc00c2c5bcca8f44c29af">mtb_pmbus_stc_config_t</a></li>
+<li>por_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a69cbefbb65e142a79f119ffc811edbd5">mtb_pmbus_sec_hal_t</a></li>
+<li>prefix&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a4793c00055c2accf0bde3a39452f0bfd">mtb_pmbus_sec_attest_req_t</a></li>
+<li>psk0_provision_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a5e20dc54b79cc39e28f6ffe37bcc4201">mtb_pmbus_sec_hal_t</a></li>
+<li>psk0_state_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a9cf957f0849e8e9dd3bf026d8e2c4f37">mtb_pmbus_sec_hal_t</a></li>
 </ul>
 
 
 <h3><a id="index_r" name="index_r"></a>- r -</h3><ul>
 <li>rd_size&#160;:&#160;<a class="el" href="group__group__pmbus__ctrl__data__structs.html#a08b9bad7d0603711d40f65ecb285e217">mtb_pmbus_ctrl_stc_transfer_cfg_t</a></li>
+<li>region_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a62818d11ba547c30c67d9f1605ebc94f">mtb_pmbus_sec_hal_t</a></li>
 <li>revision&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#aa2cbb26b86367ce398c334723624c9fc">mtb_pmbus_stc_config_t</a></li>
 </ul>
 
 
 <h3><a id="index_s" name="index_s"></a>- s -</h3><ul>
+<li>sec_hal&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ab287d80c1ec6cf71e134475fc61690c6">mtb_pmbus_stc_config_t</a></li>
+<li>sec_mem_mfr_cb&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#ab0baea78e6d2a7a78154c5872a97e59d">mtb_pmbus_sec_hal_t</a></li>
+<li>set&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a24bc403c81daeaac61210ae2f064045e">mtb_pmbus_sec_attest_req_t</a></li>
 <li>smbalert_mfr_status_cmds&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c">mtb_pmbus_stc_config_t</a></li>
 <li>smbalert_mfr_status_cmds_num&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#a0e06f87e2e1cbf14971350223518009d">mtb_pmbus_stc_config_t</a></li>
 <li>speed&#160;:&#160;<a class="el" href="group__group__pmbus__trgt__data__structs.html#aeb33473b67f29ff0253738da1c247b5b">mtb_pmbus_stc_config_t</a></li>

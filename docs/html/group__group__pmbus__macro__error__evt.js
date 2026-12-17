@@ -27,5 +27,10 @@ var group__group__pmbus__macro__error__evt =
     [ "MTB_PMBUS_ERR_PEC_REQUIRED", "group__group__pmbus__macro__error__evt.html#ga9308bb17ee7c75c0c6bdda26b3806e93", null ],
     [ "MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT", "group__group__pmbus__macro__error__evt.html#ga86843e3766958fb202328b5441e2ac1e", null ],
     [ "MTB_PMBUS_ERR_INVALID_BLOCK_COUNT", "group__group__pmbus__macro__error__evt.html#gaf7c7229cc857453193c54a9d5235caa7", null ],
-    [ "MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK", "group__group__pmbus__macro__error__evt.html#gaa47441ed40b6ec107ac7e313b5fff4e2", null ]
+    [ "MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK", "group__group__pmbus__macro__error__evt.html#gaa47441ed40b6ec107ac7e313b5fff4e2", null ],
+    [ "MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR", "group__group__pmbus__macro__error__evt.html#gafd975a0c2bb1fc9282d63e520dca6449", null ],
+    [ "MTB_PMBUS_ERR_SEC_MEM_OOB", "group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6", null ],
+    [ "MTB_PMBUS_ERR_SEC_BLOCK_SIZE", "group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57", null ],
+    [ "MTB_PMBUS_ERR_SEC_ACT_BUSY", "group__group__pmbus__macro__error__evt.html#ga30cbdc2e8bf476b23219d9c3694f0b75", null ],
+    [ "MTB_PMBUS_ERR_INVALID_DATA", "group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0", null ]
 ];

@@ -60,46 +60,77 @@ extern "C" {
 #define MTB_PMBUS_ACCESS_CONTROL_CMD_CODE       (0x0FU)
 /** The WRITE_PROTECT command code */
 #define MTB_PMBUS_WRITE_PROTECT_CMD_CODE        (0x10U)
+#if (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/** The SECURITY_BYTE command code */
+#define MTB_PMBUS_SECURITY_BYTE_CMD_CODE        (0x70U)
+/** The SECURITY_BLOCK command code */
+#define MTB_PMBUS_SECURITY_BLOCK_CMD_CODE       (0x71U)
+/** The SECURITY_AUTOINCREMENT command code */
+#define MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE     (0x72U)
+/** The READ_NONCE command code (optional, Part II Section 19.4). The application registers it in
+ *  its command table as a read-only Block Read command; see \ref mtb_pmbus_get_nonce_isr. */
+#define MTB_PMBUS_READ_NONCE_CMD_CODE           (0x0DU)
+/** Fixed byte count of the SECURITY_BLOCK Block Write-Block Read Process Call
+ *  read-setup write phase: [READ_ADDR_PTR][address][length]. Not subject to
+ *  \ref MTB_PMBUS_BLOCK_WRITE_SIZE_MIN / \ref MTB_PMBUS_BLOCK_WRITE_SIZE_MAX. */
+#define MTB_PMBUS_SEC_BLOCK_READ_SETUP_SIZE     (3U)
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
 
 /* Command codes referenced by WRITE_PROTECT protection levels */
+/** PAGE command code: writable at PROTECT_IMMEDIATE and PROTECT_VOLATILE */
+#define MTB_PMBUS_PAGE_CMD_CODE                 (0x00U)
 /** OPERATION command code: writable at PROTECT_IMMEDIATE and above */
 #define MTB_PMBUS_OPERATION_CMD_CODE            (0x01U)
 /** ON_OFF_CONFIG command code: writable at PROTECT_VOLATILE */
 #define MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE        (0x02U)
-/** First command code of the VOUT_* family: writable at PROTECT_VOLATILE */
+/** VOUT_COMMAND command code: writable at PROTECT_VOLATILE */
+#define MTB_PMBUS_VOUT_COMMAND_CMD_CODE         (0x21U)
+/** First command code of the VOUT_* family (not used by the middleware) */
 #define MTB_PMBUS_VOUT_FIRST_CMD_CODE           (0x20U)
 /** Last command code of the VOUT_* family */
 #define MTB_PMBUS_VOUT_LAST_CMD_CODE            (0x29U)
-/** First command code of the VOUT_TRANSITION/DROOP group: writable at PROTECT_VOLATILE */
+/** First command code of the VOUT_TRANSITION/DROOP group (not used by the middleware) */
 #define MTB_PMBUS_VOUT_TRANS_FIRST_CMD_CODE     (0x37U)
 /** Last command code of the VOUT_TRANSITION/DROOP group */
 #define MTB_PMBUS_VOUT_TRANS_LAST_CMD_CODE      (0x3AU)
 
-/** WRITE_PROTECT value: disable writes to all commands except the Protect Locks group */
+/** WRITE_PROTECT value: disable all writes except to WRITE_PROTECT itself */
 #define MTB_PMBUS_WP_VAL_PROTECT_ALL            (0x80U)
-/** WRITE_PROTECT value: disable all writes except Protect Locks group and OPERATION
- *  (\c MTB_PMBUS_OPERATION_CMD_CODE) */
+/** WRITE_PROTECT value: disable all writes except to WRITE_PROTECT, OPERATION and PAGE
+ *  (\c MTB_PMBUS_OPERATION_CMD_CODE, \c MTB_PMBUS_PAGE_CMD_CODE) */
 #define MTB_PMBUS_WP_VAL_PROTECT_IMMEDIATE      (0x40U)
-/** WRITE_PROTECT value: disable all writes except Protect Locks group,
- *  \c MTB_PMBUS_OPERATION_CMD_CODE, \c MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE,
- *  and output voltage commands (\c MTB_PMBUS_VOUT_FIRST_CMD_CODE–\c MTB_PMBUS_VOUT_LAST_CMD_CODE,
- *  \c MTB_PMBUS_VOUT_TRANS_FIRST_CMD_CODE–\c MTB_PMBUS_VOUT_TRANS_LAST_CMD_CODE) */
+/** WRITE_PROTECT value: disable all writes except to WRITE_PROTECT,
+*  \c MTB_PMBUS_OPERATION_CMD_CODE, \c MTB_PMBUS_PAGE_CMD_CODE, \c MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE
+*  and \c MTB_PMBUS_VOUT_COMMAND_CMD_CODE (PMBus Part II Table 6) */
 #define MTB_PMBUS_WP_VAL_PROTECT_VOLATILE       (0x20U)
 /** WRITE_PROTECT value: enable all writes (no protection) */
 #define MTB_PMBUS_WP_VAL_NO_PROTECTION          (0x00U)
 
-/** Minimum block count ACK'd without error in Locked/LockedOut state.
+/** Minimum PASSKEY block count; smaller counts are NACKed in every state (PMBus Part II 19.3.9).
  * \ingroup group_pmbus_access_control_macro
  */
 #define MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN       (2U)
-/** Maximum block count ACK'd without error in Locked/LockedOut state.
- *  The stealth window is [MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN, MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN]
- *  — counts outside this range are NACKed.
+/** PASSKEY block count that is always accepted (PMBus Part II 19.3.9).
+ *  Counts from \c MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN to the larger of this value and the PASSKEY
+ *  \c data_size are ACKed in every state. A longer count is NACKed and reported as
+ *  \ref MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG; while Locked it also counts as a failed attempt, while
+ *  LockedOut it is ACKed without an error event and the state does not change (19.3.7); the
+ *  command callback events are still delivered. A value longer than
+ *  \c data_size is stored truncated to \c data_size.
  * \ingroup group_pmbus_access_control_macro
  */
 #define MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN       (8U)
-/** Maximum number of non-matching unlock attempts before lockout */
+#ifndef MTB_PMBUS_PASSKEY_MAX_FAIL_CNT
+/** Maximum number of non-matching unlock attempts before lockout, 1 to 15 (default 14).
+ *  Define it in \c mtb_pmbus_conf.h to override it. Locked PASSKEY reads return
+ *  \c MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_BASE plus the attempt count (`0x10` to `0x1D` by
+ *  default) and `0x1F` once locked out. PMBus Part II 19.3.7 recommends fewer attempts than the
+ *  supported passkey length in bytes (at most 3 for a 4-byte passkey). */
 #define MTB_PMBUS_PASSKEY_MAX_FAIL_CNT          (14U)
+#endif /* #ifndef MTB_PMBUS_PASSKEY_MAX_FAIL_CNT */
+#if (MTB_PMBUS_PASSKEY_MAX_FAIL_CNT < 1U) || (MTB_PMBUS_PASSKEY_MAX_FAIL_CNT > 15U)
+#error "MTB_PMBUS_PASSKEY_MAX_FAIL_CNT must be in the range 1 to 15"
+#endif
 
 /** PASSKEY read-response state byte: base value for Locked state (OR'd with fail_cnt) */
 #define MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_BASE    (0x10U)
@@ -122,14 +153,310 @@ extern "C" {
 #define MTB_PMBUS_ACL_BIT_NVM_STORE             (0x10U)
 /** Access Control Byte bit [3]: block NVM RESTORE for the target command */
 #define MTB_PMBUS_ACL_BIT_NVM_RESTORE           (0x08U)
-/** Access Control Byte bit [2]: allow one write only, then block subsequent writes */
+/** Access Control Byte bit [2]: allow one write only, then block subsequent writes.
+ *  A read, including the read use of a Process Call, does not consume it. */
 #define MTB_PMBUS_ACL_BIT_WRITE_ONCE            (0x04U)
 /** Access Control Byte bit [1]: ACL byte not alterable even when PASSKEY is unlocked */
 #define MTB_PMBUS_ACL_BIT_NO_MORE               (0x02U)
 /** Access Control Byte bit [0]: ACL byte permanently locked (set at POR) */
 #define MTB_PMBUS_ACL_BIT_NEVER_AGAIN           (0x01U)
+/** Read option 00h of an ACCESS_CONTROL read: the current Access Control Byte */
+#define MTB_PMBUS_ACL_READ_OPT_CURRENT          (0x00U)
+/** Read option 02h of an ACCESS_CONTROL read: the bits of the Access Control Byte that can be set
+ */
+#define MTB_PMBUS_ACL_READ_OPT_SETTABLE         (0x02U)
+/** Read option 80h of an ACCESS_CONTROL read: the bits of the Access Control Byte that can be
+ *  stored to the application's non-volatile memory */
+#define MTB_PMBUS_ACL_READ_OPT_STORABLE         (0x80U)
+/** Value reported for the Access Control Byte of an unsupported command (read option 00h) */
+#define MTB_PMBUS_ACL_UNSUPPORTED_CMD_VAL       (0xFFU)
+/** Value of both response bytes of an ACCESS_CONTROL read with a reserved read option
+ * (PMBus Part II Section 10.9.3: a read of invalid data returns all ones) */
+#define MTB_PMBUS_ACL_INVALID_READ_VAL          (0xFFU)
+/** Mask of all Access Control Byte bits, reported for read options 02h and 80h */
+#define MTB_PMBUS_ACL_ALL_BITS                  (0xFFU)
+/** Size of the ACCESS_CONTROL read response: command code (low byte), value (high byte) */
+#define MTB_PMBUS_ACL_READ_RESP_SIZE            (2U)
+/** Policy flag of \ref mtb_pmbus_sec_apply_default_acl_isr(): Voltage Dynamics group (Profile Table
+   9-3
+ *  group 2): write access disabled and No More set. Profile 10.1 recommends it (not a requirement)
+ *  when the output voltage is controlled by a bus other than PMBus VOUT_COMMAND. */
+#define MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS  (0x01U)
+/** Policy flag of \ref mtb_pmbus_sec_apply_default_acl_isr(): Device Attributes group (group 5):
+ *  write access disabled (Profile Table 9-2, recommendation) */
+#define MTB_PMBUS_ACL_DEFAULT_DEVICE_ATTRIBUTES (0x02U)
+/** Policy flag of \ref mtb_pmbus_sec_apply_default_acl_isr(): Protect Locks group (group 0:
+   PASSKEY,
+ *  ACCESS_CONTROL, WRITE_PROTECT): write access disabled and No More set (Profile Table 9-2,
+ *  recommendation). Applied together with the write protection rules, the device keeps these
+ *  commands and their access control bytes unchanged until the next reset. */
+#define MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS     (0x04U)
 /** \} group_pmbus_access_control_macro */
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/**
+ * \addtogroup group_pmbus_sec_mem_macro Security Memory Map Offsets
+ * \{
+ */
+/** 0x00 - Basic transfer capabilities (RO). See PMBus Part IV Table 5.
+ *  Bit 0: SECURITY_BLOCK supported (\ref MTB_PMBUS_SEC_BASIC_CAPS_BLOCK).
+ *  Bit 1: SECURITY_AUTOINCREMENT supported (\ref MTB_PMBUS_SEC_BASIC_CAPS_AUTOINC).
+ *  Bit 2: SMBus block size of 3 for writes supported (\ref MTB_PMBUS_SEC_BASIC_CAPS_BLK3_WR).
+ *  Bit 3: SMBus block size of 4 for reads and writes supported
+ *  (\ref MTB_PMBUS_SEC_BASIC_CAPS_BLK4). */
+#define MTB_PMBUS_SEC_MEM_BASIC_CAPS            (0x00U)
+/** Basic capabilities bit 0: the SECURITY_BLOCK command is supported. */
+#define MTB_PMBUS_SEC_BASIC_CAPS_BLOCK          (0x01U)
+/** Basic capabilities bit 1: the SECURITY_AUTOINCREMENT command is supported. */
+#define MTB_PMBUS_SEC_BASIC_CAPS_AUTOINC        (0x02U)
+/** Basic capabilities bit 2: SMBus block size of 3 for writes is supported.
+ *  Set when an SMBus block count of 3 (3-byte SECURITY_AUTOINCREMENT writes, 2-data-byte
+ *  SECURITY_BLOCK writes) fits the configured write size range. */
+#define MTB_PMBUS_SEC_BASIC_CAPS_BLK3_WR        (0x04U)
+/** Basic capabilities bit 3: SMBus block size of 4 for reads and writes is supported.
+ *  Set when an SMBus block count of 4 (4-byte SECURITY_AUTOINCREMENT transfers, 3-data-byte
+ *  SECURITY_BLOCK writes) fits the configured write and read size ranges. */
+#define MTB_PMBUS_SEC_BASIC_CAPS_BLK4           (0x08U)
+/** SMBus block size advertised by \ref MTB_PMBUS_SEC_BASIC_CAPS_BLK3_WR. */
+#define MTB_PMBUS_SEC_BLK3_SIZE                 (3U)
+/** SMBus block size advertised by \ref MTB_PMBUS_SEC_BASIC_CAPS_BLK4. */
+#define MTB_PMBUS_SEC_BLK4_SIZE                 (4U)
+/** 0x02 – Security profile [0] (RO).
+ *  Enumeration of PMBus Part IV Table 40, not a bit mask: one of the \c MTB_PMBUS_SEC_PROFILE_*
+ *  values. A Security Level 1 build reports \ref MTB_PMBUS_SEC_PROFILE_LEVEL1_PASSWORD.
+ *  \ref MTB_PMBUS_SEC_PROFILE_LEVEL2_ATTEST is not reported: it tells a host to use the
+ * attestation-based
+ *  authentication of the firmware update, which the Middleware does not implement (the attestation
+ *  Security Action only answers a measurement request).
+ *  Independent of \ref mtb_pmbus_sec_get_level and \c MTB_PMBUS_SEC_LEVEL_ENCODED_*. */
+#define MTB_PMBUS_SEC_MEM_SEC_PROFILE_0         (0x02U)
+/** Security profile (Part IV Table 40): no security profile supported. */
+#define MTB_PMBUS_SEC_PROFILE_NONE              (0x00U)
+/** Security profile (Part IV Table 40): level 1, Password/Checksum. */
+#define MTB_PMBUS_SEC_PROFILE_LEVEL1_PASSWORD   (0x01U)
+/** Security profile (Part IV Table 40): level 2, Attestation-based Authentication. */
+#define MTB_PMBUS_SEC_PROFILE_LEVEL2_ATTEST     (0x02U)
+/** Security profile (Part IV Table 40): level 3, Signature Verification. */
+#define MTB_PMBUS_SEC_PROFILE_LEVEL3_SIGNATURE  (0x03U)
+/** 0x03 – Security profile [1] (RO).
+ *  Reserved, always 0x00 (Part IV Table 40). */
+#define MTB_PMBUS_SEC_MEM_SEC_PROFILE_1         (0x03U)
+/** 0x04 – Firmware and configuration version [0], the least significant byte (RO).
+ *  Set with \ref mtb_pmbus_sec_set_fw_version_isr; 0 until then (Part IV Table 41). */
+#define MTB_PMBUS_SEC_MEM_FW_VERSION_LO         (0x04U)
+/** 0x05 – Firmware and configuration version [1], the most significant byte (RO). */
+#define MTB_PMBUS_SEC_MEM_FW_VERSION_HI         (0x05U)
+/** 0x06 – Non-volatile and alert capability (RO), Part IV Table 43.
+ *  Bit 7: the target asserts SMBALERT when a security action request completes.
+ *  Bits [5:3]: remaining PSK iterations gauge. Bits [2:0]: remaining NVM update gauge.
+ *  The Middleware reports 0x00: completion alerts need Security Action 0x0B (Security Level 3),
+ *  and PSK iteration and authenticated updates are not provided. */
+#define MTB_PMBUS_SEC_MEM_NVM_ALERT_CAP         (0x06U)
+/** NVM / alert capability byte, bit 7: SMBALERT asserted for security action completions. */
+#define MTB_PMBUS_SEC_NVM_ALERT_CAP_SMBALERT    (0x80U)
+/** NVM / alert capability byte, bits [5:3]: remaining PSK iterations gauge. */
+#define MTB_PMBUS_SEC_NVM_ALERT_CAP_PSK_GAUGE_MASK (0x38U)
+/** NVM / alert capability byte, bits [2:0]: remaining NVM update gauge. */
+#define MTB_PMBUS_SEC_NVM_ALERT_CAP_NVM_GAUGE_MASK (0x07U)
+/** 0x07-0x09 – PSK iteration algorithm support bitmask (RO).
+ *  Zero until PSK iteration (Security Level 2) is implemented. */
+#define MTB_PMBUS_SEC_MEM_PSK_ITER_ALGO_BASE    (0x07U)
+/** 0x0A-0x0C – Attestation algorithm support bitmask (RO).
+ *  Bit n of the 24-bit value is the attestation algorithm set n of Part IV Table 21 (Table 25).
+ *  Published from \ref mtb_pmbus_sec_hal_t::attest_algo_sets at \ref mtb_pmbus_init(). */
+#define MTB_PMBUS_SEC_MEM_ATTEST_ALGO_BASE      (0x0AU)
+/** Number of bytes of the attestation algorithm support bitmask (0x0A-0x0C). */
+#define MTB_PMBUS_SEC_MEM_ATTEST_ALGO_SIZE      (3U)
+/** 0x10 – SECURITY_BLOCK maximum write transfer size in bytes (RO). */
+#define MTB_PMBUS_SEC_MEM_BLOCK_WR_MAX           (0x10U)
+/** 0x11 – SECURITY_BLOCK minimum write transfer size in bytes (RO). */
+#define MTB_PMBUS_SEC_MEM_BLOCK_WR_MIN           (0x11U)
+/** 0x12 – SECURITY_BLOCK maximum read transfer size in bytes (RO). */
+#define MTB_PMBUS_SEC_MEM_BLOCK_RD_MAX           (0x12U)
+/** 0x13 – SECURITY_BLOCK minimum read transfer size in bytes (RO). */
+#define MTB_PMBUS_SEC_MEM_BLOCK_RD_MIN           (0x13U)
+/** 0x14 – Window width: number of data bytes per window register access (RO). */
+#define MTB_PMBUS_SEC_MEM_WINDOW_WIDTH           (0x14U)
+/** 0x15 – Action status (RO from the PRoT's perspective; written only by the Security Action
+ *  engine, see \ref group_pmbus_sec_act_macro). */
+#define MTB_PMBUS_SEC_MEM_ACTION_STATUS          (0x15U)
+/** 0x16 – Last address of the read-only Security Memory Map header area (RO).
+ *  Used by \c mtb_pmbus_int_sec_mem_addr_is_ro() as the upper bound of the
+ *  0x00-0x16 read-only range. */
+#define MTB_PMBUS_SEC_MEM_RO_AREA_END            (0x16U)
+/** 0x17 – Action details byte 0 (RW). Handled by the Security Action engine. */
+#define MTB_PMBUS_SEC_MEM_ACTION_DETAILS_0       (0x17U)
+/** 0x18 – Action details byte 1 (RW). Handled by the Security Action engine. */
+#define MTB_PMBUS_SEC_MEM_ACTION_DETAILS_1       (0x18U)
+/** 0x19 – Action request (RW).
+ *  Bit 7 = 1: Start phase;
+ *  bit 7 = 0: Execute phase.
+ *  Handled by the Security Action engine. */
+#define MTB_PMBUS_SEC_MEM_ACTION_REQUEST         (0x19U)
+/** 0x1A – Read address pointer (RW).
+ *  Fixed first byte of the SECURITY_BYTE / SECURITY_BLOCK Process Call write phase. */
+#define MTB_PMBUS_SEC_MEM_READ_ADDR_PTR          (0x1AU)
+/** 0x1B – Read length (RW).
+ *  Number of data bytes N returned by each SECURITY_AUTOINCREMENT block read; it must be
+ *  within \ref MTB_PMBUS_SEC_MEM_BLOCK_RD_MIN / \ref MTB_PMBUS_SEC_MEM_BLOCK_RD_MAX and not wider
+ *  than \ref MTB_PMBUS_SEC_MEM_WINDOW_WIDTH. The PRoT programs it with a write, or implicitly with
+ *  the Primary Read Length of an accepted SECURITY_BLOCK read
+ *  (\ref mtb_pmbus_sec_block_read_isr). A write of an unsupported value is rejected. */
+#define MTB_PMBUS_SEC_MEM_READ_LENGTH             (0x1BU)
+/** 0x1C – Buffer region target (RW).
+ *  Selects region 0, 1, or 2 for window I/O. */
+#define MTB_PMBUS_SEC_MEM_BUFFER_REGION_TARGET    (0x1CU)
+/** 0x1D – Window low byte index base (RW);
+ *  spans 0x1D-0x1F (24-bit cursor, most significant byte first: 0x1D = Window Low Byte Index [2],
+ *  0x1E = [1], 0x1F = [0]; reversed compared to other fields, Part IV Table 4). Each successful
+ *  SECURITY_AUTOINCREMENT transfer advances it by the number of bytes transferred. */
+#define MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_BASE      (0x1DU)
+/** Number of bytes of the window low byte index (0x1D-0x1F). */
+#define MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_SIZE      (3U)
+/** Mask of the 24-bit window low byte index value. */
+#define MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_MASK      (0x00FFFFFFU)
+/** 0x20 – Start of the 32-byte data window (RW).
+ *  Routed through the Security HAL region callback (\c mtb_pmbus_sec_region_cb_t)
+ *  for buffer I/O. */
+#define MTB_PMBUS_SEC_MEM_WINDOW_DATA_BASE        (0x20U)
+/** 0x3F – Last byte of the 32-byte data window (RW). */
+#define MTB_PMBUS_SEC_MEM_WINDOW_DATA_END         (0x3FU)
+/** 0x40 – Start of the reserved area (RO) preceding the manufacturer area.
+ *  Used by \c mtb_pmbus_int_sec_mem_addr_is_ro() as the lower bound of the
+ *  0x40-0xCF reserved range. */
+#define MTB_PMBUS_SEC_MEM_RESERVED_BASE            (0x40U)
+/** 0xD0 – Start of the manufacturer area (RW; delegated to the application). */
+#define MTB_PMBUS_SEC_MEM_MFR_BASE                (0xD0U)
+/** Total size, in bytes, of the Security Memory Map address space (0x00-0xFF). */
+#define MTB_PMBUS_SEC_MEM_MAP_SIZE                (256U)
+/** Value read from a Security Memory Map byte that cannot be read (PMBus Part IV Table 3). */
+#define MTB_PMBUS_SEC_MEM_UNREADABLE_VAL          (0xFFU)
+/** \} group_pmbus_sec_mem_macro */
+
+/**
+ * \addtogroup group_pmbus_sec_act_macro Security Action Request Engine Macros
+ *
+ * The Security Action request engine runs inside \ref mtb_pmbus_sec_mem_write_isr,
+ * \ref mtb_pmbus_sec_block_write_isr and \ref mtb_pmbus_sec_autoinc_write_isr. A request sequence
+ * is:
+ * Start (write 0x80 | opcode to 0x19), details [0] (0x17), details [1] (0x18), the data for buffer
+ * regions 2, 1 and 0 in this order with increasing addresses, Execute (write the opcode to 0x19)
+ * (PMBus Part IV Section 7.2, Appendix I). Action status (0x15) is not changed before the Execute
+ * write. Execute sets \ref MTB_PMBUS_SEC_ACT_STATUS_ORDERING_NOT_MET if the sequence was violated
+ * or the opcode differs from the Start write, \ref MTB_PMBUS_SEC_ACT_STATUS_NOT_SUPPORTED for an
+ * opcode that is not supported, otherwise the action runs. A write to the buffer regions outside
+ * of a sequence sets the status to \ref MTB_PMBUS_SEC_ACT_STATUS_IDLE, whatever it was (Part IV
+ * Section 7.1).
+ *
+ * Supported opcodes: \ref MTB_PMBUS_SEC_ACT_OP_ATTEST, \ref MTB_PMBUS_SEC_ACT_OP_PSK0,
+ * \ref MTB_PMBUS_SEC_ACT_OP_POR_OUTPUT_OFF and, through \ref mtb_pmbus_sec_act_mfr_cb_t, the
+ * manufacturer opcodes.
+ * \{
+ */
+/** Security Action request register (0x19) bit [7]: set on the Start write, clear on the
+ *  Execute write (PMBus Part IV Section 7.2). */
+#define MTB_PMBUS_SEC_ACT_REQ_START               (0x80U)
+/** Security Action request register (0x19) bits [6:0]: the opcode (Part IV Table 10). */
+#define MTB_PMBUS_SEC_ACT_OPCODE_MASK             (0x7FU)
+/** Opcode 0x00: Device attestation (Part IV Section 8.4, Table 10). */
+#define MTB_PMBUS_SEC_ACT_OP_ATTEST               (0x00U)
+/** Opcode 0x05: PSK0 (initial PSK) one-time write (Part IV Section 8.1.3, Table 13). */
+#define MTB_PMBUS_SEC_ACT_OP_PSK0                 (0x05U)
+/** Opcode 0x07: Power-On Reset while the output is off (Part IV Section 10.4.2). */
+#define MTB_PMBUS_SEC_ACT_OP_POR_OUTPUT_OFF       (0x07U)
+/** First opcode reserved for manufacturer-defined Security Actions (Part IV Table 10). */
+#define MTB_PMBUS_SEC_ACT_OP_MFR_FIRST            (0x60U)
+/** Last opcode reserved for manufacturer-defined Security Actions (Part IV Table 10). */
+#define MTB_PMBUS_SEC_ACT_OP_MFR_LAST             (0x7EU)
+/** Required value of both Security Action details registers for opcode 0x07 (Part IV
+ *  Table 34). */
+#define MTB_PMBUS_SEC_ACT_POR_DETAILS             (0xFFU)
+
+/** Action status 0x00: Idle (Part IV Table 12). */
+#define MTB_PMBUS_SEC_ACT_STATUS_IDLE             (0x00U)
+/** Action status 0x01: Succeeded, operation complete. */
+#define MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED        (0x01U)
+/** Action status 0x60-0x9F: manufacturer defined codes, first (0x60-0x7F succeeded, 0x80-0x9F
+ *  failed). */
+#define MTB_PMBUS_SEC_ACT_STATUS_MFR_FIRST        (0x60U)
+/** Action status 0x60-0x9F: manufacturer defined codes, last. */
+#define MTB_PMBUS_SEC_ACT_STATUS_MFR_LAST         (0x9FU)
+/** Action status 0xF0: Failed, cause unspecified. */
+#define MTB_PMBUS_SEC_ACT_STATUS_FAILED           (0xF0U)
+/** Action status 0xF6: Failed, operation not supported. */
+#define MTB_PMBUS_SEC_ACT_STATUS_NOT_SUPPORTED    (0xF6U)
+/** Action status 0xF7: Failed, unsupported security action details. */
+#define MTB_PMBUS_SEC_ACT_STATUS_UNSUPP_DETAILS   (0xF7U)
+/** Action status 0xF8: Failed, unable to attest the PMBus host (nonce invalid or absent). */
+#define MTB_PMBUS_SEC_ACT_STATUS_UNABLE_ATTEST_HOST (0xF8U)
+/** Action status 0xF9: Failed, unable to attest the PMBus host (MAC mismatch). */
+#define MTB_PMBUS_SEC_ACT_STATUS_MAC_MISMATCH     (0xF9U)
+/** Action status 0xFA: Failed, update to an invalidated version prohibited. */
+#define MTB_PMBUS_SEC_ACT_STATUS_DOWNGRADE_PROHIB (0xFAU)
+/** Action status 0xFB: Failed, not enough free NVM space. */
+#define MTB_PMBUS_SEC_ACT_STATUS_INSUFFICIENT_NVM (0xFBU)
+/** Action status 0xFC: Failed, watchdog timeout. */
+#define MTB_PMBUS_SEC_ACT_STATUS_WATCHDOG_TIMEOUT (0xFCU)
+/** Action status 0xFD: Failed, ordering requirements not met. */
+#define MTB_PMBUS_SEC_ACT_STATUS_ORDERING_NOT_MET (0xFDU)
+/** Action status 0xFE: Failed, operation is blocked. */
+#define MTB_PMBUS_SEC_ACT_STATUS_BLOCKED          (0xFEU)
+/** Action status 0xFF: Operation in progress. */
+#define MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS      (0xFFU)
+/** \} group_pmbus_sec_act_macro */
+
+/**
+ * \addtogroup group_pmbus_sec_attest_macro Attestation Macros
+ *
+ * Constants of the device attestation (Security Action 0x00, PMBus Part IV Section 8.3 and 8.4).
+ * \{
+ */
+/** Attestation algorithm set 0 of Part IV Table 21 (Hash A, Keyed Hash A) as a bit of
+ *  \ref mtb_pmbus_sec_hal_t::attest_algo_sets. Bit n is the set n (Table 25). */
+#define MTB_PMBUS_ATTEST_SET_0                    (0x00000001UL)
+/** Attestation algorithm set 1 (Hash A, Keyed Hash B). */
+#define MTB_PMBUS_ATTEST_SET_1                    (0x00000002UL)
+/** Attestation algorithm set 2 (Hash A, Keyed Hash C). */
+#define MTB_PMBUS_ATTEST_SET_2                    (0x00000004UL)
+/** Attestation algorithm set 3 (Hash A, Keyed Hash D). */
+#define MTB_PMBUS_ATTEST_SET_3                    (0x00000008UL)
+/** Attestation algorithm set 4 (Hash B, Keyed Hash A). */
+#define MTB_PMBUS_ATTEST_SET_4                    (0x00000010UL)
+/** Attestation algorithm set 5 (Hash B, Keyed Hash B). */
+#define MTB_PMBUS_ATTEST_SET_5                    (0x00000020UL)
+/** Attestation algorithm set 6 (Hash B, Keyed Hash C). */
+#define MTB_PMBUS_ATTEST_SET_6                    (0x00000040UL)
+/** Attestation algorithm set 7 (Hash B, Keyed Hash D). */
+#define MTB_PMBUS_ATTEST_SET_7                    (0x00000080UL)
+/** Manufacturer defined attestation algorithm set 20. */
+#define MTB_PMBUS_ATTEST_SET_20                   (0x00100000UL)
+/** Manufacturer defined attestation algorithm set 21. */
+#define MTB_PMBUS_ATTEST_SET_21                   (0x00200000UL)
+/** Manufacturer defined attestation algorithm set 22. */
+#define MTB_PMBUS_ATTEST_SET_22                   (0x00400000UL)
+/** Manufacturer defined attestation algorithm set 23. */
+#define MTB_PMBUS_ATTEST_SET_23                   (0x00800000UL)
+/** Sets that can be advertised: 0 to 7 and 20 to 23. Byte 0x0B is reserved (Part IV Table 25),
+ *  so the sets 8 to 11 of Table 21 cannot be advertised. */
+#define MTB_PMBUS_ATTEST_SETS_VALID_MASK          (0x00F000FFUL)
+/** Size of the nonce in buffer region 1, in bytes: 256 bit (Part IV Table 23). */
+#define MTB_PMBUS_ATTEST_NONCE_SIZE               (32U)
+/** Size of the measurement prefix, in bytes: the 7-bit address shifted left by one, details [0],
+ *  details [1] and the Security Action request (00h, the Execute value; Part IV Table 27). */
+#define MTB_PMBUS_ATTEST_PREFIX_SIZE              (4U)
+/** Maximum size of the MAC that \ref mtb_pmbus_sec_attest_complete_isr accepts, in bytes. */
+#define MTB_PMBUS_ATTEST_MAC_MAX_SIZE             (64U)
+/** Label of the key derivation functions, ASCII without terminator (Part IV Table 23). */
+#define MTB_PMBUS_ATTEST_KDF_LABEL                "VR security protocol"
+/** Length of \ref MTB_PMBUS_ATTEST_KDF_LABEL in bytes. */
+#define MTB_PMBUS_ATTEST_KDF_LABEL_LEN            (20U)
+/** Size of the input X of Keyed Hash A, in bytes: 2 + label + 1 + nonce + 2 (Part IV Table 23). */
+#define MTB_PMBUS_ATTEST_KDF_INPUT_A_SIZE         (2U + MTB_PMBUS_ATTEST_KDF_LABEL_LEN + 1U + \
+                                                   MTB_PMBUS_ATTEST_NONCE_SIZE + 2U)
+/** \} group_pmbus_sec_attest_macro */
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
 
 #define MTB_PMBUS_CMD_CAP_FORMAT_POS            (6U)
 /** Mask for the three command capability format bits. */
@@ -246,23 +573,37 @@ extern "C" {
 #define MTB_PMBUS_CMD_CAP_FORMAT_MFC_SPEC       (6U << MTB_PMBUS_CMD_CAP_FORMAT_POS)
 /** The command does not use any numeric data  */
 #define MTB_PMBUS_CMD_CAP_FORMAT_NO_NUM         (7U << MTB_PMBUS_CMD_CAP_FORMAT_POS)
+/** The command requires PEC on every write transaction; a write received
+ *  without PEC is rejected and \ref MTB_PMBUS_ERR_PEC_REQUIRED is set */
+#define MTB_PMBUS_CMD_CAP_PEC_MANDATORY         (8U << MTB_PMBUS_CMD_CAP_FORMAT_POS)
 
 /** \} group_pmbus_macro_cmd_cap */
 
 /**
  * \defgroup group_pmbus_macro_error_evt Error events
  * \{
+ *
+ * The Middleware only reports these events and never sets STATUS_BYTE, STATUS_CML or SMBALERT#.
+ * Informational events that must not be reported as a fault: \ref MTB_PMBUS_ERR_WR_LESS_BYTES,
+ * \ref MTB_PMBUS_ERR_RD_LESS_BYTES (PMBus Part II 10.8.4) and \ref MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT
+ * (19.3.7). The class of every event and its specification section are listed in the Design
+ * Considerations guide, section "Error Event Classification".
  */
 
-/** Controller attempts to read too many bytes */
+/** Controller attempts to read too many bytes. Reported at the STOP or repeated START that ends the
+ *  read, when the controller clocked out at least one filler byte (0xFF) after the data and PEC. */
 #define MTB_PMBUS_ERR_RD_TOO_MANY_BYTES         (0x01U)
 /** Controller attempts to write too many bytes */
 #define MTB_PMBUS_ERR_WR_TOO_MANY_BYTES         (0x02U)
-/** Received command is unsupported or disabled */
+/** Received command is unsupported or disabled. Also raised, instead of
+ * \ref MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY, for a write to READ_NONCE (Part II Section 19.4.1)
+ * when \ref MTB_PMBUS_SEC_LEVEL is 1 or above. */
 #define MTB_PMBUS_ERR_UNSUPPORTED_CMD           (0x04U)
-/** Controller writes less byte than expected */
+/** Controller writes less byte than expected. Informational: PMBus Part II 10.8.4 prefers not to
+ *  treat an early STOP as an error, so do not report it in STATUS_CML. Not raised for a PASSKEY
+ *  write while Locked or LockedOut (Part II 19.3.5, 19.3.7). */
 #define MTB_PMBUS_ERR_WR_LESS_BYTES             (0x08U)
-/** Controller read less byte than expected */
+/** Controller read less byte than expected. Informational, see \ref MTB_PMBUS_ERR_WR_LESS_BYTES. */
 #define MTB_PMBUS_ERR_RD_LESS_BYTES             (0x10U)
 /** Bus reset timeout occurred */
 #define MTB_PMBUS_ERR_TIMEOUT                   (0x20U)
@@ -271,10 +612,13 @@ extern "C" {
 /** Controller attempts to write data after the second address match */
 #define MTB_PMBUS_ERR_WR_AFTER_SECOND_ADDR      (0x80U)
 /** The received count byte exceeds the maximum command size.
- * Applicable only for Block Protocols
+ * Applicable only for Block Protocols. For PASSKEY it is raised in the Unlocked and SetNotLocked
+ * states and, while Locked, for a count above both 8 and the PASSKEY \c data_size (PMBus Part II
+ * 19.3.5, 19.3.9); never in LockedOut.
  */
 #define MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG        (0x100U)
-/** The controller attempts to write data for the read only command */
+/** The controller attempts to write data for the read only command. Not raised for READ_NONCE,
+ * see \ref MTB_PMBUS_ERR_UNSUPPORTED_CMD. */
 #define MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY        (0x200U)
 /** The Middleware loses Arbitration. This error is not reported
  * in the following cases:
@@ -295,9 +639,18 @@ extern "C" {
  * is enabled in \ref mtb_pmbus_stc_config_t::impl_cmd_mask.
  */
 #define MTB_PMBUS_ERR_INVALID_PHASE             (0x1000U)
-/** Command callback from the application sends NACK after receiving the byte */
+/** Command callback from the application sends NACK after receiving the byte. The legacy
+ *  \ref mtb_pmbus_stc_config_t::errors_callback also receives it, instead of
+ *  \ref MTB_PMBUS_ERR_INVALID_DATA, when the Middleware NACKs an invalid WRITE_PROTECT value or a
+ *  PASSKEY value in the state SetNotLocked and
+ *  \ref mtb_pmbus_stc_config_t::errors_callback_ext is not set. */
 #define MTB_PMBUS_ERR_APP_NACK_BYTE             (0x2000U)
-/** The error code indicating a write operation to a protected PMBus command */
+/** The error code indicating a write operation to a protected PMBus command. A write without data
+ *  bytes (a Send Byte command, or a command code with no data) is discarded at the STOP condition,
+ *  as there is no byte to NACK (PMBus Part II 19.2.6.1). A write + Process Call command is not
+ *  NACKed on its first byte, because its write phase may belong to a read: the error is raised at
+ *  the STOP condition and the write is discarded.
+ * */
 #define MTB_PMBUS_ERR_WR_TO_PROT_CMD            (0x4000U)
 /** An error is detected on the bus. Typically, it is an
  * unexpected Start or Stop condition.
@@ -313,7 +666,8 @@ extern "C" {
  */
 #define MTB_PMBUS_ERR_REQ_RD_FOR_PC_ONLY        (0x20000U)
 /** An error is detected when a write request occurs for a command
- *  specified as read and the process call.
+ *  specified as read and the process call, or as the process call only. The write phase is
+ *  ACKed, the error is raised at the STOP condition and the write is discarded.
  */
 #define MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY        (0x40000U)
 /** The zone value assigned by the controller is out of range */
@@ -327,15 +681,15 @@ extern "C" {
 /** Read is attempted to a command that is ACL read-protected
  * (ACCESS_CONTROL bit [6]) */
 #define MTB_PMBUS_ERR_RD_FROM_PROT_CMD          (0x400000U)
-/** ACCESS_CONTROL write was rejected because the target command's ACL byte has
- *  the No More [1] or Never Again [0] bit set */
+/** ACCESS_CONTROL write was rejected: the target command's ACL byte has the No More [1] or
+ *  Never Again [0] bit set, or the target command is not supported (PMBus Part II 19.2.5) */
 #define MTB_PMBUS_ERR_ACL_WR_REJECTED           (0x800000U)
-/** A PASSKEY write was received without a valid PEC byte.
- *  PEC is mandatory for PASSKEY writes when \ref MTB_PMBUS_SUPPORT_SECURITY is
- *  enabled and PEC support is compiled in. */
+/** A write was received without a valid PEC byte */
 #define MTB_PMBUS_ERR_PEC_REQUIRED              (0x1000000U)
 /** The PASSKEY fail counter reached the maximum allowed attempts and the device
- *  transitioned to the Locked Out state (no further PASSKEY unlock is possible). */
+ *  transitioned to the Locked Out state (no further PASSKEY unlock is possible).
+ *  Application only: PMBus Part II 19.3.7 allows no STATUS bit or other indication to the
+ *  controller, so never map it to STATUS_CML, SMBALERT# or a NACK. */
 #define MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT        (0x2000000U)
 /** The controller sent a block count that does not match the fixed size required by a
  *  Block Write-Block Read Process Call command (e.g., SMBALERT_MASK, which requires
@@ -347,7 +701,25 @@ extern "C" {
  *  Applies to SMBALERT_MASK (0x1B) writes and Process Call reads; the request is rejected
  *  without updating the table or producing a response. */
 #define MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK (0x8000000U)
-
+/** A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT access targeted a
+ *  read-only or reserved Security Memory Map address. A read of a reserved address, or of an
+ *  unhandled manufacturer address, returns 0xFF (PMBus Part IV Table 3). */
+#define MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR           (0x10000000U)
+/** A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT window access
+ *  (address 0x20-0x3F) was rejected because the selected buffer region does not
+ *  exist or the cursor is out of bounds for that region. A rejected read returns 0xFF. */
+#define MTB_PMBUS_ERR_SEC_MEM_OOB                (0x20000000U)
+/** A SECURITY_BLOCK / SECURITY_AUTOINCREMENT transfer size is outside the configured range. */
+#define MTB_PMBUS_ERR_SEC_BLOCK_SIZE             (0x40000000U)
+/** A write to the Security Action details (0x17-0x18), the Security Action request (0x19) or a
+ *  buffer region was rejected because a Security Action is in progress (PMBus Part IV Section 7.3).
+ *  The data is discarded. The application reports this in STATUS_CML bit 6 (Invalid or
+ *  Unsupported Data). */
+#define MTB_PMBUS_ERR_SEC_ACT_BUSY               (0x80000000U)
+/** Invalid or unsupported data received by the Middleware (PMBus Part II Section 10.9.3): an
+ *  invalid WRITE_PROTECT value, or a PASSKEY value in the state SetNotLocked that is neither all
+ *  zeros nor the passkey (Section 19.3.4 item 2). The application reports STATUS_CML bit 6. */
+#define MTB_PMBUS_ERR_INVALID_DATA               (((uint64_t)1U) << 32U)
 /** \} group_pmbus_macro_error_evt */
 
 /**
@@ -425,9 +797,20 @@ typedef enum
     MTB_PMBUS_STATUS_IS_BUSY = MTB_PMBUS_HAL_STATUS_IS_BUSY,
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
-    /** One or more mandatory Security Level 0 commands are missing from the command table */
+    /** One or more mandatory Security Level 0 commands are missing from the
+     *  command table; see \ref mtb_pmbus_sec_check_l0_cmds. */
     MTB_PMBUS_STATUS_L0_CMDS_MISSING = MTB_PMBUS_HAL_STATUS_L0_CMDS_MISSING
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+#if (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+    ,
+#endif
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+    /** One or more mandatory Security Level 1 commands are missing from the
+     *  command table, or SECURITY_BYTE is registered without mandatory PEC;
+     *  see \ref mtb_pmbus_sec_check_l1_cmds. */
+    MTB_PMBUS_STATUS_L1_CMDS_MISSING = MTB_PMBUS_HAL_STATUS_L1_CMDS_MISSING
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
 } mtb_pmbus_status_t;
 
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
@@ -448,7 +831,9 @@ typedef enum
      *  Only accepting passkey write attempts for unlock. */
     MTB_PMBUS_PASSKEY_ST_LOCKED         = 0x02U,
     /** Fail count reached \c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT.
-     *  All passkey writes are silently ACKed. State is permanently frozen until power cycle. */
+     *  All passkey writes with a block count of 2 or more are ACKed without an error event; 0 and 1
+     *  stay NACKed (Part II 19.3.7, 19.3.9). The command callback events are still delivered.
+     *  State is permanently frozen until power cycle. */
     MTB_PMBUS_PASSKEY_ST_LOCKED_OUT     = 0x03U
 } mtb_pmbus_passkey_state_t;
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
@@ -501,7 +886,7 @@ typedef enum
     MTB_PMBUS_QUICK_CMD_WR_EVENT       = 1U,
 
     /** Receive byte is requested by the controller.
-     * Use this event to update data byte before sending.
+     * Use this event to set the byte to send with \ref mtb_pmbus_set_received_byte.
      * This event is triggered in two cases: when the controller
      * requests the Receive byte or when the controller sends Quick
      * command with Read bit. Use \ref MTB_PMBUS_RECEIVE_BYTE_CMPLT_EVENT
@@ -763,6 +1148,12 @@ typedef void (*mtb_pmbus_handle_events_t)(mtb_pmbus_events_t event);
  */
 typedef void (*mtb_pmbus_handle_error_events_t)(uint32_t events, uint8_t cmd_code, bool cmd_is_ext);
 
+/** Provides the callback function called in ISR to notify the user about error events.
+ * When configured, this callback replaces the legacy callback and receives the complete 64-bit
+ * error set.
+ */
+typedef void (*mtb_pmbus_handle_error_events_ext_t)(uint64_t events, uint8_t cmd_code, bool cmd_is_ext);
+
 #if (defined(MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV) && (MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV != 0U))
 /** Provides the typedef for the callback function with an extended set of parameters called in ISR
    to
@@ -828,6 +1219,311 @@ typedef void (*mtb_pmbus_hw_resources_ctrl_t)(mtb_pmbus_hw_resources_ctrl_action
  * the middleware to enable/disable PMBus related interrupts.
  */
 typedef void (*mtb_pmbus_hw_isr_ctrl_t)(void);
+
+/* Forward declaration: the Security HAL callback types take the instance. Defined below. */
+typedef struct mtb_pmbus_stc_t mtb_pmbus_stc_t;
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/** Security HAL: nonce generation callback. The implementation must fill \p out with
+ *  \p requested_len cryptographically random bytes and set \p actual_len to the
+ *  number of bytes produced (must be >= \p requested_len on success).
+ *  \return CY_RSLT_SUCCESS on success; any other value is treated as failure.
+ *  \note May be called from ISR context. When it generates the READ_NONCE value it runs in the
+ * PMBus ISR while SCL can be stretched, once per \ref mtb_pmbus_nonce_consume_isr and once per
+ *  \ref mtb_pmbus_get_nonce_isr that finds no valid nonce. It must return well within the SMBus
+ *  clock-low timeout (25 ms minimum). A slow source must serve a value generated in advance, for
+ *  example from a pool that the application refills outside the ISR. For an instance with
+ *  \ref mtb_pmbus_sec_hal_t::dyn_passkey_cb the callback runs in \ref mtb_pmbus_passkey_dyn_process
+ *  only and these limits do not apply. */
+typedef cy_rslt_t (*mtb_pmbus_sec_nonce_cb_t)(uint32_t requested_len, uint8_t *out,
+                                              uint32_t *actual_len);
+
+#if (defined(MTB_PMBUS_SUPPORT_DYN_PASSKEY) && (MTB_PMBUS_SUPPORT_DYN_PASSKEY != 0U)) || \
+    defined(MTB_PMBUS_DOXYGEN)
+/** Security HAL: dynamic passkey callback (Part II Section 19.3.10). Calculates the value that the
+ *  host must write to PASSKEY to unlock the device with the given nonce: the hash of the stored
+ *  passkey and the nonce. The hash function and the nonce as the additional data source must be
+ *  listed in the device literature (Section 19.3.10). The Middleware never sees the stored passkey
+ *  and contains no cryptography.
+ *  \param inst       The pointer to the PMBus instance.
+ *  \param nonce      The nonce that READ_NONCE returns for this value.
+ *  \param nonce_len  Size of \p nonce in bytes (\ref MTB_PMBUS_NONCE_SIZE).
+ *  \param key        Output: the expected dynamic passkey value.
+ *  \param key_len    In: capacity of \p key (\ref MTB_PMBUS_DYN_PASSKEY_SIZE). Out: size of the
+ *                    value, 2 up to the capacity, or 0 when the device has no passkey set (the
+ *                    state is Unlocked and nothing can be compared).
+ *  \return CY_RSLT_SUCCESS if \p key and \p key_len are valid; any other value makes the
+ *  Middleware keep READ_NONCE not ready and call again at the next
+ *  \ref mtb_pmbus_passkey_dyn_process.
+ *  \note Called only from \ref mtb_pmbus_passkey_dyn_process, in the context of the caller of that
+ *  function and never from the PMBus ISR, so a slow hash does not stretch SCL. The PMBus interrupt
+ *  is enabled during the call. Use the passkey that is stored at the moment of the call. */
+typedef cy_rslt_t (*mtb_pmbus_sec_dyn_passkey_cb_t)(mtb_pmbus_stc_t *inst, const uint8_t *nonce,
+                                                    uint32_t nonce_len, uint8_t *key,
+                                                    uint32_t *key_len);
+#endif /* #if MTB_PMBUS_SUPPORT_DYN_PASSKEY */
+
+/** Attestation request passed to \ref mtb_pmbus_sec_attest_cb_t. The Middleware fills it at the
+ *  Execute write of the Security Action 0x00; the data is valid during the callback only, so a
+ *  callback that finishes later copies what it needs. */
+typedef struct
+{
+    /** Attestation algorithm set (Part IV Table 21): 0 to 7 or 20 to 23, one of the sets in
+     *  \ref mtb_pmbus_sec_hal_t::attest_algo_sets. */
+    uint8_t set;
+    /** Start of the measurement input (Part IV Table 27): the 7-bit target address shifted left by
+     *  one, Security Action details [0], details [1] and the Security Action request register.
+     *  The request byte is the opcode written at Execute, always 00h for the attestation; the 80h
+     *  flagged value of the Start write is not used. Table 27 does not name the value, so the PRoT
+     *  must use 00h in its expected measurement. The firmware and the active configuration follow
+     *  it in the input of the hash. */
+    uint8_t prefix[MTB_PMBUS_ATTEST_PREFIX_SIZE];
+    /** Nonce the PRoT wrote to buffer region 1 (Part IV Table 23, 256 bit). */
+    uint8_t nonce[MTB_PMBUS_ATTEST_NONCE_SIZE];
+} mtb_pmbus_sec_attest_req_t;
+
+/** Security HAL: attestation callback (Security Action 0x00, Part IV Section 8.4). Called in the
+ *  Execute phase, after the Middleware checked the details, the order of the request and the
+ *  nonce. The action status is In Progress (0xFF) until the application ends the attestation with
+ *  \ref mtb_pmbus_sec_attest_complete or \ref mtb_pmbus_sec_attest_complete_isr. The calculation
+ *  does not have to run in the callback: the application may start it in its main loop or on a
+ *  hardware engine and complete it later. The Profile expects the result within 10 ms.
+ *
+ *  The application calculates, with the PSK it keeps (Part IV Section 8.4):
+ *  - meas = Hash(prefix + firmware + active configuration), Hash per Table 22;
+ *  - mk = KDF(PSK, nonce), Table 23. For Keyed Hash A, mk = HMAC-SHA-256(PSK, X), with X from
+ *    \ref mtb_pmbus_sec_attest_kdf_input_a;
+ *  - mac = MAC(mk, meas), Table 24.
+ *
+ *  Complete with \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED and the mac, or with a failure status,
+ *  for example \ref MTB_PMBUS_SEC_ACT_STATUS_BLOCKED when PSK0 is not set. The callback returns
+ *  void, so a callback that cannot start the calculation must complete with a failure status
+ *  itself; otherwise the action stays In Progress until the watchdog of the application ends it.
+ *  The application zeroizes the key material it used.
+ *  \param inst  The pointer to the PMBus instance that runs the attestation. Pass it to
+ *               \ref mtb_pmbus_sec_attest_complete or \ref mtb_pmbus_sec_attest_complete_isr, so
+ * that
+ *               an application with several secured instances completes the right one.
+ *  \param req   The request, valid during the call only.
+ *  \note Called from ISR context. It must return quickly. */
+typedef void (*mtb_pmbus_sec_attest_cb_t)(mtb_pmbus_stc_t *inst, const mtb_pmbus_sec_attest_req_t *req);
+
+/** Security HAL: PSK0 state callback (Security Action 0x05, Part IV Section 8.1.3). Reports whether
+ *  the application has already provisioned PSK0. What "provisioned" means (a flag, a fuse, a key
+ *  slot) is the application's decision: the Middleware never reads the key and assumes no erased
+ *  value. Called at the Execute write of the Security Action 0x05.
+ *  The persistent lock-out is the application's job: the Profile requires PSK0 provisioning to be
+ *  locked out permanently "regardless of power cycle" (Profile Section 8.2.1). The Middleware keeps
+ *  only a RAM latch of a success, and \ref mtb_pmbus_init() clears it. After every reset and every
+ *  \ref mtb_pmbus_init() this callback must report the stored state, so do not rely on the RAM
+ * latch
+ *  as the lock.
+ *  \param inst         The pointer to the PMBus instance that runs the request.
+ *  \param provisioned  Set to true when PSK0 is provisioned, to false when it is not. Used only
+ *                      when the callback returns CY_RSLT_SUCCESS.
+ *  \return CY_RSLT_SUCCESS if the state is known; any other value ends the request with
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_FAILED, so a state that cannot be determined never allows the
+ *  provisioning.
+ *  \note Called from ISR context. It must return quickly. */
+typedef cy_rslt_t (*mtb_pmbus_sec_psk0_state_cb_t)(mtb_pmbus_stc_t *inst, bool *provisioned);
+
+/** Security HAL: PSK0 provisioning callback (Security Action 0x05, Part IV Section 8.1.3, Table
+   13).
+ *  Called in the Execute phase when the request is valid and PSK0 is not provisioned. The
+ *  Middleware checked that the buffer region 1 was written from address 0 without a gap in this
+ *  request and that the length equals the PSK size of the attestation sets in
+ *  \ref mtb_pmbus_sec_hal_t::attest_algo_sets (16 bytes for Keyed Hash B, the sets 1 and 5, and 32
+ *  bytes for the other keyed hashes; Part IV Table 23, Profile Table 8-2); otherwise the status is
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_ORDERING_NOT_MET. When the sets name both sizes, either one
+ * passes.
+ *  The PSK size of a manufacturer defined set (20 to 23) is unknown to the Middleware: with such a
+ *  set the Middleware checks only the gap, and the application checks \p psk_len.
+ *  The application takes PSK0 from the buffer region 1 with its own region storage, stores it in
+ *  the secure non-volatile memory and permanently locks the write path (Profile Section 8.2.1).
+ *  The Middleware does not read the key. The PSK must not be readable from outside (Part IV
+ *  Section 8.1), but the buffer region 1 is readable through the data window, so the Middleware
+ *  writes 0x00 over the bytes that the PRoT wrote to the region 1 through
+ *  \ref mtb_pmbus_sec_hal_t::region_cb (one byte per call) before the final status is published.
+ *  It does so when the request ends with
+ *  any status, also the watchdog status and a failure, and when the request ends without a call of
+ *  this callback: a request that the Middleware rejects, an Execute out of order, or a new Start
+ *  that aborts the pending request. While the request is in progress the key is in the region 1:
+ *  the application should clear it itself as soon as it has taken the key. A request that is
+ *  started and never followed by another write to the request register is not cleared. The
+ *  action status is In Progress (0xFF) until the application ends the
+ *  request with \ref mtb_pmbus_sec_act_complete or \ref mtb_pmbus_sec_act_complete_isr and
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED or a failure status. The callback may finish the work
+ *  later (main loop, hardware engine). The callback returns void, so one that cannot start the
+ *  work must complete with a failure status itself; otherwise the action stays In Progress until
+ *  the watchdog of the application ends it.
+ *  After \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED the Middleware rejects every further request with
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_BLOCKED until the next \ref mtb_pmbus_init(), even if the state
+ *  callback is late. This RAM latch is not the lock that the Profile requires (Section 8.2.1,
+ *  "regardless of power cycle"): the callback locks the write path permanently and
+ *  \ref mtb_pmbus_sec_psk0_state_cb_t reports it after every reset and re-initialization.
+ *  \param inst     The pointer to the PMBus instance that runs the request. Pass it to
+ *                  \ref mtb_pmbus_sec_act_complete or \ref mtb_pmbus_sec_act_complete_isr.
+ *  \param psk_len  Number of bytes the PRoT wrote to the buffer region 1 in this request, from
+ *                  address 0 without a gap. The bytes behind it hold old data (for example the
+ *                  nonce of an attestation). Not 0.
+ *  \note Called from ISR context. It must return quickly. */
+typedef void (*mtb_pmbus_sec_psk0_provision_cb_t)(mtb_pmbus_stc_t *inst, uint32_t psk_len);
+
+/** Security HAL: buffer region byte I/O callback. Provides unified read/write access
+ *  to all three Security Memory Map buffer regions (0/1/2). \p write selects the
+ *  direction: false = read from region into \p buf, true = write \p buf into region.
+ *  Invoked for every byte accessed through the 0x20-0x3F data window, including the
+ *  bytes of SECURITY_AUTOINCREMENT transfers, for every byte of the nonce and the MAC of the
+ *  attestation and for every byte that the Middleware clears at the end of a PSK0 request
+ *  (\p len is always 1).
+ *  \return CY_RSLT_SUCCESS on success; any other value aborts the window access and
+ *  is surfaced to the caller as \ref MTB_PMBUS_STATUS_BAD_PARAM. The implementation should
+ *  return an error only for an undefined region or an address past the end of the region,
+ *  because the Middleware treats an error on a later byte of a SECURITY_AUTOINCREMENT
+ *  write as "block ran past the end of the region" and discards the remaining bytes silently.
+ *  \note May be called from ISR context. */
+typedef cy_rslt_t (*mtb_pmbus_sec_region_cb_t)(uint8_t region, uint32_t addr, uint32_t len,
+                                               uint8_t *buf, bool write);
+
+/** Security HAL: power-on reset trigger callback. The implementation triggers a
+ *  hardware reset through the platform reset controller and does not return on
+ *  success. Called for Security Action 0x07 (Part IV Section 10.4.2) after the output
+ *  was found off.
+ *  Part IV Section 10.4.2 requires that the reset does not clear the PASSKEY failed-attempt
+ *  counter, also not in the state LockedOut (Part II Section 19.3.7). The state is kept in RAM, so
+ *  the implementation must save the byte of \ref mtb_pmbus_get_passkey_read_byte_isr to NVM before
+ *  resetting and restore it after \ref mtb_pmbus_init() with
+ *  \ref mtb_pmbus_passkey_restore_state_isr.
+ *  \return CY_RSLT_SUCCESS on success; any other value is treated as failure.
+ *  \note May be called from ISR context. */
+typedef cy_rslt_t (*mtb_pmbus_sec_por_cb_t)(void);
+
+/** Security HAL: optional manufacturer area (0xD0-0xFF) byte access callback.
+ *  When NULL, reads return 0xFF and writes are rejected, both with
+ *  \ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR. Invoked by \ref mtb_pmbus_sec_mem_read_isr
+ *  and \ref mtb_pmbus_sec_mem_write_isr for every manufacturer-area byte access.
+ *  \return CY_RSLT_SUCCESS on success; any other value is treated the same as a
+ *  NULL callback (read returns 0xFF, write is rejected, both with
+ *  \ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR).
+ *  \note May be called from ISR context. This field is optional; NULL is legal. */
+typedef cy_rslt_t (*mtb_pmbus_sec_mem_mfr_cb_t)(uint8_t addr, bool write, uint8_t *byte);
+
+/** Security HAL: output state callback. Reports whether the device output (the rails
+ *  controlled through OPERATION / the enable pin) is enabled. Used to refuse the
+ *  output-off power-on reset (Security Action 0x07, Part IV Section 10.4.2) while an
+ *  output is on.
+ *  \return true if any output is enabled, false if all outputs are off.
+ *  \note May be called from ISR context. */
+typedef bool (*mtb_pmbus_sec_output_on_cb_t)(void);
+
+/** Security HAL: optional Security Action state notification. Called when a Security Action
+ *  enters the In Progress state (\p in_progress is true) and when it leaves it (\p in_progress
+ *  is false), including when it is completed by \ref mtb_pmbus_sec_act_complete. The
+ *  application can use it to start and stop its own watchdog timer; when the timer expires
+ *  the application calls \ref mtb_pmbus_sec_act_complete with
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_WATCHDOG_TIMEOUT (Part IV Section 7.3).
+ *  \param opcode       The opcode of the Security Action (bits [6:0] of the request).
+ *  \param in_progress  true when the action starts running, false when it ends.
+ *  \note May be called from ISR context. This field is optional; NULL is legal. */
+typedef void (*mtb_pmbus_sec_act_state_cb_t)(uint8_t opcode, bool in_progress);
+
+/** Security HAL: optional handler for manufacturer-defined Security Actions (opcodes
+ *  \ref MTB_PMBUS_SEC_ACT_OP_MFR_FIRST to \ref MTB_PMBUS_SEC_ACT_OP_MFR_LAST, Part IV
+ *  Table 10). Called in the Execute phase after the ordering rules of Part IV Appendix I were
+ *  met. When NULL, these opcodes finish with \ref MTB_PMBUS_SEC_ACT_STATUS_NOT_SUPPORTED.
+ *  \param opcode    The opcode of the Security Action.
+ *  \param details0  Value of Security Action details [0] (0x17).
+ *  \param details1  Value of Security Action details [1] (0x18).
+ *  \return The final action status: \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED, a manufacturer
+ *  defined code (\ref MTB_PMBUS_SEC_ACT_STATUS_MFR_FIRST to
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_MFR_LAST) or one of the failure codes from Part IV Table 12.
+ *  Any other value is replaced by \ref MTB_PMBUS_SEC_ACT_STATUS_FAILED. Return
+ *  \ref MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS to finish the action later with
+ *  \ref mtb_pmbus_sec_act_complete.
+ *  \note Called from ISR context. This field is optional; NULL is legal. */
+typedef uint8_t (*mtb_pmbus_sec_act_mfr_cb_t)(uint8_t opcode, uint8_t details0, uint8_t details1);
+
+/**
+ * Security HAL configuration structure.
+ *
+ * Aggregates all cryptographic and I/O callbacks required by the Security Level 1
+ * security subsystem. The application allocates an instance of this struct
+ * as a const object and passes a pointer to it in \ref mtb_pmbus_stc_config_t::sec_hal.
+ *
+ * \ref mtb_pmbus_init() validates that every callback required by the compiled
+ * \ref MTB_PMBUS_SEC_LEVEL is non-NULL; it returns \ref MTB_PMBUS_STATUS_BAD_PARAM
+ * otherwise. See \ref mtb_pmbus_sec_hal_check.
+ */
+typedef struct
+{
+    /** Nonce generation callback. See \ref mtb_pmbus_sec_nonce_cb_t. */
+    mtb_pmbus_sec_nonce_cb_t     nonce_cb;
+    /** Attestation callback (Security Action 0x00). See \ref mtb_pmbus_sec_attest_cb_t. */
+    mtb_pmbus_sec_attest_cb_t    attest_cb;
+    /** Attestation algorithm sets the application implements: a bitwise OR of the
+     *  \c MTB_PMBUS_ATTEST_SET_x macros. Must not be 0 and must not contain bits outside of
+     *  \ref MTB_PMBUS_ATTEST_SETS_VALID_MASK. The Middleware publishes it at 0x0A-0x0C and
+     *  rejects a request for a set that is not in it. */
+    uint32_t                     attest_algo_sets;
+    /** PSK0 state callback (Security Action 0x05). See \ref mtb_pmbus_sec_psk0_state_cb_t. */
+    mtb_pmbus_sec_psk0_state_cb_t     psk0_state_cb;
+    /** PSK0 provisioning callback (Security Action 0x05). See
+     *  \ref mtb_pmbus_sec_psk0_provision_cb_t. */
+    mtb_pmbus_sec_psk0_provision_cb_t psk0_provision_cb;
+    /** Buffer region byte I/O callback. See \ref mtb_pmbus_sec_region_cb_t. */
+    mtb_pmbus_sec_region_cb_t    region_cb;
+    /** Power-on reset trigger callback. See \ref mtb_pmbus_sec_por_cb_t. */
+    mtb_pmbus_sec_por_cb_t       por_cb;
+    /** Output state callback. See \ref mtb_pmbus_sec_output_on_cb_t. */
+    mtb_pmbus_sec_output_on_cb_t output_on_cb;
+    /** Optional manufacturer area byte access callback. NULL is legal.
+     *  See \ref mtb_pmbus_sec_mem_mfr_cb_t. */
+    mtb_pmbus_sec_mem_mfr_cb_t   sec_mem_mfr_cb;
+    /** Optional Security Action state notification. NULL is legal.
+     *  See \ref mtb_pmbus_sec_act_state_cb_t. */
+    mtb_pmbus_sec_act_state_cb_t act_state_cb;
+    /** Optional manufacturer Security Action handler. NULL is legal.
+     *  See \ref mtb_pmbus_sec_act_mfr_cb_t. */
+    mtb_pmbus_sec_act_mfr_cb_t   act_mfr_cb;
+#if (defined(MTB_PMBUS_SUPPORT_DYN_PASSKEY) && (MTB_PMBUS_SUPPORT_DYN_PASSKEY != 0U)) || \
+    defined(MTB_PMBUS_DOXYGEN)
+    /** Optional dynamic passkey callback. NULL is legal: the instance then uses a static passkey
+     *  and the nonce is generated in the PMBus ISR. When set, the instance supports dynamic
+     *  passkeys and the application must call \ref mtb_pmbus_passkey_dyn_process in its main loop.
+     *  See \ref mtb_pmbus_sec_dyn_passkey_cb_t.
+     * \note Only available when \ref MTB_PMBUS_SUPPORT_DYN_PASSKEY is enabled. */
+    mtb_pmbus_sec_dyn_passkey_cb_t dyn_passkey_cb;
+#endif /* #if MTB_PMBUS_SUPPORT_DYN_PASSKEY */
+} mtb_pmbus_sec_hal_t;
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U */
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
+/** PASSKEY match callback (PMBus Part II Section 19.3.4, item 2). Tells the Middleware whether the
+ *  value of a PASSKEY write matches the passkey that the application stores.
+ *
+ *  Called in the PMBus ISR at the last data byte of a PASSKEY write while the state is
+ *  SetNotLocked and the passkey is static (a new passkey is being confirmed). Not called when the
+ *  value is all zeros: the Middleware accepts that value itself (item 1). The Middleware NACKs the
+ *  last data byte when the callback returns \c false, reports \ref MTB_PMBUS_ERR_INVALID_DATA and
+ *  does not deliver \ref MTB_PMBUS_CMD_WRITE_DONE, so the state stays SetNotLocked. It does so
+ *  whatever the PASSKEY command callback returns for that byte.
+ *
+ *  The callback compares the value the way the application stores the passkey: an application that
+ *  pads or reduces the value to a supported length (Section 19.3.9) applies the same function to
+ *  \p value before the comparison. The Middleware never receives the stored passkey.
+ *  \param inst   The pointer to the PMBus instance.
+ *  \param value  The data bytes of the PASSKEY write. Valid during the call only.
+ *  \param len    The number of bytes in \p value, the block count that the controller sent (at
+ *                least \ref MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN).
+ *  \return true if \p value matches the stored passkey; false otherwise, also when no passkey is
+ *  stored.
+ *  \note Called from ISR context while SCL can be stretched. It must return well within the SMBus
+ *  clock-low timeout (25 ms minimum) and must not read the passkey from slow non-volatile memory
+ *  (keep a copy in RAM). */
+typedef bool (*mtb_pmbus_passkey_match_cb_t)(mtb_pmbus_stc_t *inst, const uint8_t *value, uint8_t len);
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
 /** Command configuration structure */
 typedef struct
@@ -1010,6 +1706,53 @@ typedef struct
     /** The pointer to the user callback for error events */
     mtb_pmbus_handle_error_events_t errors_callback;
 
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
+    /** Enable the security requirements for this instance. When \c true,
+     *  \ref mtb_pmbus_init() verifies that the mandatory security commands of the compiled
+     *  \ref MTB_PMBUS_SEC_LEVEL are registered (see \ref mtb_pmbus_sec_check_l0_cmds and
+     *  \ref mtb_pmbus_sec_check_l1_cmds) and, at Security Level 1 and above, validates
+     *  \ref mtb_pmbus_stc_config_t::sec_hal and initializes the nonce state. When \c false,
+     *  these checks are skipped for the instance, so an instance of a security build can run
+     *  without security (for example an SMBus-only instance). The Security Level 0 commands that
+     *  the application registers and the helper functions keep working on the instance either way.
+     *  At Security Level 1 and above, SECURITY_BYTE, SECURITY_BLOCK, SECURITY_AUTOINCREMENT and
+     *  READ_NONCE need the security HAL and the nonce state, so \ref mtb_pmbus_init() returns
+     *  \ref MTB_PMBUS_STATUS_BAD_PARAM when one of them is registered and this flag is \c false.
+     * \note Set \c enable_security to \c true on every instance that follows the security
+     * requirements. It requires \ref mtb_pmbus_stc_config_t::enable_pmbus to be \c true.
+     * \note This field is only available when \ref MTB_PMBUS_SUPPORT_SECURITY is enabled at
+     * compile time options.
+     */
+    bool enable_security;
+
+    /** Optional PASSKEY match callback, see \ref mtb_pmbus_passkey_match_cb_t. When set, the
+     *  Middleware decides at the last data byte of a PASSKEY write in the state SetNotLocked
+     *  whether the value is all zeros or matches the stored passkey, and NACKs any other value
+     *  as an Invalid Data Fault (Part II 19.3.4 item 2, 10.9.3). When NULL, the application must
+     *  do that itself in \ref MTB_PMBUS_CMD_WRITE_BYTE; it cannot identify the last data byte of a
+     *  value shorter than the stored passkey, so a prefix of the stored passkey is accepted.
+     * \note Only available when \ref MTB_PMBUS_SUPPORT_SECURITY is enabled at compile time
+     * options.
+     */
+    mtb_pmbus_passkey_match_cb_t passkey_match_cb;
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+    /** Pointer to the application-supplied Security HAL callback table, see
+     *  \ref mtb_pmbus_sec_hal_t. When \ref mtb_pmbus_stc_config_t::enable_security is \c true,
+     *  \ref mtb_pmbus_init() validates that every
+     *  callback required by the compiled \ref MTB_PMBUS_SEC_LEVEL is non-NULL
+     *  and returns \ref MTB_PMBUS_STATUS_BAD_PARAM otherwise. The pointed-to
+     *  struct must remain valid for the lifetime of the instance (typically a
+     *  const global).
+     * \note This field is only available when \ref MTB_PMBUS_SEC_LEVEL is 1 or
+     * above at compile time options.
+     */
+    const mtb_pmbus_sec_hal_t *sec_hal;
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U */
+
 #if (defined(MTB_PMBUS_IMPL_CMD_REVISION) && (MTB_PMBUS_IMPL_CMD_REVISION != 0U)) || defined (MTB_PMBUS_DOXYGEN)
     /** Revision of PMBus specification
      * \note This field is only available when \ref MTB_PMBUS_IMPL_CMD_REVISION is enabled at
@@ -1059,6 +1802,12 @@ typedef struct
 #endif /* #if (defined(MTB_PMBUS_IMPL_CMD_SMBALERT_MASK) && (MTB_PMBUS_IMPL_CMD_SMBALERT_MASK !=
           0U)) || \
           defined (MTB_PMBUS_DOXYGEN) */
+    /** Optional callback for the complete 64-bit error set. When non-NULL, this callback replaces
+     *  \ref mtb_pmbus_stc_config_t::errors_callback. If NULL, the legacy callback receives only
+     *  error bits 0-31; errors that use higher bits are not reported to it, except that
+     *  \ref MTB_PMBUS_ERR_INVALID_DATA is reported as \ref MTB_PMBUS_ERR_APP_NACK_BYTE.
+     */
+    mtb_pmbus_handle_error_events_ext_t errors_callback_ext;
 } mtb_pmbus_stc_config_t;
 
 /** \cond INTERNAL */
@@ -1071,8 +1820,44 @@ typedef struct
 } mtb_pmbus_cmd_lookup_tbl_t;
 /** \endcond*/
 
-/** Instance structure */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/** \cond INTERNAL */
+/** Security Action request engine state, the variables of the ordering pseudo-code in
+ *  PMBus Part IV Appendix I. */
 typedef struct
+{
+    /** Highest buffer address written so far in the region \c last_region */
+    uint32_t last_address;
+    /** Bytes of buffer region 1 written without a gap from address 0 in this request */
+    uint32_t region1_len;
+    /** Highest address plus one written to buffer region 1 through the data window since the last
+     *  wipe. The Middleware clears this many bytes when a PSK0 request ends. */
+    uint32_t region1_end;
+    /** Opcode announced by the Start write */
+    uint8_t opcode_exp;
+    /** Lowest buffer region written so far, \c MTB_PMBUS_SEC_ACT_NO_REGION when none */
+    uint8_t last_region;
+    /** Engine state, one of the \c MTB_PMBUS_SEC_ACT_ST_* values */
+    uint8_t state;
+    /** false once the Security Action ordering rules were violated in this request */
+    bool order_ok;
+    /** Security Action details [0] was written in this request */
+    bool wrote_details0;
+    /** Security Action details [1] was written in this request */
+    bool wrote_details1;
+    /** Buffer region 1 was written with a gap (not from the end of the previous write) in this
+       request */
+    bool region1_gap;
+    /** PSK0 was provisioned since the last \ref mtb_pmbus_init() (RAM latch of the Security Action
+       0x05) */
+    bool psk0_latched;
+} mtb_pmbus_sec_act_ctx_t;
+/** \endcond*/
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U */
+
+/** Instance structure */
+struct mtb_pmbus_stc_t
 {
     /** \cond INTERNAL */
     mtb_pmbus_stc_config_t const *cfg;
@@ -1086,7 +1871,7 @@ typedef struct
     mtb_pmbus_cmd_lookup_tbl_t pre_impl_cmd_lookup_tbl[MTB_PMBUS_IMPL_CMD_NUM];
 #endif /* #if (MTB_PMBUS_IMPL_CMD_NUM > 0U) */
     uint32_t state;
-    uint32_t errors;
+    uint64_t errors;
     uint16_t byte_received;
     uint16_t byte_requested; /* Applicable only for Block commands */
     uint16_t byte_sent;
@@ -1094,6 +1879,8 @@ typedef struct
     uint8_t cmd_pos;
     uint8_t cmd_code;
     uint16_t cmd_code_full;
+    /* Filler bytes queued after the response (and PEC) in the current read phase */
+    uint8_t tx_filler_cnt;
 #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
     uint8_t crc;
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)) */
@@ -1164,13 +1951,58 @@ typedef struct
     mtb_pmbus_passkey_state_t passkey_state;
     /** Number of non-matching unlock attempts; valid when \c passkey_state is Locked. */
     uint8_t passkey_fail_cnt;
+    /** Result of the comparison that the Middleware made at the last data byte of the PASSKEY
+     *  write, one of the \c MTB_PMBUS_PASSKEY_RX_x values. */
+    uint8_t passkey_rx_result;
     /** Current WRITE_PROTECT byte value. Power-on default is 0x00 (no protection).
      *  Updated by \ref mtb_pmbus_apply_write_protect_isr(). Read back by the user
      *  WRITE_PROTECT callback to respond to a Read Byte request. */
     uint8_t write_protect_val;
+    /** True after \ref mtb_pmbus_sec_apply_default_acl_isr(): bits [5], [4] and [3] of every Access
+     *  Control Byte (and the whole fixed byte of STORE_* and RESTORE_*) cannot be cleared. */
+    bool acl_profile_defaults;
+#if (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+    /** Security Memory Map register image: byte-addressable 256-byte address
+     * space accessed via SECURITY_BYTE, SECURITY_BLOCK, and
+     * SECURITY_AUTOINCREMENT. Application code must not access this field
+     * directly; use \ref mtb_pmbus_sec_mem_read_isr and
+     * \ref mtb_pmbus_sec_mem_write_isr. Present only when \ref MTB_PMBUS_SEC_LEVEL
+     * is 1 or above. */
+    uint8_t sec_mem[MTB_PMBUS_SEC_MEM_MAP_SIZE];
+    /** Errors of Security Memory Map reads, merged into the transfer errors at the end of the
+     * transfer. They are kept apart from \c errors because a non-zero \c errors suppresses the
+     * read response. */
+    uint32_t sec_rd_errors;
+    /** READ_NONCE value. Valid only when \c nonce_valid is true. Application code must not access
+     * this field directly; use \ref mtb_pmbus_get_nonce_isr. */
+    uint8_t nonce_buf[MTB_PMBUS_NONCE_SIZE];
+    /** True when \c nonce_buf holds a valid nonce that has not been consumed. */
+    bool nonce_valid;
+#if (defined(MTB_PMBUS_SUPPORT_DYN_PASSKEY) && (MTB_PMBUS_SUPPORT_DYN_PASSKEY != 0U)) || \
+    defined(MTB_PMBUS_DOXYGEN)
+    /** The dynamic passkey the host must write for the nonce in \c nonce_buf. Valid only when
+     *  \c nonce_valid is true; \c dyn_key_len is 0 when no passkey is set. */
+    uint8_t dyn_key[MTB_PMBUS_DYN_PASSKEY_SIZE];
+    /** Size of \c dyn_key in bytes. */
+    uint8_t dyn_key_len;
+    /** Counts the invalidations of the nonce and the dynamic passkey; lets
+     *  \ref mtb_pmbus_passkey_dyn_process detect that its result is outdated. */
+    volatile uint16_t nonce_epoch;
+    /** True when \ref mtb_pmbus_passkey_dyn_process has to prepare a new nonce and dynamic
+     *  passkey. */
+    volatile bool nonce_pending;
+    /** True when the instance supports dynamic passkeys (\c dyn_passkey_cb is set). */
+    bool dyn_active;
+    /** True while the state is SetNotLocked after a dynamic unlock step; the next valid write
+     *  unlocks the device. */
+    bool passkey_unlocking;
+#endif /* #if MTB_PMBUS_SUPPORT_DYN_PASSKEY */
+    /** Security Action request engine state. Maintained by the Middleware only. */
+    mtb_pmbus_sec_act_ctx_t sec_act;
+#endif /* #if (MTB_PMBUS_SEC_LEVEL >= 1U) */
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
     /** \endcond */
-} mtb_pmbus_stc_t;
+};
 
 /** \} group_pmbus_trgt_data_structs */
 
@@ -1708,6 +2540,9 @@ mtb_pmbus_status_t mtb_pmbus_cmd_get_status(mtb_pmbus_stc_t *inst, uint32_t code
  * When write protection is enabled (status = true), the PMBus middleware
  * will NACK any write attempts to the specified command code.
  * When disabled (status = false), normal write access is allowed.
+ * A read-only command is never write protected. The write phase of a write + Process Call command
+ * is ACKed and a write that ends with STOP is discarded and reported as
+ * \ref MTB_PMBUS_ERR_WR_TO_PROT_CMD. Reads are never blocked.
  *
  * To apply this function to an extended command, put parameter code into macros \ref
  * MTB_PMBUS_CONV_CMD_EXT_CMD_FORMAT.
@@ -1809,8 +2644,18 @@ uint8_t mtb_pmbus_get_acl(const mtb_pmbus_stc_t *inst, uint32_t cmd_code);
  *        synchronizes the write-access restriction with the IS_WR_PROTECTED flag.
  *
  * Must be called from the PMBus ISR context (e.g. in a CMD_WRITE_DONE callback).
- * Enforces Never Again [0] and No More [1] permanence guards — updates are
- * silently rejected with \ref MTB_PMBUS_ERR_ACL_WR_REJECTED if either bit is set.
+ * Enforces Never Again [0] and No More [1] permanence guards: an update is rejected and reported
+ * as \ref MTB_PMBUS_ERR_ACL_WR_REJECTED if either bit is set.
+ * A target command that is not supported (not in the command table, not a registered
+ * pre-implemented command, not an extended command with an ACL byte) is rejected the same
+ * way and nothing is stored (PMBus Part II 19.2.5); the application reports the invalid data
+ * fault in STATUS_CML.
+ *
+ * \warning Behaviour change since 1.5.0 (visible in \ref mtb_pmbus_stc_config_t::errors_callback):
+ * up to 1.4.0 an update for an unsupported standard command was stored without an error, and an
+ * update for an extended command that is not present, or for an instance without
+ * \ref mtb_pmbus_stc_config_t::ext_acl_table, was ignored without an error. Both are now rejected
+ * with \ref MTB_PMBUS_ERR_ACL_WR_REJECTED.
  *
  * @param inst     The pointer to the PMBus instance structure.
  * @param cmd_code Target command code (standard or encoded extended).
@@ -1832,6 +2677,51 @@ void mtb_pmbus_set_acl_isr(mtb_pmbus_stc_t *inst, uint32_t cmd_code, uint8_t acl
  *                 no backing store or is out of range.
  */
 mtb_pmbus_status_t mtb_pmbus_set_acl(mtb_pmbus_stc_t *inst, uint32_t cmd_code, uint8_t acl_byte);
+
+/**
+ * @brief ISR-safe: builds the response of an ACCESS_CONTROL read (Process Call).
+ *
+ * ACCESS_CONTROL is read with the Process Call protocol (PMBus Part II Section 19.2): the
+ * controller writes [target command code][read option] and reads back two bytes, the command
+ * code (low byte) followed by a value (high byte). The value depends on the read option (Table 29):
+ * - \ref MTB_PMBUS_ACL_READ_OPT_CURRENT returns the current Access Control Byte, or
+ *   \ref MTB_PMBUS_ACL_UNSUPPORTED_CMD_VAL for an unsupported command.
+ * - \ref MTB_PMBUS_ACL_READ_OPT_SETTABLE returns the bits that can be set: all bits, or 0 if the
+ *   byte is locked by No More [1] or Never Again [0]. After \ref
+ * mtb_pmbus_sec_apply_default_acl_isr
+ *   the bits [5], [4] and [3] are fixed and not reported.
+ * - \ref MTB_PMBUS_ACL_READ_OPT_STORABLE returns the bits that can be stored to the application's
+ *   non-volatile memory (all bits, \ref mtb_pmbus_set_acl_from_nvm restores them at power-on).
+ *
+ * @param inst        The pointer to the PMBus instance structure.
+ * @param cmd_code    Target command code, as received in the first data byte. ACCESS_CONTROL
+ *                    addresses a command by its one-byte code (PMBus Part II Section 19.2), so
+ *                    extended commands cannot be selected here; 0xFE (the extended command
+ *                    prefix) is reported as unsupported. Read the Access Control Byte of an
+ *                    extended command with \ref mtb_pmbus_get_acl().
+ * @param read_option Read option, as received in the second data byte.
+ * @param response    Output buffer of \ref MTB_PMBUS_ACL_READ_RESP_SIZE bytes.
+ * @return            \ref MTB_PMBUS_STATUS_SUCCESS if \p response is valid.
+ *                    \ref MTB_PMBUS_STATUS_INVALID_CMD_CODE if the target command is not supported,
+ *                    \p response then holds the command code and 0xFF for read option 00h, or
+ *                    0x00 for the other read options.
+ *                    \ref MTB_PMBUS_STATUS_BAD_PARAM if the read option is reserved or a pointer is
+ *                    NULL. In these cases \p response holds \ref MTB_PMBUS_ACL_INVALID_READ_VAL in
+ *                    both bytes (PMBus Part II Section 10.9.3), unless it is NULL.
+ *
+ * @note The application reports the two failure cases in STATUS_CML bit 6 (Invalid or Unsupported
+ * Data, Part II Section 19.2.5 and 19.2.7). Queue \p response in both cases, so that the controller
+ * does not read back the bytes of the write phase.
+ * @note Call this from the ACCESS_CONTROL callback during the \ref MTB_PMBUS_CMD_READ_REQ event
+ * and pass \p response to \ref mtb_pmbus_cmd_update_data_isr(). In the
+ * \ref MTB_PMBUS_CMD_WRITE_DONE event use \ref mtb_pmbus_cmd_process_call_wr_done() and call
+ * \ref mtb_pmbus_set_acl_isr() only for a genuine write, because the Process Call write phase
+ * carries the same two bytes.
+ * @note While PASSKEY is Locked an ACCESS_CONTROL write is discarded at STOP, a read is still
+ * possible.
+ */
+mtb_pmbus_status_t mtb_pmbus_acl_read_isr(const mtb_pmbus_stc_t *inst, uint8_t cmd_code,
+                                          uint8_t read_option, uint8_t *response);
 
 /**
  * @brief ISR-safe: returns the current PASSKEY state.
@@ -1868,14 +2758,41 @@ uint8_t mtb_pmbus_get_passkey_read_byte_isr(const mtb_pmbus_stc_t *inst);
  * - Unlocked + non-zero key → SetNotLocked.
  * - SetNotLocked + matching key → Locked.
  * - SetNotLocked + all-zero key → Unlocked.
- * - SetNotLocked + non-matching non-zero key → stays SetNotLocked. The application
- *   must detect the mismatch in \c MTB_PMBUS_CMD_WRITE_BYTE and return \c false to
- *   NACK the last data byte; \c MTB_PMBUS_CMD_WRITE_DONE is not fired in that case
- *   (MW suppresses it when errors are set) and this function is not called.
+ * - SetNotLocked + non-matching non-zero key → stays SetNotLocked. With
+ *   \ref mtb_pmbus_stc_config_t::passkey_match_cb the Middleware NACKs the last data byte itself
+ *   (see below). Without it the application must detect the mismatch in
+ *   \c MTB_PMBUS_CMD_WRITE_BYTE and return \c false to NACK the last data byte, which it cannot
+ *   do for a value that is a prefix of the stored passkey. \c MTB_PMBUS_CMD_WRITE_DONE is not
+ *   fired in that case (MW suppresses it when errors are set) and this function is not called.
  * - Locked + matching key → SetNotLocked (first unlock step).
  * - Locked + non-matching key → stays Locked; increments fail counter (stealth).
  * - Locked, fail counter ≥ \c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT → LockedOut.
  * - LockedOut → no change.
+ *
+ * While Locked or LockedOut the Middleware ignores a \c false returned for
+ * \c MTB_PMBUS_CMD_WRITE_BYTE (no NACK, Part II 19.3.5, 19.3.7) and does not report
+ * \ref MTB_PMBUS_ERR_WR_LESS_BYTES for a truncated write. A truncated write gives no
+ * \c MTB_PMBUS_CMD_WRITE_DONE event, so it is not counted as a failed attempt.
+ *
+ * Static passkey with \ref mtb_pmbus_stc_config_t::passkey_match_cb (Part II Section 19.3.4,
+ * items 1 to 3): in the state SetNotLocked the Middleware decides at the last data byte. It
+ * accepts an all-zero value, calls the callback for any other value and NACKs the last data byte
+ * when the callback returns \c false, with \ref MTB_PMBUS_ERR_INVALID_DATA. It ignores
+ * \p key_matched and \p is_zero_key in that state.
+ *
+ * Dynamic passkeys (\ref MTB_PMBUS_SUPPORT_DYN_PASSKEY and \ref mtb_pmbus_sec_hal_t::dyn_passkey_cb
+ * set, Part II Section 19.3.10): in the state Locked and in the state SetNotLocked that follows an
+ * unlock step, the Middleware compares the received value with the dynamic passkey itself, at the
+ * last data byte, and ignores \p key_matched there. The static passkey does not unlock the device.
+ * - Locked + dynamic passkey → SetNotLocked (first unlock step).
+ * - Locked + any other value → stays Locked; increments the fail counter (stealth).
+ * - SetNotLocked after an unlock step + dynamic passkey or all-zero value → Unlocked. The
+ *   all-zero value stays valid in every SetNotLocked state (Section 19.3.4, item 1).
+ * - SetNotLocked after an unlock step + other non-zero value: the Middleware NACKs the last data
+ *   byte (Invalid Data Fault); this function is not called.
+ * Every comparison of a dynamic passkey uses the nonce, so the Middleware invalidates it and the
+ * dynamic passkey (Section 19.4.3) and \ref mtb_pmbus_passkey_dyn_process prepares new ones. The
+ * Unlocked state and the SetNotLocked state that follows a new passkey stay static.
  *
  * @param inst        The pointer to the PMBus instance.
  * @param key_matched \c true if the received passkey matches the application's stored key.
@@ -1887,7 +2804,9 @@ void mtb_pmbus_passkey_transition_isr(mtb_pmbus_stc_t *inst, bool key_matched, b
  * @brief ISR-safe: forces the PASSKEY state to Locked with an initial fail count.
  *
  * Call after \ref mtb_pmbus_init() and before the PMBus HAL IRQ is enabled, when
- * NVM indicates that a passkey was previously set.
+ * NVM indicates that a passkey was previously set. With dynamic passkeys it also invalidates the
+ * nonce and the dynamic passkey, so that \ref mtb_pmbus_passkey_dyn_process prepares them for the
+ * stored passkey.
  *
  * @param inst      The pointer to the PMBus instance.
  * @param fail_cnt  Initial fail count. Clamped to \c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT - 1.
@@ -1906,12 +2825,46 @@ void mtb_pmbus_passkey_force_locked_isr(mtb_pmbus_stc_t *inst, uint8_t fail_cnt)
 mtb_pmbus_status_t mtb_pmbus_passkey_force_locked(mtb_pmbus_stc_t *inst, uint8_t fail_cnt);
 
 /**
+ * @brief ISR-safe: restores the PASSKEY state that \ref mtb_pmbus_get_passkey_read_byte_isr
+ * returned before a reset.
+ *
+ * Use it after a Security Action 0x07 reset: Part IV Section 10.4.2 requires that the reset does
+ * not clear the failed-attempt counter, and Part II Section 19.3.7 keeps the state LockedOut
+ * (also for the matching passkey). \ref mtb_pmbus_passkey_force_locked_isr cannot restore
+ * LockedOut: it clamps the count to \c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT - 1.
+ *
+ * Call after \ref mtb_pmbus_init() and before the PMBus HAL IRQ is enabled.
+ * - \c MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_BASE + n (n below \c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT):
+ *   state Locked with n failed attempts, as \ref mtb_pmbus_passkey_force_locked_isr.
+ * - \c MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_OUT: state LockedOut.
+ * - Any other value, including 0x00: the state does not change.
+ * With dynamic passkeys a restored state invalidates the nonce and the dynamic passkey, as
+ * \ref mtb_pmbus_passkey_force_locked_isr does.
+ *
+ * @param inst        The pointer to the PMBus instance.
+ * @param state_byte  The PASSKEY read byte that the application saved before the reset.
+ */
+void mtb_pmbus_passkey_restore_state_isr(mtb_pmbus_stc_t *inst, uint8_t state_byte);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_passkey_restore_state_isr.
+ *
+ * Returns \ref MTB_PMBUS_STATUS_IS_BUSY if a transaction is in progress.
+ *
+ * @param inst        The pointer to the PMBus instance.
+ * @param state_byte  The PASSKEY read byte that the application saved before the reset.
+ * @return            \ref MTB_PMBUS_STATUS_SUCCESS or \ref MTB_PMBUS_STATUS_IS_BUSY.
+ */
+mtb_pmbus_status_t mtb_pmbus_passkey_restore_state(mtb_pmbus_stc_t *inst, uint8_t state_byte);
+
+/**
  * @brief Bulk-initialises the ACL table from an NVM-stored array.
  *
  * Copies up to \p count bytes from \p nvm_acl into \c acl_table[], then
  * synchronizes the IS_WR_PROTECTED flag for every entry with bit [7] set.
  * Never Again [0] and No More [1] guards are bypassed — the NVM image is the
- * authoritative source at power-on.
+ * authoritative source at power-on. A byte is replaced, so call
+ * \ref mtb_pmbus_sec_apply_default_acl_isr after this function, not before.
  *
  * Must be called after \ref mtb_pmbus_init() and before the PMBus HAL IRQ is enabled.
  *
@@ -1922,21 +2875,105 @@ mtb_pmbus_status_t mtb_pmbus_passkey_force_locked(mtb_pmbus_stc_t *inst, uint8_t
 void mtb_pmbus_set_acl_from_nvm(mtb_pmbus_stc_t *inst, const uint8_t *nvm_acl, uint16_t count);
 
 /**
+ * @brief ISR-safe: applies the Secure Device Application Profile default access control.
+ *
+ * Applies the mandatory defaults of the Profile Rev 1.1 section 10.1 to every command of the
+ * command table, every enabled pre-implemented command and every extended command (the access
+ * control bytes of extended commands are in \c mtb_pmbus_stc_config_t::ext_acl_table):
+ * - bit [5] (\ref MTB_PMBUS_ACL_BIT_AUTH_WRITE), bit [4] (\ref MTB_PMBUS_ACL_BIT_NVM_STORE) and
+ *   bit [3] (\ref MTB_PMBUS_ACL_BIT_NVM_RESTORE) are set. [5] is required in every system without
+ *   security level 3, [4] and [3] for all command groups.
+ * - STORE_* and RESTORE_* (command codes 0x11 to 0x18) get 0xBB: write access and secure access
+ *   disabled, NVM store and restore disabled, No More and Never Again set (Profile 10.1: all write
+ *   accesses permanently disabled, access control changes never again allowed). The Profile prints
+ *   `0011_101x` for these groups; bit [7] = 0 contradicts the same sentence and Part II 19.2.6.1,
+ *   which names STORE_DEFAULT_ALL as a command that bit [7] blocks, so [7] is set.
+ *
+ * The function only sets bits and never clears one (Part II 19.2.6.7, 19.2.6.8). The bits are
+ * afterwards fixed: an ACCESS_CONTROL write that clears [5], [4] or [3] is accepted without a fault
+ * (Part II 19.2.2) but the bits stay set (Part II 19.2.3), and \ref mtb_pmbus_set_acl_from_nvm sets
+ * them too. Group
+ * defaults that the Profile only recommends are applied with \p policy. Only the groups with a
+ * recommendation in Profile Table 9-2 or section 10.1 have a flag: Voltage Dynamics, Device
+ * Attributes and Protect Locks. The SMB Alert Mask Lock group (SMBALERT_MASK) and the Fault
+ * Configuration group (limits and responses) have none: the Profile only requires that they can be
+ * blocked, which the access control bytes support. Set them with \ref mtb_pmbus_set_acl or restore
+ * them with \ref mtb_pmbus_set_acl_from_nvm. The Device Attributes flag disables write access only,
+ * without No More, as Table 9-2 does not recommend a lock for that group; an ACCESS_CONTROL write
+ * with an unlocked PASSKEY can still clear [7] there. Extended commands get the mandatory bits
+ * [5], [4] and [3] only, as Table 9-3 assigns the groups to standard command codes.
+ *
+ * Contract:
+ * - Call it after \ref mtb_pmbus_init(), after \ref mtb_pmbus_set_acl_from_nvm if the access
+ * control
+ *   bytes are restored from NVM (the restore replaces a byte and keeps only the mandatory bits, so
+ *   the group bits applied before it are lost), and before the PMBus HAL IRQ is enabled. The
+ *   application stores the "No More" or "Never Again" setting of its product in NVM.
+ * - It walks the command table, the enabled pre-implemented commands and the extended commands of
+ *   the instance configuration. Commands cannot be registered after \ref mtb_pmbus_init().
+ * - It needs \c enable_security: on an instance without it the function returns
+ *   \ref MTB_PMBUS_STATUS_BAD_PARAM, as the Profile applies to a secured instance only.
+ * - \ref mtb_pmbus_init() clears the result (access control bytes, extended command bytes and the
+ *   fixed bits), so call it after every init. A second call with another \p policy adds the bits of
+ *   that policy and never removes any, so the protection can be raised but not lowered until the
+ *   next \ref mtb_pmbus_init().
+ * - The init default of all access control bytes stays 0x00; applications that do not call this
+ *   function are not affected.
+ *
+ * @param inst   The pointer to the PMBus instance structure.
+ * @param policy Bit mask of \ref MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS,
+ *               \ref MTB_PMBUS_ACL_DEFAULT_DEVICE_ATTRIBUTES and
+ *               \ref MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS. 0 applies the mandatory defaults only.
+ * @return       \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM if \p inst is
+ *               NULL, \p policy has an unknown bit, \c enable_security is false or the instance has
+ *               extended commands without \c ext_acl_table. Nothing is changed in the error cases.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_apply_default_acl_isr(mtb_pmbus_stc_t *inst, uint32_t policy);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_sec_apply_default_acl_isr.
+ *
+ * Disables the PMBus HAL IRQ around the update. Returns \ref MTB_PMBUS_STATUS_IS_BUSY if a
+ * transaction is in progress.
+ *
+ * @param inst   The pointer to the PMBus instance structure.
+ * @param policy See \ref mtb_pmbus_sec_apply_default_acl_isr.
+ * @return       \ref MTB_PMBUS_STATUS_SUCCESS, \ref MTB_PMBUS_STATUS_IS_BUSY or
+ *               \ref MTB_PMBUS_STATUS_BAD_PARAM.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_apply_default_acl(mtb_pmbus_stc_t *inst, uint32_t policy);
+
+/**
  * @brief ISR-safe: applies a WRITE_PROTECT byte value to all registered commands.
  *
  * Sets or clears the IS_WR_PROTECTED flag for every command in
  * \c inst->cfg->cmd_table (and \c ext_cmd_table when \ref MTB_PMBUS_SUPPORT_EXT_CMD is
- * enabled) according to the protection level encoded in \p value:
+ * enabled) according to the protection level encoded in \p value. Only WRITE_PROTECT itself is
+ * never protected; ACCESS_CONTROL and PASSKEY are protected like any other command
+ * (PMBus Part II Table 6 and 19.1):
  *
- * - \c MTB_PMBUS_WP_VAL_PROTECT_ALL (`0x80`): protect all except the Protect Locks
- *   group (\c MTB_PMBUS_WRITE_PROTECT_CMD_CODE, \c MTB_PMBUS_ACCESS_CONTROL_CMD_CODE,
- *   \c MTB_PMBUS_PASSKEY_CMD_CODE).
- * - \c MTB_PMBUS_WP_VAL_PROTECT_IMMEDIATE (`0x40`): protect all except Protect Locks
- *   and \c MTB_PMBUS_OPERATION_CMD_CODE.
- * - \c MTB_PMBUS_WP_VAL_PROTECT_VOLATILE (`0x20`): protect all except Protect Locks,
- *   \c MTB_PMBUS_OPERATION_CMD_CODE, \c MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE, and output
- *   voltage commands (\c MTB_PMBUS_VOUT_FIRST_CMD_CODE–\c MTB_PMBUS_VOUT_LAST_CMD_CODE,
- *   \c MTB_PMBUS_VOUT_TRANS_FIRST_CMD_CODE–\c MTB_PMBUS_VOUT_TRANS_LAST_CMD_CODE).
+ * \warning Breaking change since 1.5.0: up to 1.4.0 PASSKEY and ACCESS_CONTROL stayed writable at
+ * every WRITE_PROTECT level. Now a PASSKEY write is rejected while WRITE_PROTECT is not
+ * \c MTB_PMBUS_WP_VAL_NO_PROTECTION, so an application has to write WRITE_PROTECT `0x00` before it
+ * unlocks a protected device with PASSKEY.
+ *
+ * - \c MTB_PMBUS_WP_VAL_PROTECT_ALL (`0x80`): protect all except
+ *   \c MTB_PMBUS_WRITE_PROTECT_CMD_CODE.
+ * - \c MTB_PMBUS_WP_VAL_PROTECT_IMMEDIATE (`0x40`): protect all except WRITE_PROTECT,
+ *   \c MTB_PMBUS_OPERATION_CMD_CODE and \c MTB_PMBUS_PAGE_CMD_CODE.
+ * - \c MTB_PMBUS_WP_VAL_PROTECT_VOLATILE (`0x20`): protect all except WRITE_PROTECT,
+ *   \c MTB_PMBUS_OPERATION_CMD_CODE, \c MTB_PMBUS_PAGE_CMD_CODE, \c
+ * MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE and
+ *   \c MTB_PMBUS_VOUT_COMMAND_CMD_CODE (PMBus Part II Table 6).
+ * - The pre-implemented QUERY, PAGE_PLUS_WRITE and P2_PLUS_WRITE commands are never protected by
+ * WRITE_PROTECT:
+ *   QUERY only reads, and the command embedded in PAGE_PLUS_WRITE or P2_PLUS_WRITE is checked on
+ * its own.
+ * - Reads are never blocked (Part II 11.1). A read-only command is not protected. The write phase
+ *   of a write + Process Call command (ACCESS_CONTROL, SMBALERT_MASK,
+ * SECURITY_BYTE,
+ *   SECURITY_BLOCK) is ACKed, so a Process Call read works; a write that ends with STOP is
+ *   discarded and reported as \ref MTB_PMBUS_ERR_WR_TO_PROT_CMD.
  * - \c MTB_PMBUS_WP_VAL_NO_PROTECTION (`0x00`): clear WRITE_PROTECT-sourced protection
  *   from all commands. Commands that are also protected by \c MTB_PMBUS_ACL_BIT_WRITE_ACCESS
  *   in the ACL table remain write-protected (most-restrictive-wins rule).
@@ -1947,6 +2984,9 @@ void mtb_pmbus_set_acl_from_nvm(mtb_pmbus_stc_t *inst, const uint8_t *nvm_acl, u
  * command whose \c acl_table entry has \c MTB_PMBUS_ACL_BIT_WRITE_ACCESS set.
  *
  * Stores the new value in \c inst->write_protect_val for read-back by the user callback.
+ *
+ * The value is not validated: any value that is not listed above protects all commands like
+ * \c MTB_PMBUS_WP_VAL_PROTECT_ALL. Use \ref mtb_pmbus_set_write_protect_isr to reject such values.
  *
  * Must be called from ISR context or with the PMBus HAL IRQ disabled.
  *
@@ -1967,6 +3007,48 @@ void mtb_pmbus_apply_write_protect_isr(mtb_pmbus_stc_t *inst, uint8_t value);
  * @return       \ref MTB_PMBUS_STATUS_SUCCESS or \ref MTB_PMBUS_STATUS_IS_BUSY.
  */
 mtb_pmbus_status_t mtb_pmbus_apply_write_protect(mtb_pmbus_stc_t *inst, uint8_t value);
+
+/**
+ * @brief ISR-safe: validates a WRITE_PROTECT byte value and applies it with
+ * \ref mtb_pmbus_apply_write_protect_isr.
+ *
+ * Only the values 0x00, 0x20, 0x40 and 0x80 (\c MTB_PMBUS_WP_VAL_*) are accepted. The manufacturer
+ * specified values 0x01-0x03 of PMBus Part II Table 6 are not supported (the Middleware defines no
+ * manufacturer specific level) and every other value is undefined: both are invalid data (Part II
+ * 11.1, 10.9.3) and nothing is changed.
+ *
+ * The Middleware NACKs such a value on the bus of every instance with
+ * \ref mtb_pmbus_stc_config_t::enable_pmbus and reports \ref MTB_PMBUS_ERR_INVALID_DATA through
+ * \ref mtb_pmbus_stc_config_t::errors_callback_ext. An application that sets only the legacy
+ * \ref mtb_pmbus_stc_config_t::errors_callback receives \ref MTB_PMBUS_ERR_APP_NACK_BYTE instead,
+ * because that callback cannot receive bit 32. In both cases the application reports STATUS_CML
+ * bit 6 (Part II 10.9.3).
+ * The Middleware does not deliver \ref MTB_PMBUS_CMD_WRITE_DONE, so the WRITE_PROTECT callback only
+ * receives valid values. Use this function in the callback and when the value comes from another
+ * source, for example non-volatile memory.
+ *
+ * \warning Breaking change since 1.5.0: up to 1.4.0 the Middleware accepted any WRITE_PROTECT value
+ * on
+ * the bus and a value that is not listed above protected all commands like
+ * \c MTB_PMBUS_WP_VAL_PROTECT_ALL.
+ *
+ * @param inst   The pointer to the PMBus instance.
+ * @param value  WRITE_PROTECT byte value.
+ * @return       \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM if \p value is
+ * not
+ *               supported.
+ */
+mtb_pmbus_status_t mtb_pmbus_set_write_protect_isr(mtb_pmbus_stc_t *inst, uint8_t value);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_set_write_protect_isr.
+ *
+ * @param inst   The pointer to the PMBus instance.
+ * @param value  WRITE_PROTECT byte value.
+ * @return       \ref MTB_PMBUS_STATUS_SUCCESS, \ref MTB_PMBUS_STATUS_BAD_PARAM if \p value is not
+ *               supported, or \ref MTB_PMBUS_STATUS_IS_BUSY if a transaction is in progress.
+ */
+mtb_pmbus_status_t mtb_pmbus_set_write_protect(mtb_pmbus_stc_t *inst, uint8_t value);
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
 /**
@@ -2440,6 +3522,504 @@ mtb_pmbus_status_t mtb_pmbus_sec_check_l0_cmds(mtb_pmbus_stc_t *inst, uint8_t *m
 #endif \
     /* #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U)) ||
        defined(MTB_PMBUS_DOXYGEN) */
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the PASSKEY command is absent from the command table. */
+#define MTB_PMBUS_L1_MISSING_PASSKEY            (0x01U)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the ACCESS_CONTROL command is absent from the command table. */
+#define MTB_PMBUS_L1_MISSING_ACCESS_CONTROL     (0x02U)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the WRITE_PROTECT command is absent from the command table. */
+#define MTB_PMBUS_L1_MISSING_WRITE_PROTECT      (0x04U)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the SECURITY_BYTE command is absent from the command table, or registered
+ *  without mandatory PEC (missing \ref MTB_PMBUS_CMD_CAP_PEC_MANDATORY or
+ *  \c enable_pec is false). */
+#define MTB_PMBUS_L1_MISSING_SECURITY_BYTE      (0x08U)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the SECURITY_BLOCK command is absent from the command table. */
+#define MTB_PMBUS_L1_MISSING_SECURITY_BLOCK     (0x10U)
+/** Bit set in the \p missing_mask output of \ref mtb_pmbus_sec_check_l1_cmds when
+ *  the SECURITY_AUTOINCREMENT command is absent from the command table, or registered
+ *  without mandatory PEC (missing \ref MTB_PMBUS_CMD_CAP_PEC_MANDATORY or
+ *  \c enable_pec is false). */
+#define MTB_PMBUS_L1_MISSING_SECURITY_AUTOINC   (0x20U)
+
+/**
+ * @brief Checks that all mandatory Security Level 1 commands are registered in the command
+ * table: the three commands inherited from Security Level 0 (\c MTB_PMBUS_PASSKEY_CMD_CODE,
+ * \c MTB_PMBUS_ACCESS_CONTROL_CMD_CODE, \c MTB_PMBUS_WRITE_PROTECT_CMD_CODE) plus
+ * \c MTB_PMBUS_SECURITY_BYTE_CMD_CODE, \c MTB_PMBUS_SECURITY_BLOCK_CMD_CODE and
+ * \c MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE. When any of them is registered, also confirms it
+ * carries \ref MTB_PMBUS_CMD_CAP_PEC_MANDATORY and that \c cfg->enable_pec is true; a
+ * registered but misconfigured command is reported the same as absent.
+ *
+ * @param inst          The pointer to the PMBus instance.
+ * @param missing_mask  Output bitmask of missing commands. Use \ref MTB_PMBUS_L1_MISSING_PASSKEY,
+ *                      \ref MTB_PMBUS_L1_MISSING_ACCESS_CONTROL,
+ *                      \ref MTB_PMBUS_L1_MISSING_WRITE_PROTECT,
+ *                      \ref MTB_PMBUS_L1_MISSING_SECURITY_BYTE,
+ *                      \ref MTB_PMBUS_L1_MISSING_SECURITY_BLOCK, and
+ *                      \ref MTB_PMBUS_L1_MISSING_SECURITY_AUTOINC to test individual bits.
+ *                      Set to 0 on success. May be NULL if the caller does not need details.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS if all six commands are present and correctly
+ *         configured, \ref MTB_PMBUS_STATUS_L1_CMDS_MISSING otherwise;
+ *         \ref MTB_PMBUS_STATUS_BAD_PARAM if \p inst is NULL.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_check_l1_cmds(mtb_pmbus_stc_t *inst, uint8_t *missing_mask);
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/**
+ * @brief ISR-safe: reads one byte from the Security Memory Map.
+ *
+ * Window addresses (0x20-0x3F) are routed through the Security HAL region callback
+ * (\c mtb_pmbus_sec_region_cb_t); if it rejects the region as undefined or the
+ * cursor as out of bounds, 0xFF is returned and \ref MTB_PMBUS_ERR_SEC_MEM_OOB is reported.
+ *
+ * A read of the reserved area (0x40-0xCF), or of the manufacturer area (0xD0-0xFF) when
+ * \c sec_mem_mfr_cb is NULL or fails, returns 0xFF and reports
+ * \ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR (PMBus Part IV Table 3).
+ *
+ * A reported read error does not change the read response. It is passed to
+ * \c errors_callback at the end of the transfer, so the application can set STATUS_CML bit 6
+ * (Invalid or Unsupported Data).
+ *
+ * @param inst  The pointer to the PMBus instance. Must not be NULL.
+ * @param addr  Byte address within the map (0x00-0xFF).
+ * @return      The current byte value stored at \p addr, or 0xFF if the read is invalid.
+ *
+ * @note The read error is stored in the instance, so call this only from the callbacks of the
+ * transfer being served; an error set by a call made outside a transfer is reported at the end
+ * of the next transfer.
+ *
+ * @note Call this from the owning command's callback, during the \ref MTB_PMBUS_CMD_READ_REQ
+ * event (SECURITY_BYTE-style byte reads) or the \ref MTB_PMBUS_CMD_WRITE_DONE event when
+ * preparing a Process Call response ahead of the read phase, followed by
+ * \ref mtb_pmbus_cmd_update_data_isr() to queue the result.
+ */
+uint8_t mtb_pmbus_sec_mem_read_isr(mtb_pmbus_stc_t *inst, uint8_t addr);
+
+/**
+ * @brief ISR-safe: writes one byte to the Security Memory Map.
+ *
+ * Read-only / reserved addresses (0x00-0x16 and 0x40-0xCF) are rejected:
+ * the register is left unchanged, \ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR is set in
+ * \c inst->errors, and \ref MTB_PMBUS_STATUS_BAD_PARAM is returned.
+ *
+ * A value for \ref MTB_PMBUS_SEC_MEM_READ_LENGTH outside \c MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX or
+ * wider than the window (\ref MTB_PMBUS_SEC_MEM_WINDOW_WIDTH) is rejected the same way with
+ * \ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE (PMBus Part IV Section 6.4.2).
+ *
+ * Window addresses (0x20-0x3F) are routed through the Security HAL region callback
+ * (\c mtb_pmbus_sec_region_cb_t); if it rejects the region as undefined or the
+ * cursor as out of bounds, \ref MTB_PMBUS_ERR_SEC_MEM_OOB is set in \c inst->errors
+ * and \ref MTB_PMBUS_STATUS_BAD_PARAM is returned.
+ *
+ * Manufacturer area addresses (0xD0-0xFF) are passed to \c sec_mem_mfr_cb; if it is NULL or reports
+ * failure, \ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR is set in \c inst->errors and
+ * \ref MTB_PMBUS_STATUS_BAD_PARAM is returned.
+ *
+ * Writes to the Security Action details (0x17, 0x18) and request (0x19) registers and to the
+ * buffer regions drive the Security Action request engine (\ref group_pmbus_sec_act_macro).
+ * While a Security Action is in progress, such a write is discarded,
+ * \ref MTB_PMBUS_ERR_SEC_ACT_BUSY is set in \c inst->errors and
+ * \ref MTB_PMBUS_STATUS_BAD_PARAM is returned (PMBus Part IV Section 7.3).
+ *
+ * @param inst  The pointer to the PMBus instance. Must not be NULL.
+ * @param addr  Byte address within the map (0x00-0xFF).
+ * @param value Byte value to store.
+ * @return      \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM
+ *              if \p addr is read-only, \p value is an unsupported
+ *              \ref MTB_PMBUS_SEC_MEM_READ_LENGTH, the window access is out of bounds, the
+ *              manufacturer area write is rejected or a Security Action is in progress.
+ *
+ * @note Call this from the owning command's callback, during the \ref MTB_PMBUS_CMD_WRITE_DONE
+ * event, after reading the received bytes with \ref mtb_pmbus_cmd_read_data_isr().
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_mem_write_isr(mtb_pmbus_stc_t *inst, uint8_t addr, uint8_t value);
+
+/**
+ * @brief ISR-safe: sets the firmware and configuration version published in the Security Memory
+ * Map (registers 0x04 and 0x05, PMBus Part IV Section 12.1.2, Table 41).
+ *
+ * The least significant byte goes to 0x04 and the most significant byte to 0x05. The registers
+ * are 0 after \ref mtb_pmbus_init(), which clears them: call this function after every
+ * initialization. The meaning of the value and the rule that it does not decrease belong to the
+ * application.
+ *
+ * @param inst     The pointer to the PMBus instance. Must not be NULL.
+ * @param version  The firmware and configuration version.
+ */
+void mtb_pmbus_sec_set_fw_version_isr(mtb_pmbus_stc_t *inst, uint16_t version);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_sec_set_fw_version_isr.
+ *
+ * Disables the PMBus interrupt while the registers are updated, so that a host never reads the
+ * two bytes from different versions.
+ *
+ * @param inst     The pointer to the PMBus instance. Must not be NULL.
+ * @param version  The firmware and configuration version.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_IS_BUSY if a PMBus transaction
+ *         is in progress; the version is not changed then.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_set_fw_version(mtb_pmbus_stc_t *inst, uint16_t version);
+
+/**
+ * @brief ISR-safe: reads a consecutive block from the Security Memory Map.
+ *
+ * The block length is validated before any byte is read. Window
+ * addresses (0x20-0x3F) route through the Security HAL region callback per
+ * byte, same as \ref mtb_pmbus_sec_mem_read_isr. A byte that cannot be read returns 0xFF and is
+ * reported like in \ref mtb_pmbus_sec_mem_read_isr; the call still returns
+ * \ref MTB_PMBUS_STATUS_SUCCESS and the block is delivered.
+ *
+ * If \p addr + \p length exceeds the map (0x100), the bytes up to 0xFF are read normally and the
+ * rest read as 0xFF (PMBus Part II Section 19.6.2). \ref MTB_PMBUS_ERR_SEC_MEM_OOB is reported
+ * (Part IV Table 3), the call still returns \ref MTB_PMBUS_STATUS_SUCCESS and the block is
+ * delivered with its PEC.
+ *
+ * An accepted read stores \p length in \ref MTB_PMBUS_SEC_MEM_READ_LENGTH, which sets the block
+ * length of the following SECURITY_AUTOINCREMENT reads (PMBus Part II Section 19.6.2). A
+ * rejected read leaves \ref MTB_PMBUS_SEC_MEM_READ_LENGTH unchanged.
+ *
+ * @param inst      The pointer to the PMBus instance. Must not be NULL.
+ * @param addr      Starting byte address within the map (0x00-0xFF).
+ * @param length    Number of bytes to read; must be within
+ *                  \c MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX and must not exceed the window width
+ *                  (\ref MTB_PMBUS_SEC_MEM_WINDOW_WIDTH).
+ * @param data_out  Output buffer receiving \p length bytes. Must not be NULL.
+ * @return          \ref MTB_PMBUS_STATUS_SUCCESS on success, or
+ *                  \ref MTB_PMBUS_STATUS_BAD_PARAM if \p length is out of range
+ *                  (\ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE).
+ *
+ * @note Call this from the owning command's callback, during the \ref MTB_PMBUS_CMD_WRITE_DONE
+ * event once the Block Write-Block Read Process Call write phase (address + length) has been
+ * received, then queue \p data_out with \ref mtb_pmbus_cmd_update_data_isr() before the read
+ * phase starts.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_block_read_isr(mtb_pmbus_stc_t *inst,
+                                                uint8_t addr, uint8_t length,
+                                                uint8_t *data_out);
+
+/**
+ * @brief ISR-safe: writes a consecutive block to the Security Memory Map.
+ *
+ * The complete address span is validated (size, wraparound, read-only/reserved addresses and,
+ * while a Security Action is in progress, the guarded addresses 0x17-0x19 and 0x20-0x3F) before
+ * any byte is written, so a rejected block never partially commits. Window/manufacturer-area
+ * addresses still dispatch per byte through \ref mtb_pmbus_sec_mem_write_isr. A value for
+ * \ref MTB_PMBUS_SEC_MEM_READ_LENGTH that \ref mtb_pmbus_sec_mem_write_isr would reject also
+ * rejects the block (\ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE).
+ *
+ * A block that starts at a valid window low byte index but runs past the end of the buffer region
+ * keeps the bytes that fit, discards the rest and raises no error (PMBus Part IV Section 6.4.3).
+ * An invalid index or an undefined region is rejected with \ref MTB_PMBUS_ERR_SEC_MEM_OOB.
+ *
+ * @param inst    The pointer to the PMBus instance. Must not be NULL.
+ * @param addr    Starting byte address within the map (0x00-0xFF).
+ * @param length  Number of data bytes to write, not counting the address byte. The SMBus block
+ *                length \p length + 1 must be within \c MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX.
+ * @param data    Buffer of \p length bytes to write. Must not be NULL.
+ * @return        \ref MTB_PMBUS_STATUS_SUCCESS on success, or
+ *                \ref MTB_PMBUS_STATUS_BAD_PARAM on size/address-range
+ *                rejection (\ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE,
+ *                \ref MTB_PMBUS_ERR_SEC_MEM_OOB) or a read-only/window
+ *                write failure (\ref MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR).
+ *
+ * @note Call this from the owning command's callback, during the \ref MTB_PMBUS_CMD_WRITE_DONE
+ * event for a genuine Block Write (not a Process Call read-setup — use
+ * \ref mtb_pmbus_cmd_process_call_wr_done() to tell the two apart), after reading the received
+ * bytes with \ref mtb_pmbus_cmd_read_data_isr().
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_block_write_isr(mtb_pmbus_stc_t *inst, uint8_t addr,
+                                                 uint8_t length, const uint8_t *data);
+
+/**
+ * @brief ISR-safe: performs one SECURITY_AUTOINCREMENT block write into the buffer window.
+ *
+ * Writes \p length bytes through the 0x20-0x3F data window to the buffer region selected by
+ * \ref MTB_PMBUS_SEC_MEM_BUFFER_REGION_TARGET, starting at the 24-bit cursor stored at
+ * \ref MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_BASE, then advances the cursor by \p length (modulo
+ * 2^24). Bytes go through the same window path as SECURITY_BYTE / SECURITY_BLOCK window
+ * writes (Security HAL region callback \c mtb_pmbus_sec_region_cb_t, one byte per call).
+ * No Security Memory Map control register (0x17-0x19) is touched.
+ *
+ * Rejection and out-of-bounds handling follow PMBus Part IV Section 6.4:
+ * - A Security Action is in progress: \ref MTB_PMBUS_ERR_SEC_ACT_BUSY is set, nothing is written
+ *   and the cursor is unchanged (Part IV Section 7.3).
+ * - \p length outside \c MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX or wider than the window
+ *   (\ref MTB_PMBUS_SEC_MEM_WINDOW_WIDTH): \ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE is set, nothing
+ *   is written and the cursor is unchanged.
+ * - The first byte is rejected by the region callback (undefined region or invalid cursor):
+ *   \ref MTB_PMBUS_ERR_SEC_MEM_OOB is set, nothing is written and the cursor is unchanged.
+ * - A later byte is rejected (the block runs past the end of the region): the remaining
+ *   bytes are discarded without an error, the bytes before it stay committed, and the
+ *   cursor still advances by \p length.
+ *
+ * @param inst    The pointer to the PMBus instance. Must not be NULL.
+ * @param length  Number of data bytes in the block (the SMBus block count).
+ * @param data    Buffer of \p length bytes to write. Must not be NULL.
+ * @return        \ref MTB_PMBUS_STATUS_SUCCESS if the block was accepted, or
+ *                \ref MTB_PMBUS_STATUS_BAD_PARAM on a size or first-byte rejection.
+ *
+ * @note Call this from the SECURITY_AUTOINCREMENT callback during the
+ * \ref MTB_PMBUS_CMD_WRITE_DONE event, after reading the received bytes with
+ * \ref mtb_pmbus_cmd_read_data_isr(). The event fires only after the mandatory PEC has been
+ * verified, so a transaction with a bad or missing PEC never reaches this function.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_autoinc_write_isr(mtb_pmbus_stc_t *inst, uint8_t length,
+                                                   const uint8_t *data);
+
+/**
+ * @brief ISR-safe: performs one SECURITY_AUTOINCREMENT block read from the buffer window.
+ *
+ * Reads N bytes, where N is the value held in \ref MTB_PMBUS_SEC_MEM_READ_LENGTH, through the
+ * 0x20-0x3F data window from the buffer region selected by
+ * \ref MTB_PMBUS_SEC_MEM_BUFFER_REGION_TARGET, starting at the 24-bit cursor stored at
+ * \ref MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_BASE, then advances the cursor by N (modulo 2^24).
+ * A byte the region callback cannot provide (undefined region, or cursor past the end of the
+ * region) reads as 0xFF and \ref MTB_PMBUS_ERR_SEC_MEM_OOB is reported at the end of the
+ * transfer, same as \ref mtb_pmbus_sec_mem_read_isr; the call still returns
+ * \ref MTB_PMBUS_STATUS_SUCCESS and the block is delivered.
+ *
+ * If N is outside \c MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX or wider than the window
+ * (\ref MTB_PMBUS_SEC_MEM_WINDOW_WIDTH), \ref MTB_PMBUS_ERR_SEC_BLOCK_SIZE is set, no data
+ * is produced, \p length_out is set to 0 and the cursor is unchanged. The controller then reads
+ * 0xFF for every byte and no valid byte count or PEC (PMBus Part IV Table 3). Writes and
+ * SECURITY_BLOCK reads only store a supported value in \ref MTB_PMBUS_SEC_MEM_READ_LENGTH, so N
+ * can be invalid only while it has not been programmed yet (it is 0 after \ref mtb_pmbus_init()).
+ *
+ * Table 3 also requires the application to report the rejection in STATUS_CML (bit 6, Invalid
+ * or Unsupported Data); the cause is delivered through \c errors_callback.
+ *
+ * @param inst        The pointer to the PMBus instance. Must not be NULL.
+ * @param data_out    Output buffer receiving up to \c MTB_PMBUS_BLOCK_READ_SIZE_MAX bytes.
+ *                    Must not be NULL.
+ * @param length_out  Receives the number of bytes written to \p data_out. Must not be NULL.
+ * @return            \ref MTB_PMBUS_STATUS_SUCCESS on success, or
+ *                    \ref MTB_PMBUS_STATUS_BAD_PARAM if N is invalid.
+ *
+ * @note Call this from the SECURITY_AUTOINCREMENT callback during the
+ * \ref MTB_PMBUS_CMD_READ_REQ event, then queue the result with
+ * \ref mtb_pmbus_cmd_update_data_isr() using \p length_out as the size, also on failure (size 0),
+ * so no stale data from an earlier transfer is returned. The cursor advances when the
+ * response is prepared; if the PRoT detects a PEC error in the response it must re-write the
+ * window low byte index (PMBus Part IV Section 6.4.1).
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_autoinc_read_isr(mtb_pmbus_stc_t *inst, uint8_t *data_out,
+                                                  uint8_t *length_out);
+
+/**
+ * @brief ISR-safe: returns the current READ_NONCE value (Part II Section 19.4).
+ *
+ * The Middleware generates the nonce itself with the Security HAL \c nonce_cb: at
+ * \ref mtb_pmbus_init() and again after every \ref mtb_pmbus_nonce_consume_isr(). Values that are
+ * all 0x00 or all 0xFF are never published (Section 19.4.5). If no valid nonce is available (for
+ * example \c nonce_cb failed), one new attempt is made here, that is one \c nonce_cb call, and if
+ * it fails again the function returns 0 ("Nonce Not Ready", Section 19.4.6).
+ * A valid nonce is returned without calling \c nonce_cb. The call runs in the
+ * caller's ISR context, so \c nonce_cb must return quickly (see \ref mtb_pmbus_sec_nonce_cb_t).
+ *
+ * With dynamic passkeys (\ref mtb_pmbus_sec_hal_t::dyn_passkey_cb set) this function never calls
+ * \c nonce_cb: \ref mtb_pmbus_passkey_dyn_process generates the nonce together with its dynamic
+ * passkey, and the function returns 0 until both are ready.
+ *
+ * Reading does not consume the nonce. Section 19.4.3 invalidates it only when another command uses
+ * it; the application reports that with \ref mtb_pmbus_nonce_consume_isr.
+ *
+ * @param inst       The pointer to the PMBus instance. Must not be NULL.
+ * @param nonce_out  Output buffer of at least \ref MTB_PMBUS_NONCE_SIZE bytes. Must not be NULL.
+ * @return           Number of nonce bytes written to \p nonce_out (\ref MTB_PMBUS_NONCE_SIZE), or 0
+ *                   if no valid nonce is available.
+ *
+ * @note Call this from the READ_NONCE callback during the \ref MTB_PMBUS_CMD_READ_REQ event, then
+ * queue the result with \ref mtb_pmbus_cmd_update_data_isr() using the returned value as the size,
+ * also when it is 0: the response is then a Block Read with Block Size 0x00, one of the three valid
+ * "Invalid NONCE" responses of Section 19.4.6. The same function gives a PASSKEY or manufacturer
+ * command callback the nonce to hash.
+ */
+uint8_t mtb_pmbus_get_nonce_isr(mtb_pmbus_stc_t *inst, uint8_t *nonce_out);
+
+/**
+ * @brief ISR-safe: marks the current READ_NONCE value as used and generates a new one.
+ *
+ * Call it when a command has used the nonce (Part II Section 19.4.3), for example a PASSKEY write
+ * checked against a dynamic passkey, or a manufacturer specific command. The old value is erased
+ * before the Security HAL \c nonce_cb is called once for the new one. If that call fails or returns
+ * an invalid value, the next \ref mtb_pmbus_get_nonce_isr makes a new attempt. The call runs in the
+ * caller's ISR context, so \c nonce_cb must return quickly (see
+ * \ref mtb_pmbus_sec_nonce_cb_t).
+ *
+ * With dynamic passkeys (\ref mtb_pmbus_sec_hal_t::dyn_passkey_cb set) the function only
+ * invalidates the nonce and its dynamic passkey and no callback runs in the ISR;
+ * \ref mtb_pmbus_passkey_dyn_process prepares the new ones. The Middleware does that itself after a
+ * PASSKEY comparison, so the application calls this function only for other commands that use the
+ * nonce.
+ *
+ * @param inst  The pointer to the PMBus instance. Must not be NULL.
+ */
+void mtb_pmbus_nonce_consume_isr(mtb_pmbus_stc_t *inst);
+
+#if (defined(MTB_PMBUS_SUPPORT_DYN_PASSKEY) && (MTB_PMBUS_SUPPORT_DYN_PASSKEY != 0U)) || \
+    defined(MTB_PMBUS_DOXYGEN)
+/**
+ * @brief Prepares the nonce and the dynamic passkey of the instance (Part II Section 19.3.10).
+ *
+ * Call it repeatedly from the main loop (not from an ISR) of an instance with
+ * \ref mtb_pmbus_sec_hal_t::dyn_passkey_cb set. It does nothing while nothing is pending. After
+ * \ref mtb_pmbus_init(), after every use of the nonce and after the passkey changed, it
+ * - generates a nonce with the Security HAL \c nonce_cb (invalid values, Section 19.4.5, are
+ *   rejected),
+ * - lets \c dyn_passkey_cb calculate the dynamic passkey that matches it,
+ * - publishes both together.
+ * The PMBus ISR only compares the received PASSKEY value with the published dynamic passkey, so
+ * no \c nonce_cb or hash runs in the ISR and SCL is not stretched. The PMBus interrupt is disabled
+ * for the copy of the two values only. Until the nonce is published, READ_NONCE answers "Nonce
+ * Not Ready" (Section 19.4.6) and a PASSKEY write in the Locked state does not match.
+ * A result that became outdated while the callbacks ran (the nonce was used meanwhile) is
+ * discarded and the next call prepares it again.
+ *
+ * @param inst  The pointer to the PMBus instance. Must not be NULL.
+ * @return      \c true when the nonce and the dynamic passkey are published (or the instance does
+ *              not use dynamic passkeys), \c false when a callback failed or the result was
+ *              outdated: call the function again.
+ */
+bool mtb_pmbus_passkey_dyn_process(mtb_pmbus_stc_t *inst);
+#endif /* #if MTB_PMBUS_SUPPORT_DYN_PASSKEY */
+
+/**
+ * @brief Checks that the application-supplied Security HAL provides every callback
+ * mandated by the compiled Security Level.
+ *
+ * Validates \c inst->cfg->sec_hal is non-NULL, that every callback required at
+ * \ref MTB_PMBUS_SEC_LEVEL 1 is non-NULL and that \ref mtb_pmbus_sec_hal_t::attest_algo_sets is a
+ * non-empty subset of \ref MTB_PMBUS_ATTEST_SETS_VALID_MASK. The optional \c sec_mem_mfr_cb,
+ * \c act_state_cb and \c act_mfr_cb fields are never checked. When \c dyn_passkey_cb is set, it
+ * also checks that \ref MTB_PMBUS_DYN_PASSKEY_SIZE does not exceed the longest PASSKEY block
+ * (the larger of \ref MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN and the PASSKEY \c data_size).
+ *
+ * @param inst The pointer to the PMBus instance.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS if the Security HAL configuration is valid,
+ *         \ref MTB_PMBUS_STATUS_BAD_PARAM if \p inst is NULL, \c sec_hal is NULL,
+ *         any required callback is NULL, \c attest_algo_sets is 0 or has reserved bits set, or
+ *         \ref MTB_PMBUS_DYN_PASSKEY_SIZE is larger than the longest PASSKEY block.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_hal_check(const mtb_pmbus_stc_t *inst);
+
+/**
+ * @brief Returns the Security Action status (Security Memory Map address 0x15, PMBus Part IV
+ * Table 12).
+ *
+ * @param inst The pointer to the PMBus instance. Must not be NULL.
+ * @return One of the \c MTB_PMBUS_SEC_ACT_STATUS_* values or a manufacturer defined code.
+ *
+ * @note Thread-safe: a single byte is read.
+ */
+uint8_t mtb_pmbus_sec_act_get_status(const mtb_pmbus_stc_t *inst);
+
+/**
+ * @brief ISR-safe: completes the Security Action that is in progress.
+ *
+ * Use it to finish an action that was left running (a manufacturer handler returned
+ * \ref MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS) or to stop an action that hangs: the application's
+ * watchdog calls it with \ref MTB_PMBUS_SEC_ACT_STATUS_WATCHDOG_TIMEOUT (PMBus Part IV
+ * Section 7.3). The action status is set to \p status, the engine accepts the next request
+ * sequence and \c act_state_cb is called with \c in_progress false.
+ *
+ * The application must not complete an action twice: once the watchdog has ended an action, the
+ * handler that was running must be abandoned, otherwise its late completion would end the next
+ * action.
+ *
+ * A running attestation (Security Action 0x00) accepts only failure statuses here, for example the
+ * watchdog status: a success needs the MAC and ends with \ref mtb_pmbus_sec_attest_complete_isr.
+ *
+ * A running PSK0 provisioning (Security Action 0x05, \ref mtb_pmbus_sec_psk0_provision_cb_t) ends
+ * here. It accepts \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED or a failure status, no manufacturer
+ * success code. Succeeded sets the RAM latch that blocks a second provisioning until the next
+ * \ref mtb_pmbus_init(); the persistent lock is the job of the application.
+ *
+ * @param inst    The pointer to the PMBus instance. Must not be NULL.
+ * @param status  The final status: \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED, a manufacturer
+ *                defined code or a failure code from Part IV Table 12. \ref
+ *                MTB_PMBUS_SEC_ACT_STATUS_IDLE and \ref MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS are
+ *                not accepted.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM if no Security Action
+ *         is in progress, \p status is not a final status, or \p status is a success status
+ *         that the running action does not accept (an attestation needs the MAC, a PSK0
+ *         provisioning accepts only Succeeded).
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_act_complete_isr(mtb_pmbus_stc_t *inst, uint8_t status);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_sec_act_complete_isr.
+ *
+ * Disables the PMBus interrupt while the engine state is updated.
+ *
+ * @param inst    The pointer to the PMBus instance. Must not be NULL.
+ * @param status  The final status, see \ref mtb_pmbus_sec_act_complete_isr.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_act_complete(mtb_pmbus_stc_t *inst, uint8_t status);
+
+/**
+ * @brief Writes the Keyed Hash A input X of the attestation key derivation (Part IV Table 23).
+ *
+ * X = 0001h + \ref MTB_PMBUS_ATTEST_KDF_LABEL + 00h + nonce + 0100h, the counter, the label, the
+ * separator, the context (nonce) and L = 256 bit, most significant byte first. The ephemeral key of
+ * the sets 0 and 4 is mk = HMAC-SHA-256(PSK, X). The Middleware contains no cryptography; the
+ * function only arranges bytes.
+ *
+ * @param nonce  The nonce, \ref MTB_PMBUS_ATTEST_NONCE_SIZE bytes. Must not be NULL.
+ * @param x_out  Output buffer of \ref MTB_PMBUS_ATTEST_KDF_INPUT_A_SIZE bytes. Must not be NULL.
+ */
+void mtb_pmbus_sec_attest_kdf_input_a(const uint8_t *nonce, uint8_t *x_out);
+
+/**
+ * @brief ISR-safe: ends the attestation that is in progress (Security Action 0x00).
+ *
+ * Call it from the \ref mtb_pmbus_sec_attest_cb_t callback or later. With
+ * \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED the MAC is written to buffer region 0 at address 0 and
+ * the action status becomes Succeeded. With a failure status nothing is written. The MAC length of
+ * the sets 0 to 7 is checked: 16 bytes for Keyed Hash B (sets 1 and 5), otherwise 32 bytes (Part IV
+ * Table 24). The sets 20 to 23 accept up to \ref MTB_PMBUS_ATTEST_MAC_MAX_SIZE bytes.
+ *
+ * @param inst     The pointer to the PMBus instance. Must not be NULL.
+ * @param status   \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED or a failure status of Part IV Table 12.
+ * @param mac      The MAC, used with Succeeded only.
+ * @param mac_len  Length of \p mac in bytes, used with Succeeded only.
+ * @return \ref MTB_PMBUS_STATUS_SUCCESS, or \ref MTB_PMBUS_STATUS_BAD_PARAM. With no attestation in
+ *         progress or a \p status that is not final, BAD_PARAM is returned and nothing changes.
+ * With
+ *         \ref MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED and a missing MAC, a wrong MAC length or a
+ * failing
+ *         region 0 write, the action ends with \ref MTB_PMBUS_SEC_ACT_STATUS_FAILED and BAD_PARAM
+ *         is returned.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_attest_complete_isr(mtb_pmbus_stc_t *inst, uint8_t status,
+                                                     const uint8_t *mac, uint8_t mac_len);
+
+/**
+ * @brief Thread-safe variant of \ref mtb_pmbus_sec_attest_complete_isr.
+ *
+ * Disables the PMBus interrupt while the engine state and region 0 are updated.
+ *
+ * @param inst     The pointer to the PMBus instance. Must not be NULL.
+ * @param status   See \ref mtb_pmbus_sec_attest_complete_isr.
+ * @param mac      See \ref mtb_pmbus_sec_attest_complete_isr.
+ * @param mac_len  See \ref mtb_pmbus_sec_attest_complete_isr.
+ * @return See \ref mtb_pmbus_sec_attest_complete_isr.
+ */
+mtb_pmbus_status_t mtb_pmbus_sec_attest_complete(mtb_pmbus_stc_t *inst, uint8_t status,
+                                                 const uint8_t *mac, uint8_t mac_len);
+#endif \
+    /* #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U)) &&
+       defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN) */
 
 /** \} group_pmbus_sec_func */
 

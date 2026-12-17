@@ -117,6 +117,86 @@ To enable Timeout Detection, use the macro `MTB_PMBUS_ENABLE_TIMEOUT`. To select
 - **Target mode**: Add this code after the SCB I2C initialization.
 - **Controller mode**: Place this code in the `mtb_pmbus_ctrl_hw_resources_ctrl_t` callback (callback_hw) in the MTB_PMBUS_CTRL_HW_RESOURCES_INIT event.
 
+> **Note:** The same initialization code is used for the [TGS Extended Bus Recovery](#tgs-extended-bus-recovery) configuration. Only the content of the TGS configuration structure differs.
+
+#### TGS Extended Bus Recovery
+
+The default TGS configuration above only measures the time the SCL line is held low, as required by the SMBus specification. It cannot detect a bus that is stuck with SCL held high (for example, the controller resets or loses power in the middle of a transaction), and it does not reset the SCB communication interface when a timeout occurs. This has two consequences:
+
+- If the controller stops during the ACK bit, the target keeps driving SDA low and waits for the next SCL pulse. A new controller cannot generate a START condition, so the bus is blocked.
+- If the controller stops outside the ACK bit, the target state machine stays in the abandoned transaction. A START condition from the controller that recovers is interpreted as a Repeated Start, and the first transaction can be handled with stale state.
+
+The Extended Bus Recovery changes the TGS timer settings to detect the absence of SCL edges (SCL held either low or high) during an active transaction, and to reset the SCB communication interface and FIFOs when the timer expires. The timer period is the same as for the clock-low timeout (25 ms for the Auto timing configuration). On expiration, the middleware reports the timeout in the same way as the clock-low timeout and resets its transaction state, so a command that was active during the failure is released. The timer is paused outside of an active transaction, so no timeout is generated while the bus is idle.
+
+> **Note:** With this option, a controller that keeps SCL high without any edge for longer than the timer period in the middle of a transaction is also treated as a timeout.
+
+This option is not required by the current SMBus specification and is disabled by default. It is available only for the TGS timeout detection.
+
+**PMBus Solution Personality**
+
+In the Device Configurator, open the Solutions tab, select the PMBus instance, and enable the **Enable Extended Bus Recovery** option in the **Timeout Detection** section. The option is visible when the timeout detection is enabled and TGS is the selected HW Resource. The generated TGS configuration structure contains the extended settings, and the initialization code described above does not change.
+
+**Manual configuration**
+
+Configure the TGS timer with the following settings. The Reload value and the other settings are the same as in the default configuration.
+
+<table style="border-collapse: collapse; width: 100%;">
+<tr>
+<th style="border: 1px solid black; padding: 8px;"><code>cy_stc_scb_tgs_config_t</code> member</th>
+<th style="border: 1px solid black; padding: 8px;">Default</th>
+<th style="border: 1px solid black; padding: 8px;">Extended Bus Recovery</th>
+<th style="border: 1px solid black; padding: 8px;">Description</th>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadClkFall</code></td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Reload the counter on the falling edge of SCL.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadClkRise</code></td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Reload the counter on the rising edge of SCL.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>reloadI2cStart</code></td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Reload the counter on the START or Repeated START condition.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>gateClkHigh</code></td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">Pause the counter while SCL is high. Must be disabled to detect SCL held high.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>gateFrameN</code></td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Pause the counter outside of an active communication frame.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>stopClkRise</code></td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">Stop the counter on the rising edge of SCL.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>stopI2cStop</code></td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Stop the counter on the STOP condition.</td>
+</tr>
+<tr>
+<td style="border: 1px solid black; padding: 8px;"><code>enableReset</code></td>
+<td style="border: 1px solid black; padding: 8px;">false</td>
+<td style="border: 1px solid black; padding: 8px;">true</td>
+<td style="border: 1px solid black; padding: 8px;">Reset the SCB communication state and FIFOs when the timer expires.</td>
+</tr>
+</table>
+
 **To initialize the TCPWM timeout handling, follow these steps:**
 
 1. Open the Device Configurator: Navigate to the Peripherals tab and enable the TCPWM as the Timer-Counter.

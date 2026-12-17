@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -394,7 +394,7 @@ $(function(){initNavTree('guide_controller_mode_personality.html',''); initResiz
 <div class="line">printf(<span class="stringliteral">&quot;\n\r--- Example 2: Read 32 Protocol ---\n\r&quot;</span>);</div>
 <div class="line">printf(<span class="stringliteral">&quot;Reading 4 bytes from CMD1 (0x%02X) - LED toggle counter\n\r&quot;</span>, PMBUS_TEST_CMD_1_CODE);</div>
 <div class="line">uint8_t read32_buffer[4U] = {0U};</div>
-<div class="line">status = <a class="code hl_function" href="group__group__pmbus__ctrl__transfer__func.html#gaabf7a49dc8e7e4d8e5b296d0fe32027b">mtb_pmbus_ctrl_ex_read_32</a>(&amp;qsg_ctrl_inst, PMBUS_TARGET_ADDRESS, </div>
+<div class="line">status = <a class="code hl_function" href="group__group__pmbus__ctrl__transfer__func.html#gaabf7a49dc8e7e4d8e5b296d0fe32027b">mtb_pmbus_ctrl_ex_read_32</a>(&amp;qsg_ctrl_inst, PMBUS_TARGET_ADDRESS,</div>
 <div class="line">                                    PMBUS_TEST_CMD_1_CODE, read32_buffer, <span class="keyword">false</span>);</div>
 <div class="line"> </div>
 <div class="line"><span class="keywordflow">if</span> (status == <a class="code hl_enumvalue" href="group__group__pmbus__ctrl__enums.html#gga187a07dd061e8d1ed0cac877d832aea3ae705e1814582cac64588a6bed9a230ac">MTB_PMBUS_CTRL_STATUS_SUCCESS</a>)</div>

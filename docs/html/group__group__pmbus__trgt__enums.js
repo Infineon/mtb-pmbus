@@ -13,7 +13,8 @@ var group__group__pmbus__trgt__enums =
       [ "MTB_PMBUS_STATUS_TOO_MANY_BYTES", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5aa90ee06b2fbcc4499d8856f242aac3fd", null ],
       [ "MTB_PMBUS_STATUS_CMD_IS_ACTIVE", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5ae0bfee429a7136cd933a8b79de7f3ae0", null ],
       [ "MTB_PMBUS_STATUS_IS_BUSY", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591", null ],
-      [ "MTB_PMBUS_STATUS_L0_CMDS_MISSING", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a", null ]
+      [ "MTB_PMBUS_STATUS_L0_CMDS_MISSING", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a", null ],
+      [ "MTB_PMBUS_STATUS_L1_CMDS_MISSING", "group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a61897a9000247e720f1efc1e57d03f66", null ]
     ] ],
     [ "mtb_pmbus_passkey_state_t", "group__group__pmbus__trgt__enums.html#gaf8b939707aa3cb72ecfc2bc82bf9d968", [
       [ "MTB_PMBUS_PASSKEY_ST_UNLOCKED", "group__group__pmbus__trgt__enums.html#ggaf8b939707aa3cb72ecfc2bc82bf9d968af6e543e79066f12f7a833c1eaa10e164", null ],

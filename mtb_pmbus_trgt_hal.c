@@ -217,7 +217,7 @@ void mtb_pmbus_hal_init(mtb_pmbus_stc_t *inst)
         /* Forces a re-arm on the first byte, safe even if a byte is received during this init */
         inst->hal_state.wr_buf_left = 0U;
         Cy_SCB_I2C_RegisterEventCallback(inst->cfg->hw_config->hal_config->hw_ptr,
-                                         (cy_cb_scb_i2c_handle_events_t)mtb_pmbus_hal_scb_event_handler,
+                                         (cy_cb_scb_i2c_handle_events_t)&mtb_pmbus_hal_scb_event_handler,
                                          inst->cfg->hw_config->hal_config->pdl_i2c_context);
 
 #if (defined (MTB_PMBUS_ENABLE_TIMEOUT) && (MTB_PMBUS_ENABLE_TIMEOUT == 1U))
@@ -230,11 +230,11 @@ void mtb_pmbus_hal_init(mtb_pmbus_stc_t *inst)
 #endif /* #if (defined (MTB_PMBUS_ENABLE_TIMEOUT) && (MTB_PMBUS_ENABLE_TIMEOUT == 1U)) */
 
         Cy_SCB_I2C_RegisterAddrCallback(inst->cfg->hw_config->hal_config->hw_ptr,
-                                        (cy_cb_scb_i2c_handle_addr_t)mtb_pmbus_hal_scb_addr_handler,
+                                        (cy_cb_scb_i2c_handle_addr_t)&mtb_pmbus_hal_scb_addr_handler,
                                         inst->cfg->hw_config->hal_config->pdl_i2c_context);
 
         Cy_SCB_I2C_RegisterSlaveByteReceivedCallback(inst->cfg->hw_config->hal_config->hw_ptr,
-                                                     (cy_cb_scb_i2c_handle_byte_t)mtb_pmbus_hal_scb_byte_handler,
+                                                     (cy_cb_scb_i2c_handle_byte_t)&mtb_pmbus_hal_scb_byte_handler,
                                                      inst->cfg->hw_config->hal_config->pdl_i2c_context);
     }
 }
@@ -246,6 +246,15 @@ CY_MISRA_BLOCK_END('MISRA C-2012 Rule 11.8');
 bool mtb_pmbus_hal_is_tx_cmpl(mtb_pmbus_stc_t *inst)
 {
     return Cy_SCB_IsTxComplete(inst->cfg->hw_config->hal_config->hw_ptr);
+}
+
+
+/* Number of bytes handed to the hardware that the controller has not clocked out */
+uint32_t mtb_pmbus_hal_get_tx_pending(mtb_pmbus_stc_t *inst)
+{
+    CySCB_Type const *base = inst->cfg->hw_config->hal_config->hw_ptr;
+
+    return Cy_SCB_GetNumInTxFifo(base) + Cy_SCB_GetTxSrValid(base);
 }
 
 

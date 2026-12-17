@@ -28,6 +28,9 @@ The PMBus middleware provides support for SMBus/PMBus communication:
 - Group Command Protocol
 - Multi-instance support
 - Timeout detection mechanisms
+- PMBus 1.5 security (compile time option): ACCESS_CONTROL, PASSKEY and WRITE_PROTECT commands
+  (Security Level 0); Security Memory Map, dynamic PASSKEY, and Security Actions with attestation
+  and PSK0 provisioning (Security Level 1)
 
 **Controller Mode features:**
 - APIs to execute SMBus protocols: Quick Command with WR direction, Send Byte, Receive Byte,
@@ -69,6 +72,7 @@ This section provides step-by-step guides to quickly get started with the PMBus 
 - [Target Mode Quick Start Guide](guides/target_mode_quick_start.md) - Manual configuration approach
 - [Target Mode Quick Start Guide (Using Solution Personality)](guides/target_mode_personality_quick_start.md) - Using Device Configurator
 - [Verify Target Mode Workability](guides/verify_target_mode.md) - Testing and verification steps
+- [Target Mode: Security Configuration (PMBus 1.5)](guides/target_mode_security_manual_configuration.md) - Manual configuration of Security Level 0 and 1
 
 ## Controller Mode Guides
 
@@ -102,13 +106,17 @@ Design Considerations are documented in the following pages:
 
 # Compatible Software
 
-Refer to [Release Notes](./RELEASE.md) for a list of supported toolchains.
+The middleware is verified with the following toolchains (the value of the `TOOLCHAIN` make variable is given in parentheses):
+
+- GNU Arm Embedded Compiler 14.2.1 (`GCC_ARM`)
+- Arm Compiler 6.22 (`ARM`)
+- IAR C/C++ Compiler 9.70.4 (`IAR`)
 
 # Industry Standards and Compliance
 
 The PMBus middleware is designed to comply with the following industry standards:
 
-- [PMBus Power System Management Protocol Specification](https://pmbus.org/current-specifications/) - Revision 1.5, Secure Device Application Profile: Security Level 0.
+- [PMBus Power System Management Protocol Specification](https://pmbus.org/current-specifications/) - Revision 1.5, Secure Device Application Profile: Security Levels 0 and 1.
 - [System Management Bus (SMBus) Specification](https://www.smbus.org/specs/) - Version 3.3.1
 
 ## MISRA-C:2012 Compliance
@@ -165,7 +173,7 @@ The list of deviated required rules is provided in the table below. Advisory rul
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Rule 5.1</td>
 <td style="border: 1px solid black; padding: 8px;">External identifiers shall be distinct.</td>
-<td style="border: 1px solid black; padding: 8px;">Required. Toolchains from "Supported Software" and "Tools" documentation section are verified to work with functions whose names have similar first 31 symbols.</td>
+<td style="border: 1px solid black; padding: 8px;">Required. The toolchains listed in the "Compatible Software" section are verified to work with functions whose names have similar first 31 symbols.</td>
 </tr>
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Rule 5.5</td>

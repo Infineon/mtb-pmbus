@@ -68,6 +68,106 @@
  * <table class="doxtable">
  *   <tr><th>Version</th><th>Changes</th><th>Reason for Change</th></tr>
  *   <tr>
+ *     <td rowspan="2">1.5.0</td>
+ *     <td>
+ *       <ul>
+ *         <li>
+ *           Security Level 1 of the PMBus 1.5 Secure Device Application Profile (see
+ *           \ref MTB_PMBUS_SUPPORT_SECURITY and \ref MTB_PMBUS_SEC_LEVEL):
+ *           <ul>
+ *             <li>The Security Memory Map with the SECURITY_BYTE (0x70), SECURITY_BLOCK (0x71)
+ *                 and SECURITY_AUTOINCREMENT (0x72) commands, and the READ_NONCE (0x0D)
+ *                 command.</li>
+ *             <li>Security Actions with attestation and PSK0 provisioning, supported by the
+ *                 application-provided Security HAL \ref mtb_pmbus_sec_hal_t.</li>
+ *             <li>Dynamic PASSKEY (\ref MTB_PMBUS_SUPPORT_DYN_PASSKEY and
+ *                 \ref mtb_pmbus_passkey_dyn_process).</li>
+ *             <li>New compile time options \c MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX,
+ *                 \c MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX, \c MTB_PMBUS_NONCE_SIZE and
+ *                 \c MTB_PMBUS_DYN_PASSKEY_SIZE.</li>
+ *             <li>Security Level 2 and above, and the firmware update through the Security
+ *                 Action 01h, are not supported. Security Level 1 requires more commands than
+ *                 the Profile does.</li>
+ *           </ul>
+ *         </li>
+ *         <li>New APIs at Security Level 0: \ref mtb_pmbus_acl_read_isr, which builds the read
+ *             response of ACCESS_CONTROL, and \ref mtb_pmbus_set_write_protect,
+ *             \ref mtb_pmbus_sec_apply_default_acl and \ref mtb_pmbus_passkey_restore_state,
+ *             each with its \c _isr variant.</li>
+ *         <li>New APIs at Security Level 1: \ref mtb_pmbus_sec_set_fw_version, the Security Memory
+ *             Map functions \c mtb_pmbus_sec_mem_read_isr, \c mtb_pmbus_sec_mem_write_isr,
+ *             \c mtb_pmbus_sec_block_read_isr, \c mtb_pmbus_sec_block_write_isr,
+ *             \c mtb_pmbus_sec_autoinc_read_isr and \c mtb_pmbus_sec_autoinc_write_isr, the nonce
+ *             functions \c mtb_pmbus_get_nonce_isr and \c mtb_pmbus_nonce_consume_isr, the
+ *             Security Action functions \c mtb_pmbus_sec_act_get_status,
+ *             \c mtb_pmbus_sec_act_complete, \c mtb_pmbus_sec_attest_complete and
+ *             \c mtb_pmbus_sec_attest_kdf_input_a, the checks \c mtb_pmbus_sec_check_l1_cmds and
+ *             \c mtb_pmbus_sec_hal_check, and \ref mtb_pmbus_passkey_dyn_process.</li>
+ *         <li>The target error events are 64-bit values. When set, the new optional callback
+ *             \ref mtb_pmbus_stc_config_t::errors_callback_ext is called instead of
+ *             \ref mtb_pmbus_stc_config_t::errors_callback and receives all of them, including
+ *             the new \ref MTB_PMBUS_ERR_INVALID_DATA. Without it, \c errors_callback keeps its
+ *             signature and receives the events 0-31; \ref MTB_PMBUS_ERR_INVALID_DATA is reported
+ *             to it as \ref MTB_PMBUS_ERR_APP_NACK_BYTE.</li>
+ *         <li>The new option Enable Extended Bus Recovery of the TGS PMBus personality.</li>
+ *         <li>The PMBus Configurator and the personalities do not support the PMBus 1.5
+ *         features. Create the configuration for the PMBus specification 1.5 manually.
+ *         Support from the PMBus Configurator will be provided in the next release (1.6.0).</li>
+ *         <li>New guide "Target Mode: Security Configuration (PMBus 1.5)" and the "Error Event
+ *         Classification" section.</li>
+ *       </ul>
+ *     </td>
+ *     <td>New functionality and improvements</td>
+ *   </tr>
+ *   <tr>
+ *     <td>
+ *       <ul>
+ *         <li>Fixed the false \ref MTB_PMBUS_ERR_RD_TOO_MANY_BYTES event and the lost READ_DONE and
+ *             DONE events of a one-byte read.</li>
+ *         <li>Changes with \ref MTB_PMBUS_SUPPORT_SECURITY enabled (PMBus Part II 11.1, 19.2,
+ *             19.3):
+ *           <ul>
+ *             <li>WRITE_PROTECT protects the PASSKEY and ACCESS_CONTROL commands like any other
+ *                 command. A write to them is reported as \ref MTB_PMBUS_ERR_WR_TO_PROT_CMD. This
+ *                 includes a PASSKEY write without data, which was reported as
+ *                 \ref MTB_PMBUS_ERR_WR_LESS_BYTES.</li>
+ *             <li>A WRITE_PROTECT value that Table 6 does not define (for example 01h to 03h) is
+ *                 NACKed. It is reported as \ref MTB_PMBUS_ERR_INVALID_DATA to
+ *                 \ref mtb_pmbus_stc_config_t::errors_callback_ext and as
+ *                 \ref MTB_PMBUS_ERR_APP_NACK_BYTE to a legacy
+ *                 \ref mtb_pmbus_stc_config_t::errors_callback.
+ *                 \ref mtb_pmbus_set_write_protect returns \ref MTB_PMBUS_STATUS_BAD_PARAM for
+ *                 such a value. Up to 1.4.0 any value was accepted.</li>
+ *             <li>An ACCESS_CONTROL write for a command that the target does not support is
+ *                 rejected and reported as \ref MTB_PMBUS_ERR_ACL_WR_REJECTED.</li>
+ *             <li>A Process Call command that is protected by WRITE_PROTECT or by its Access
+ *                 Control Byte acknowledges the write phase, so that the read phase succeeds. A
+ *                 write is discarded and reported as \ref MTB_PMBUS_ERR_WR_TO_PROT_CMD. Up to
+ *                 1.4.0 the first data byte was NACKed.</li>
+ *             <li>PASSKEY block counts from \ref MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN to the larger
+ *                 of 8 and the PASSKEY \c data_size are acknowledged in every state. In the
+ *                 states Locked and LockedOut a truncated write no longer reports
+ *                 \ref MTB_PMBUS_ERR_WR_LESS_BYTES and a \c false result of the application
+ *                 callback no longer NACKs a byte. A longer count in the state Locked is NACKed,
+ *                 counts as a failed attempt and is reported as
+ *                 \ref MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG. A count of 2 or more in the state
+ *                 LockedOut is acknowledged and discarded.</li>
+ *             <li>\c MTB_PMBUS_PASSKEY_MAX_FAIL_CNT must be in the range 1 to 15.</li>
+ *             <li>Set \ref mtb_pmbus_stc_config_t::enable_security to \c true on every instance
+ *                 that follows the security requirements. The default \c false skips the checks
+ *                 of the mandatory security commands.</li>
+ *           </ul>
+ *         </li>
+ *         <li>The structures \ref mtb_pmbus_stc_t and \ref mtb_pmbus_stc_config_t have changed.
+ *             \ref mtb_pmbus_stc_config_t has the new member \c errors_callback_ext at the end
+ *             and, with \ref MTB_PMBUS_SUPPORT_SECURITY enabled, the members
+ *             \c enable_security, \c passkey_match_cb and \c sec_hal. Rebuild the application
+ *             with all files of this release and do not mix files of different versions.</li>
+ *       </ul>
+ *     </td>
+ *     <td>Bug fixing and compliance with PMBus 1.5</td>
+ *   </tr>
+ *   <tr>
  *     <td rowspan="2">1.4.0</td>
  *     <td>
  *       <ul>
@@ -231,12 +331,12 @@ extern "C" {
 /** PMBus middleware minor version
  * \ingroup group_pmbus_common_macro_conf
  */
-#define MTB_PMBUS_MW_VERSION_MINOR                (4U)
+#define MTB_PMBUS_MW_VERSION_MINOR                (5U)
 
 /** PMBus middleware version
  * \ingroup group_pmbus_common_macro_conf
  */
-#define MTB_PMBUS_MW_VERSION                      (14U)
+#define MTB_PMBUS_MW_VERSION                      (15U)
 
 
 /**

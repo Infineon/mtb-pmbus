@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -111,6 +111,7 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <p>This section provides a step-by-step guide to quickly get started with the PMBus middleware. Namely: how to set up the PMBus middleware in your project, configure the necessary hardware, and implement the basic SMBus/PMBus target functionality.</p>
 <h1><a class="anchor" id="autotoc_md1-add-mtb-pmbus-middleware-to-your-project"></a>
 1. Add mtb-pmbus middleware to your project</h1>
+<p>Create a new application for your kit in the ModusToolbox Project Creator, for example, the <b>Blinky App</b>. The code from this guide is added to the main.c file of this application.</p>
 <p><img src="../images/pmbus_qsg_library_manager.png" alt="Library Manager" class="inline"/></p>
 <ul>
 <li>If you work in the ModusToolbox IDE, use the ModusToolbox Library Manager to add the mtb-pmbus middleware to your project. Otherwise, ensure that mtb-pmbus middleware is included into your project.</li>
@@ -121,23 +122,23 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <h1><a class="anchor" id="autotoc_md2-configure-scb-blocks-and-gpio-pins"></a>
 2. Configure SCB blocks and GPIO pins</h1>
 <blockquote class="doxtable">
-<p><b>Note:</b> The following SCB I2C configuration steps are simplified for quick start. They will not cover all required settings to support all middleware features. For a detailed description of the complete SCB I2C configuration, refer to the <a href="https://infineon.github.io/mtb-pmbus/html/guide_design_considerations_hardware_and_timeout.html#scb-i2c-configuration">SCB I2C Configuration section in the PMBus Reference Manual</a>. </p>
+<p><b>Note:</b> The following SCB I2C configuration steps are simplified for quick start. They will not cover all required settings to support all middleware features. For a detailed description of the complete SCB I2C configuration, refer to the <a class="el" href="guide_design_considerations_hardware_and_timeout.html#scb-i2c-configuration">SCB I2C Configuration section</a>. </p>
 </blockquote>
 <ol type="1">
 <li>Open the Device Configurator and switch to the Peripherals tab (#1.0).</li>
-<li>Enable the SCB block under Communication (#1.1) and select the I2C Personality (#1.2). Select the desired name for the SCB (e.g., PMBUS_I2C).</li>
+<li>Enable the SCB block under Communication (#1.1) and select the I2C Personality (#1.2). Name the SCB PMBUS_I2C: the sample code in section 3 uses the PMBUS_I2C_HW, PMBUS_I2C_config and PMBUS_I2C_IRQ symbols that the Device Configurator generates from this name.</li>
 <li>In the "General" section (#1.3), choose Slave mode and set the I2C Data Rate to the desired value (e.g., 100 kHz). Disable the "Use TX FIFO" option and enable the "Accept Matching Address" in RX FIFO option.</li>
 <li>In the "Slave" section (#1.4), set the Slave Address to the desired SMBus/PMBus device address (e.g., 0x18).</li>
-<li>In the "Connect" section (#1.5), select the desired Clock for the SCB block. Also, select the desired pins for SDA and SCL lines, the Device Configurator will automatically configure them to Open Drain mode.</li>
+<li>In the "Connect" section (#1.5), select the desired Clock for the SCB block. Also, select the pins for the SDA and SCL lines: use the pins with the BSP aliases CYBSP_I2C_SDA and CYBSP_I2C_SCL, which do not depend on the kit. If your BSP does not define these aliases, select any free pins. The Device Configurator will automatically configure them to Open Drain mode.</li>
 </ol>
 <p><img src="../images/pmbus_qsg_scb_cfg.png" alt="SCB Configuration" class="inline"/></p>
 <ol type="1">
-<li>Enable another SCB block under Communication and select UART Personality (#2.0). Select the desired name for the SCB. This block will be used for the debug output.</li>
+<li>Enable another SCB block under Communication and select UART Personality (#2.0). Name the SCB DEBUG_UART: the sample code uses the DEBUG_UART_HW, DEBUG_UART_config and DEBUG_UART_hal_config symbols generated from this name. This block will be used for the debug output.</li>
 <li>Select the desired pins and clock for the SCB (#2.1). The other UART options can be set by default, see the screenshot.</li>
 </ol>
 <p><img src="../images/pmbus_qsg_uart_cfg.png" alt="UART Configuration" class="inline"/></p>
 <ol type="1">
-<li>Switch to the Pins tab (#3.0) and enable any User LED GPIO pin (#3.1). In the "General" section (#3.2) select the Strong Drive, input buffer off Drive mode.</li>
+<li>Switch to the Pins tab (#3.0) and enable the User LED GPIO pin (CYBSP_USER_LED, #3.1) if it is not enabled yet. In the "General" section (#3.2) select the Strong Drive, input buffer off Drive mode.</li>
 </ol>
 <p><img src="../images/pmbus_qsg_led_cfg.png" alt="LED Configuration" class="inline"/></p>
 <ol type="1">
@@ -199,22 +200,8 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="fragment"><div class="line"><span class="keyword">static</span> cy_stc_scb_i2c_context_t  i2c_pdl_context;</div>
 </div><!-- fragment --><p>SMBus/PMBus instance:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_struct" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> qsg_pmbus_inst;</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a></div><div class="ttdoc">Instance structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1076</div></div>
-</div><!-- fragment --><p><b>Step 5.</b> Implement General event callback function:</p>
-<div class="fragment"><div class="line"><span class="keywordtype">void</span> pmbus_gen_callback(<a class="code hl_enumeration" href="group__group__pmbus__trgt__enums.html#ga58111478da7ce36de344157aba68a84a">mtb_pmbus_events_t</a> event)</div>
-<div class="line">{</div>
-<div class="line">    <span class="keywordflow">if</span> (event == <a class="code hl_enumvalue" href="group__group__pmbus__trgt__enums.html#gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef">MTB_PMBUS_QUICK_CMD_WR_EVENT</a>)</div>
-<div class="line">    {</div>
-<div class="line">        printf(<span class="stringliteral">&quot;Gen: MTB_PMBUS_QUICK_CMD_WR_EVENT\n\r&quot;</span>);</div>
-<div class="line">        <span class="comment">/* Toggle User LED on quick write command */</span></div>
-<div class="line">        Cy_GPIO_Inv(CYBSP_USER_LED_PORT, CYBSP_USER_LED_PIN);</div>
-<div class="line">        user_led_toggled_cnt++;</div>
-<div class="line">        printf(<span class="stringliteral">&quot;User LED toggled\n\r&quot;</span>); </div>
-<div class="line">    }</div>
-<div class="line">}</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga58111478da7ce36de344157aba68a84a"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga58111478da7ce36de344157aba68a84a">mtb_pmbus_events_t</a></div><div class="ttdeci">mtb_pmbus_events_t</div><div class="ttdoc">General events for PMBus Middleware.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:496</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef">MTB_PMBUS_QUICK_CMD_WR_EVENT</a></div><div class="ttdeci">@ MTB_PMBUS_QUICK_CMD_WR_EVENT</div><div class="ttdoc">Quick command event with Write bit.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:501</div></div>
-</div><!-- fragment --><p><b>Step 6.</b> Create buffers for SMBus/PMBus test commands:</p>
+<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a></div><div class="ttdoc">Instance structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1861</div></div>
+</div><!-- fragment --><p><b>Step 5.</b> Create buffers for SMBus/PMBus test commands:</p>
 <p>For <b>PMBus</b> project:</p>
 <div class="fragment"><div class="line"><span class="comment">/* Command buffer */</span></div>
 <div class="line"><span class="keyword">static</span> uint8_t pmbus_cmd1_buffer[PMBUS_TEST_CMD_1_SIZE] = {0U};</div>
@@ -230,6 +217,20 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line"><span class="keyword">static</span> uint8_t pmbus_cmd1_buffer[PMBUS_TEST_CMD_1_SIZE] = {0U};</div>
 <div class="line"><span class="comment">/* Data storage */</span></div>
 <div class="line"><span class="keyword">volatile</span> uint32_t user_led_toggled_cnt = 0U;</div>
+</div><!-- fragment --><p><b>Step 6.</b> Implement General event callback function:</p>
+<div class="fragment"><div class="line"><span class="keywordtype">void</span> pmbus_gen_callback(<a class="code hl_enumeration" href="group__group__pmbus__trgt__enums.html#ga58111478da7ce36de344157aba68a84a">mtb_pmbus_events_t</a> event)</div>
+<div class="line">{</div>
+<div class="line">    <span class="keywordflow">if</span> (event == <a class="code hl_enumvalue" href="group__group__pmbus__trgt__enums.html#gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef">MTB_PMBUS_QUICK_CMD_WR_EVENT</a>)</div>
+<div class="line">    {</div>
+<div class="line">        printf(<span class="stringliteral">&quot;Gen: MTB_PMBUS_QUICK_CMD_WR_EVENT\n\r&quot;</span>);</div>
+<div class="line">        <span class="comment">/* Toggle User LED on quick write command */</span></div>
+<div class="line">        Cy_GPIO_Inv(CYBSP_USER_LED_PORT, CYBSP_USER_LED_PIN);</div>
+<div class="line">        user_led_toggled_cnt++;</div>
+<div class="line">        printf(<span class="stringliteral">&quot;User LED toggled\n\r&quot;</span>); </div>
+<div class="line">    }</div>
+<div class="line">}</div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga58111478da7ce36de344157aba68a84a"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga58111478da7ce36de344157aba68a84a">mtb_pmbus_events_t</a></div><div class="ttdeci">mtb_pmbus_events_t</div><div class="ttdoc">General events for PMBus Middleware.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:881</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef">MTB_PMBUS_QUICK_CMD_WR_EVENT</a></div><div class="ttdeci">@ MTB_PMBUS_QUICK_CMD_WR_EVENT</div><div class="ttdoc">Quick command event with Write bit.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:886</div></div>
 </div><!-- fragment --><p><b>Step 7.</b> Implement the SMBus/PMBus command callback functions:</p>
 <p>For <b>PMBus</b> project:</p>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> pmbus_cmd1_callback(<a class="code hl_enumeration" href="group__group__pmbus__trgt__enums.html#ga426197c6d8c9f79a45b1acf2325238c8">mtb_pmbus_cmd_events_t</a> event, int32_t page, int32_t phase, uint8_t <span class="keywordtype">byte</span>)</div>
@@ -256,9 +257,9 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
 <div class="line">}</div>
 <div class="ttc" id="agroup__group__pmbus__cmd__func_html_ga2ee92e6204967467b456585b3473b645"><div class="ttname"><a href="group__group__pmbus__cmd__func.html#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr</a></div><div class="ttdeci">void mtb_pmbus_cmd_update_data_isr(mtb_pmbus_stc_t *inst, uint32_t code, uint8_t *data, uint32_t data_size)</div><div class="ttdoc">Update the data buffer for the selected command with new data.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_cmd.c:235</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga426197c6d8c9f79a45b1acf2325238c8"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga426197c6d8c9f79a45b1acf2325238c8">mtb_pmbus_cmd_events_t</a></div><div class="ttdeci">mtb_pmbus_cmd_events_t</div><div class="ttdoc">Command specific events.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:526</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947">MTB_PMBUS_CMD_MATCH</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_MATCH</div><div class="ttdoc">Command match event.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:533</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_READ_REQ</div><div class="ttdoc">Read data is requested.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:552</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga426197c6d8c9f79a45b1acf2325238c8"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga426197c6d8c9f79a45b1acf2325238c8">mtb_pmbus_cmd_events_t</a></div><div class="ttdeci">mtb_pmbus_cmd_events_t</div><div class="ttdoc">Command specific events.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:911</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a2221605e4042e7241a8912e5f3791947">MTB_PMBUS_CMD_MATCH</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_MATCH</div><div class="ttdoc">Command match event.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:918</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_READ_REQ</div><div class="ttdoc">Read data is requested.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:937</div></div>
 </div><!-- fragment --><div class="fragment"><div class="line"><span class="keywordtype">bool</span> pmbus_cmd2_callback(<a class="code hl_enumeration" href="group__group__pmbus__trgt__enums.html#ga426197c6d8c9f79a45b1acf2325238c8">mtb_pmbus_cmd_events_t</a> event, int32_t page, int32_t phase, uint8_t <span class="keywordtype">byte</span>)</div>
 <div class="line">{</div>
 <div class="line">    <span class="comment">/* Avoid compiler warnings */</span></div>
@@ -288,7 +289,7 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">}</div>
 <div class="ttc" id="agroup__group__pmbus__cmd__func_html_ga5cfb6169e12446fc8cf3486e2a88520e"><div class="ttname"><a href="group__group__pmbus__cmd__func.html#ga5cfb6169e12446fc8cf3486e2a88520e">mtb_pmbus_cmd_read_data_ext_isr</a></div><div class="ttdeci">void mtb_pmbus_cmd_read_data_ext_isr(mtb_pmbus_stc_t *inst, uint32_t code, int32_t page, int32_t phase, uint8_t *data, uint32_t data_size)</div><div class="ttdoc">Read the data from the buffer for the selected command, page and phase.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_cmd.c:248</div></div>
 <div class="ttc" id="agroup__group__pmbus__cmd__func_html_gada7b6bff00efe6c564644e14ad9f8b5f"><div class="ttname"><a href="group__group__pmbus__cmd__func.html#gada7b6bff00efe6c564644e14ad9f8b5f">mtb_pmbus_cmd_update_data_ext_isr</a></div><div class="ttdeci">void mtb_pmbus_cmd_update_data_ext_isr(mtb_pmbus_stc_t *inst, uint32_t code, int32_t page, int32_t phase, uint8_t *data, uint32_t data_size)</div><div class="ttdoc">Update the data buffer for the selected command, page and phase with the new data.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_cmd.c:172</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_WRITE_DONE</div><div class="ttdoc">Write is completed.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:547</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a></div><div class="ttdeci">@ MTB_PMBUS_CMD_WRITE_DONE</div><div class="ttdoc">Write is completed.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:932</div></div>
 </div><!-- fragment --><p>For <b>SMBus</b> project (only pmbus_cmd1_callback is needed).</p>
 <p><b>Step 8.</b> Implement the SMBus/PMBus command table:</p>
 <p>For <b>PMBus</b> project:</p>
@@ -312,11 +313,11 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">        .data_size  = PMBUS_TEST_CMD_2_SIZE,</div>
 <div class="line">    }</div>
 <div class="line">};</div>
-<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga115625adb6338c65a5ea2dac91d05985"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga115625adb6338c65a5ea2dac91d05985">MTB_PMBUS_CMD_CAP_FORMAT_8_BIT</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_FORMAT_8_BIT</div><div class="ttdoc">The command uses 8 bit unsigned.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:242</div></div>
-<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga6ac0446bfdbb021f704762660dec7498"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga6ac0446bfdbb021f704762660dec7498">MTB_PMBUS_CMD_CAP_PAGE</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_PAGE</div><div class="ttdoc">The command is paged.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:223</div></div>
-<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga7c5823b734ee7d4e054fa24054b85bed"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga7c5823b734ee7d4e054fa24054b85bed">MTB_PMBUS_CMD_CAP_DIR_WR</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_DIR_WR</div><div class="ttdoc">The command supports write direction.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:214</div></div>
-<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_gaa28282880a4f7564098c9e62e45dca5e"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#gaa28282880a4f7564098c9e62e45dca5e">MTB_PMBUS_CMD_CAP_DIR_RD</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_DIR_RD</div><div class="ttdoc">The command supports read direction.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:216</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__cmd__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__cmd__t">mtb_pmbus_stc_config_cmd_t</a></div><div class="ttdoc">Command configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:834</div></div>
+<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga115625adb6338c65a5ea2dac91d05985"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga115625adb6338c65a5ea2dac91d05985">MTB_PMBUS_CMD_CAP_FORMAT_8_BIT</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_FORMAT_8_BIT</div><div class="ttdoc">The command uses 8 bit unsigned.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:569</div></div>
+<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga6ac0446bfdbb021f704762660dec7498"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga6ac0446bfdbb021f704762660dec7498">MTB_PMBUS_CMD_CAP_PAGE</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_PAGE</div><div class="ttdoc">The command is paged.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:550</div></div>
+<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_ga7c5823b734ee7d4e054fa24054b85bed"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#ga7c5823b734ee7d4e054fa24054b85bed">MTB_PMBUS_CMD_CAP_DIR_WR</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_DIR_WR</div><div class="ttdoc">The command supports write direction.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:541</div></div>
+<div class="ttc" id="agroup__group__pmbus__macro__cmd__cap_html_gaa28282880a4f7564098c9e62e45dca5e"><div class="ttname"><a href="group__group__pmbus__macro__cmd__cap.html#gaa28282880a4f7564098c9e62e45dca5e">MTB_PMBUS_CMD_CAP_DIR_RD</a></div><div class="ttdeci">#define MTB_PMBUS_CMD_CAP_DIR_RD</div><div class="ttdoc">The command supports read direction.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:543</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__cmd__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__cmd__t">mtb_pmbus_stc_config_cmd_t</a></div><div class="ttdoc">Command configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1530</div></div>
 </div><!-- fragment --><p>For <b>SMBus</b> project:</p>
 <div class="fragment"><div class="line"><span class="comment">/* SMBus command table - only TEST_CMD_1 (no page support) */</span></div>
 <div class="line"><span class="keyword">static</span> <a class="code hl_struct" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__cmd__t">mtb_pmbus_stc_config_cmd_t</a> cmd_table[] =</div>
@@ -348,9 +349,9 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">        Cy_SCB_I2C_Disable(PMBUS_I2C_HW, &amp;i2c_pdl_context);</div>
 <div class="line">    }</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga1bb31edd0dd7bfd77d22956fcdaf3802"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga1bb31edd0dd7bfd77d22956fcdaf3802">mtb_pmbus_hw_resources_ctrl_action_t</a></div><div class="ttdeci">mtb_pmbus_hw_resources_ctrl_action_t</div><div class="ttdoc">I2C HW actions.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:702</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d">MTB_PMBUS_HW_RESOURCES_ENABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_ENABLE</div><div class="ttdoc">Enable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:704</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84">MTB_PMBUS_HW_RESOURCES_DISABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_DISABLE</div><div class="ttdoc">Disable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:706</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ga1bb31edd0dd7bfd77d22956fcdaf3802"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ga1bb31edd0dd7bfd77d22956fcdaf3802">mtb_pmbus_hw_resources_ctrl_action_t</a></div><div class="ttdeci">mtb_pmbus_hw_resources_ctrl_action_t</div><div class="ttdoc">I2C HW actions.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1087</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a2bd4765c4afa7ef8263729155820889d">MTB_PMBUS_HW_RESOURCES_ENABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_ENABLE</div><div class="ttdoc">Enable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1089</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga1bb31edd0dd7bfd77d22956fcdaf3802a8c752fb6cef0df60b2bcd0463da83e84">MTB_PMBUS_HW_RESOURCES_DISABLE</a></div><div class="ttdeci">@ MTB_PMBUS_HW_RESOURCES_DISABLE</div><div class="ttdoc">Disable the I2C HW.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1091</div></div>
 </div><!-- fragment --><div class="fragment"><div class="line"><span class="keywordtype">void</span> hw_isr_enable(<span class="keywordtype">void</span>)</div>
 <div class="line">{</div>
 <div class="line">    NVIC_EnableIRQ((IRQn_Type) PMBUS_I2C_IRQ);</div>
@@ -374,8 +375,8 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">    .enable_hw_irq_callback = hw_isr_enable,</div>
 <div class="line">    .disable_hw_irq_callback = hw_isr_disable</div>
 <div class="line">};</div>
-<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__hw__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__hw__t">mtb_pmbus_stc_config_hw_t</a></div><div class="ttdoc">Hardware configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:853</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__hal__apis_html_structmtb__pmbus__stc__config__hal__t"><div class="ttname"><a href="group__group__pmbus__trgt__hal__apis.html#structmtb__pmbus__stc__config__hal__t">mtb_pmbus_stc_config_hal_t</a></div><div class="ttdoc">HAL Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_hal.h:93</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__hw__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__hw__t">mtb_pmbus_stc_config_hw_t</a></div><div class="ttdoc">Hardware configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1549</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__hal__apis_html_structmtb__pmbus__stc__config__hal__t"><div class="ttname"><a href="group__group__pmbus__trgt__hal__apis.html#structmtb__pmbus__stc__config__hal__t">mtb_pmbus_stc_config_hal_t</a></div><div class="ttdoc">HAL Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt_hal.h:100</div></div>
 </div><!-- fragment --><p><b>Step 12.</b> Implement the SMBus/PMBus configuration structure:</p>
 <p>For <b>PMBus</b> project:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_struct" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a> pmbus_cfg =</div>
@@ -415,10 +416,10 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">    <span class="comment">/* Numeric data format not used */</span></div>
 <div class="line">    .enable_ieee_format = <span class="keyword">false</span>,</div>
 <div class="line">};</div>
-<div class="ttc" id="agroup__group__pmbus__macro__impl__cmd_html_ga4c88013372706a521689b1620be8e027"><div class="ttname"><a href="group__group__pmbus__macro__impl__cmd.html#ga4c88013372706a521689b1620be8e027">MTB_PMBUS_IMPL_CMD_PAGE_EN</a></div><div class="ttdeci">#define MTB_PMBUS_IMPL_CMD_PAGE_EN</div><div class="ttdoc">Enable the PAGE (0x00) command.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:362</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a></div><div class="ttdoc">Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:866</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga47ecda55d2fb84f84a2c87ddfec49ed9a78ebea09dba2dc8ff96543b23f5117db"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga47ecda55d2fb84f84a2c87ddfec49ed9a78ebea09dba2dc8ff96543b23f5117db">MTB_PMBUS_REVISION_1_4</a></div><div class="ttdeci">@ MTB_PMBUS_REVISION_1_4</div><div class="ttdoc">PMBus revision 1.4.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:717</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga9326cea03b903096ddf50cc7b4dfa76eae0b2dcdf750b8c35913714abab365306"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga9326cea03b903096ddf50cc7b4dfa76eae0b2dcdf750b8c35913714abab365306">MTB_PMBUS_SPEED_100</a></div><div class="ttdeci">@ MTB_PMBUS_SPEED_100</div><div class="ttdoc">The maximum supported bus speed is 100 kHz.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:740</div></div>
+<div class="ttc" id="agroup__group__pmbus__macro__impl__cmd_html_ga4c88013372706a521689b1620be8e027"><div class="ttname"><a href="group__group__pmbus__macro__impl__cmd.html#ga4c88013372706a521689b1620be8e027">MTB_PMBUS_IMPL_CMD_PAGE_EN</a></div><div class="ttdeci">#define MTB_PMBUS_IMPL_CMD_PAGE_EN</div><div class="ttdoc">Enable the PAGE (0x00) command.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:734</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__data__structs_html_structmtb__pmbus__stc__config__t"><div class="ttname"><a href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a></div><div class="ttdoc">Configuration structure.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1562</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga47ecda55d2fb84f84a2c87ddfec49ed9a78ebea09dba2dc8ff96543b23f5117db"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga47ecda55d2fb84f84a2c87ddfec49ed9a78ebea09dba2dc8ff96543b23f5117db">MTB_PMBUS_REVISION_1_4</a></div><div class="ttdeci">@ MTB_PMBUS_REVISION_1_4</div><div class="ttdoc">PMBus revision 1.4.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1102</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gga9326cea03b903096ddf50cc7b4dfa76eae0b2dcdf750b8c35913714abab365306"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gga9326cea03b903096ddf50cc7b4dfa76eae0b2dcdf750b8c35913714abab365306">MTB_PMBUS_SPEED_100</a></div><div class="ttdeci">@ MTB_PMBUS_SPEED_100</div><div class="ttdoc">The maximum supported bus speed is 100 kHz.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:1125</div></div>
 </div><!-- fragment --><p>For <b>SMBus</b> project:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_struct" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__config__t">mtb_pmbus_stc_config_t</a> pmbus_cfg =</div>
 <div class="line">{</div>
@@ -544,11 +545,11 @@ $(function(){initNavTree('guide_target_mode_quick_start.html',''); initResizable
 <div class="line">        <span class="comment">/* Handle the error status */</span></div>
 <div class="line">    }</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__pmbus__init__func_html_ga40d197f96ee476a10483faa647dd620b"><div class="ttname"><a href="group__group__pmbus__init__func.html#ga40d197f96ee476a10483faa647dd620b">mtb_pmbus_enable</a></div><div class="ttdeci">mtb_pmbus_status_t mtb_pmbus_enable(mtb_pmbus_stc_t *inst)</div><div class="ttdoc">Enable PMBus Middleware.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.c:303</div></div>
+<div class="ttc" id="agroup__group__pmbus__init__func_html_ga40d197f96ee476a10483faa647dd620b"><div class="ttname"><a href="group__group__pmbus__init__func.html#ga40d197f96ee476a10483faa647dd620b">mtb_pmbus_enable</a></div><div class="ttdeci">mtb_pmbus_status_t mtb_pmbus_enable(mtb_pmbus_stc_t *inst)</div><div class="ttdoc">Enable PMBus Middleware.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.c:359</div></div>
 <div class="ttc" id="agroup__group__pmbus__init__func_html_ga58fc671fe346d9586014f301ece3c778"><div class="ttname"><a href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init</a></div><div class="ttdeci">mtb_pmbus_status_t mtb_pmbus_init(mtb_pmbus_stc_t *inst, mtb_pmbus_stc_config_t const *config)</div><div class="ttdoc">Initialize the PMBus Middleware.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.c:61</div></div>
 <div class="ttc" id="agroup__group__pmbus__macro__log_html_gada1088ee6c7ef3a6ff26d7e750681240"><div class="ttname"><a href="group__group__pmbus__macro__log.html#gada1088ee6c7ef3a6ff26d7e750681240">MTB_PMBUS_LOG_DBG</a></div><div class="ttdeci">#define MTB_PMBUS_LOG_DBG(_fmt,...)</div><div class="ttdoc">Logs a debug message.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_log.h:120</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gacd0443505a96d8e7fb968dbaeb98d9e5"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a></div><div class="ttdeci">mtb_pmbus_status_t</div><div class="ttdoc">Used to return the statuses of most PMBus APIs.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:408</div></div>
-<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a></div><div class="ttdeci">@ MTB_PMBUS_STATUS_SUCCESS</div><div class="ttdoc">Correct status.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:410</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_gacd0443505a96d8e7fb968dbaeb98d9e5"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a></div><div class="ttdeci">mtb_pmbus_status_t</div><div class="ttdoc">Used to return the statuses of most PMBus APIs.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:780</div></div>
+<div class="ttc" id="agroup__group__pmbus__trgt__enums_html_ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5"><div class="ttname"><a href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a></div><div class="ttdeci">@ MTB_PMBUS_STATUS_SUCCESS</div><div class="ttdoc">Correct status.</div><div class="ttdef"><b>Definition</b> mtb_pmbus_trgt.h:782</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md4-verify-target-mode-workability"></a>
 4. Verify Target Mode Workability</h1>
 <p>See <a class="el" href="guide_verify_target_mode.html#md_guides_2verify__target__mode">Verify Target Mode Workability</a> for verification steps. </p>

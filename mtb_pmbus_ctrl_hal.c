@@ -159,10 +159,10 @@ void mtb_pmbus_hal_delay_us(mtb_pmbus_ctrl_stc_t *inst, uint32_t delay)
 void mtb_pmbus_ctrl_hal_init(mtb_pmbus_ctrl_stc_t *inst)
 {
     Cy_SCB_I2C_RegisterEventCallback(inst->cfg->hal_cfg->hw_ptr,
-                                     (cy_cb_scb_i2c_handle_events_t)mtb_pmbus_ctrl_hal_events_handler,
+                                     (cy_cb_scb_i2c_handle_events_t)&mtb_pmbus_ctrl_hal_events_handler,
                                      inst->cfg->hal_cfg->pdl_i2c_context);
     Cy_SCB_I2C_RegisterMasterByteReceivedCallback(inst->cfg->hal_cfg->hw_ptr,
-                                                  (cy_cb_scb_i2c_handle_byte_t)mtb_pmbus_ctrl_hal_scb_byte_handler,
+                                                  (cy_cb_scb_i2c_handle_byte_t)&mtb_pmbus_ctrl_hal_scb_byte_handler,
                                                   inst->cfg->hal_cfg->pdl_i2c_context);
 #if (defined (MTB_PMBUS_ENABLE_TIMEOUT) && (MTB_PMBUS_ENABLE_TIMEOUT == 1U))
 #if (defined (MTB_PMBUS_HAL_USE_TGS) && (MTB_PMBUS_HAL_USE_TGS == 1U))

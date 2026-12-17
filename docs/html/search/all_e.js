@@ -10,7 +10,9 @@ var searchData=
   ['initialization_7',['Design Considerations: Setup and Initialization',['../guide_design_considerations_setup_and_initialization.html',1,'']]],
   ['initialization_20functions_8',['Initialization Functions',['../group__group__pmbus__ctrl__init__func.html',1,'Initialization Functions'],['../group__group__pmbus__init__func.html',1,'Initialization Functions']]],
   ['initialization_20sequence_9',['Initialization Sequence',['../guide_design_considerations_setup_and_initialization.html#initialization-sequence',1,'']]],
-  ['instance_10',['instance',['../guide_target_mode_personality.html#autotoc_md3-configure-pmbus-instance',1,'3. Configure PMBus instance'],['../guide_controller_mode_personality.html#autotoc_md3-configure-pmbus-instance-1',1,'3. Configure PMBus instance']]],
-  ['interrupt_20functions_11',['Interrupt Functions',['../group__group__pmbus__ctrl__isr__func.html',1,'']]],
-  ['isr_20functions_12',['ISR Functions',['../group__group__pmbus__isr__func.html',1,'']]]
+  ['instance_10',['instance',['../guide_target_mode_personality.html#autotoc_md3-configure-pmbus-instance',1,'3. Configure PMBus instance'],['../guide_controller_mode_personality.html#autotoc_md3-configure-pmbus-instance-1',1,'3. Configure PMBus instance'],['../guide_target_mode_security_manual_configuration.html#security-per-instance',1,'Security per instance']]],
+  ['instance_20configuration_11',['Instance configuration',['../guide_target_mode_security_manual_configuration.html#instance-configuration',1,'']]],
+  ['instance_20configuration_12',['instance configuration',['../guide_target_mode_security_manual_configuration.html#compile-time-options-and-instance-configuration',1,'Compile-time options and instance configuration'],['../guide_target_mode_security_manual_configuration.html#compile-time-options-and-instance-configuration-1',1,'Compile-time options and instance configuration']]],
+  ['interrupt_20functions_13',['Interrupt Functions',['../group__group__pmbus__ctrl__isr__func.html',1,'']]],
+  ['isr_20functions_14',['ISR Functions',['../group__group__pmbus__isr__func.html',1,'']]]
 ];

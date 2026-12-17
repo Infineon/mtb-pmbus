@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -202,6 +202,9 @@ Functions</h2></td></tr>
 <tr class="memitem:gae94519d81fb6b824862b19fdc875dc37" id="r_gae94519d81fb6b824862b19fdc875dc37"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae94519d81fb6b824862b19fdc875dc37">mtb_pmbus_set_acl</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t cmd_code, uint8_t acl_byte)</td></tr>
 <tr class="memdesc:gae94519d81fb6b824862b19fdc875dc37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga56b8f86b07404870d79015e4eabdef33">mtb_pmbus_set_acl_isr</a>.  <br /></td></tr>
 <tr class="separator:gae94519d81fb6b824862b19fdc875dc37"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6e319f644d5dd75febb2c62b1f1f14fe" id="r_ga6e319f644d5dd75febb2c62b1f1f14fe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6e319f644d5dd75febb2c62b1f1f14fe">mtb_pmbus_acl_read_isr</a> (const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t cmd_code, uint8_t read_option, uint8_t *response)</td></tr>
+<tr class="memdesc:ga6e319f644d5dd75febb2c62b1f1f14fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: builds the response of an ACCESS_CONTROL read (Process Call).  <br /></td></tr>
+<tr class="separator:ga6e319f644d5dd75febb2c62b1f1f14fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga21b22a8fa87739dbea908cadbe606924" id="r_ga21b22a8fa87739dbea908cadbe606924"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gaf8b939707aa3cb72ecfc2bc82bf9d968">mtb_pmbus_passkey_state_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga21b22a8fa87739dbea908cadbe606924">mtb_pmbus_get_passkey_state_isr</a> (const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
 <tr class="memdesc:ga21b22a8fa87739dbea908cadbe606924"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: returns the current PASSKEY state.  <br /></td></tr>
 <tr class="separator:ga21b22a8fa87739dbea908cadbe606924"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -217,15 +220,33 @@ Functions</h2></td></tr>
 <tr class="memitem:gafa60ef311cf239091384e9b193a1dc43" id="r_gafa60ef311cf239091384e9b193a1dc43"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafa60ef311cf239091384e9b193a1dc43">mtb_pmbus_passkey_force_locked</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t fail_cnt)</td></tr>
 <tr class="memdesc:gafa60ef311cf239091384e9b193a1dc43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga1bc94eb7965960388fe2f8eb491a857a">mtb_pmbus_passkey_force_locked_isr</a>.  <br /></td></tr>
 <tr class="separator:gafa60ef311cf239091384e9b193a1dc43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab2ffb25c54c957fd8826641e64568ecf" id="r_gab2ffb25c54c957fd8826641e64568ecf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab2ffb25c54c957fd8826641e64568ecf">mtb_pmbus_passkey_restore_state_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t state_byte)</td></tr>
+<tr class="memdesc:gab2ffb25c54c957fd8826641e64568ecf"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: restores the PASSKEY state that <a class="el" href="#ga3c62b8208be34846ba13c4ccba68ec11">mtb_pmbus_get_passkey_read_byte_isr</a> returned before a reset.  <br /></td></tr>
+<tr class="separator:gab2ffb25c54c957fd8826641e64568ecf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5a7ba2630810a0c82e6e41c54e3b3c36" id="r_ga5a7ba2630810a0c82e6e41c54e3b3c36"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5a7ba2630810a0c82e6e41c54e3b3c36">mtb_pmbus_passkey_restore_state</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t state_byte)</td></tr>
+<tr class="memdesc:ga5a7ba2630810a0c82e6e41c54e3b3c36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#gab2ffb25c54c957fd8826641e64568ecf">mtb_pmbus_passkey_restore_state_isr</a>.  <br /></td></tr>
+<tr class="separator:ga5a7ba2630810a0c82e6e41c54e3b3c36"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga2c5d51a9b0dd8d52c47bae85f0b2110d" id="r_ga2c5d51a9b0dd8d52c47bae85f0b2110d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">mtb_pmbus_set_acl_from_nvm</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, const uint8_t *nvm_acl, uint16_t count)</td></tr>
 <tr class="memdesc:ga2c5d51a9b0dd8d52c47bae85f0b2110d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bulk-initialises the ACL table from an NVM-stored array.  <br /></td></tr>
 <tr class="separator:ga2c5d51a9b0dd8d52c47bae85f0b2110d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga5e6d21bc3db6c861fa36862952cc95f9" id="r_ga5e6d21bc3db6c861fa36862952cc95f9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t policy)</td></tr>
+<tr class="memdesc:ga5e6d21bc3db6c861fa36862952cc95f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: applies the Secure Device Application Profile default access control.  <br /></td></tr>
+<tr class="separator:ga5e6d21bc3db6c861fa36862952cc95f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga8c13b1d8a15e1d060c3a9b372aaa7b00" id="r_ga8c13b1d8a15e1d060c3a9b372aaa7b00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8c13b1d8a15e1d060c3a9b372aaa7b00">mtb_pmbus_sec_apply_default_acl</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint32_t policy)</td></tr>
+<tr class="memdesc:ga8c13b1d8a15e1d060c3a9b372aaa7b00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a>.  <br /></td></tr>
+<tr class="separator:ga8c13b1d8a15e1d060c3a9b372aaa7b00"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga274f139a575d54c160d26226f8300fd8" id="r_ga274f139a575d54c160d26226f8300fd8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga274f139a575d54c160d26226f8300fd8">mtb_pmbus_apply_write_protect_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t value)</td></tr>
 <tr class="memdesc:ga274f139a575d54c160d26226f8300fd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: applies a WRITE_PROTECT byte value to all registered commands.  <br /></td></tr>
 <tr class="separator:ga274f139a575d54c160d26226f8300fd8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gab5a4088b330bc688483e7b57bd1e51a8" id="r_gab5a4088b330bc688483e7b57bd1e51a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab5a4088b330bc688483e7b57bd1e51a8">mtb_pmbus_apply_write_protect</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t value)</td></tr>
 <tr class="memdesc:gab5a4088b330bc688483e7b57bd1e51a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga274f139a575d54c160d26226f8300fd8">mtb_pmbus_apply_write_protect_isr</a>.  <br /></td></tr>
 <tr class="separator:gab5a4088b330bc688483e7b57bd1e51a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga32a9bd2a12e44475fe1ed072a7a047f5" id="r_ga32a9bd2a12e44475fe1ed072a7a047f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga32a9bd2a12e44475fe1ed072a7a047f5">mtb_pmbus_set_write_protect_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t value)</td></tr>
+<tr class="memdesc:ga32a9bd2a12e44475fe1ed072a7a047f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: validates a WRITE_PROTECT byte value and applies it with <a class="el" href="#ga274f139a575d54c160d26226f8300fd8">mtb_pmbus_apply_write_protect_isr</a>.  <br /></td></tr>
+<tr class="separator:ga32a9bd2a12e44475fe1ed072a7a047f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad3b02cac425d154d7b1bb4c2fa6d6e27" id="r_gad3b02cac425d154d7b1bb4c2fa6d6e27"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad3b02cac425d154d7b1bb4c2fa6d6e27">mtb_pmbus_set_write_protect</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t value)</td></tr>
+<tr class="memdesc:gad3b02cac425d154d7b1bb4c2fa6d6e27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga32a9bd2a12e44475fe1ed072a7a047f5">mtb_pmbus_set_write_protect_isr</a>.  <br /></td></tr>
+<tr class="separator:gad3b02cac425d154d7b1bb4c2fa6d6e27"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga2cd9b75531839c0304bf6195ad580ac8" id="r_ga2cd9b75531839c0304bf6195ad580ac8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2cd9b75531839c0304bf6195ad580ac8">mtb_pmbus_cmd_exit_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
 <tr class="memdesc:ga2cd9b75531839c0304bf6195ad580ac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Requests to pause the Process Call protocol execution and exit from the ISR handler.  <br /></td></tr>
 <tr class="separator:ga2cd9b75531839c0304bf6195ad580ac8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -1142,7 +1163,7 @@ Reading the command buffer is not an atomic operation and does not occur within 
 </div><div class="memdoc">
 
 <p>Enable or disable write protection for a specific command. </p>
-<p>When write protection is enabled (status = true), the PMBus middleware will NACK any write attempts to the specified command code. When disabled (status = false), normal write access is allowed.</p>
+<p>When write protection is enabled (status = true), the PMBus middleware will NACK any write attempts to the specified command code. When disabled (status = false), normal write access is allowed. A read-only command is never write protected. The write phase of a write + Process Call command is ACKed and a write that ends with STOP is discarded and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#gac8ca50fb30b365928def7cd87b8225d7">MTB_PMBUS_ERR_WR_TO_PROT_CMD</a>. Reads are never blocked.</p>
 <p>To apply this function to an extended command, put parameter code into macros <a class="el" href="group__group__pmbus__trgt__macro.html#gac459838e5d256d7c585eec910ca26fa4">MTB_PMBUS_CONV_CMD_EXT_CMD_FORMAT</a>.</p>
 <dl class="section warning"><dt>Warning</dt><dd>Enabling/Disabling write protection for the command which take part in active transfer can lead to unexpected behavior.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -1362,7 +1383,8 @@ Reading the command buffer is not an atomic operation and does not occur within 
 </div><div class="memdoc">
 
 <p>ISR-safe: stores the Access Control Byte for the specified command and synchronizes the write-access restriction with the IS_WR_PROTECTED flag. </p>
-<p>Must be called from the PMBus ISR context (e.g. in a CMD_WRITE_DONE callback). Enforces Never Again [0] and No More [1] permanence guards — updates are silently rejected with <a class="el" href="group__group__pmbus__macro__error__evt.html#ga3b226925adb4c332ff190ff1dec6135e">MTB_PMBUS_ERR_ACL_WR_REJECTED</a> if either bit is set.</p>
+<p>Must be called from the PMBus ISR context (e.g. in a CMD_WRITE_DONE callback). Enforces Never Again [0] and No More [1] permanence guards: an update is rejected and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#ga3b226925adb4c332ff190ff1dec6135e">MTB_PMBUS_ERR_ACL_WR_REJECTED</a> if either bit is set. A target command that is not supported (not in the command table, not a registered pre-implemented command, not an extended command with an ACL byte) is rejected the same way and nothing is stored (PMBus Part II 19.2.5); the application reports the invalid data fault in STATUS_CML.</p>
+<dl class="section warning"><dt>Warning</dt><dd>Behaviour change since 1.5.0 (visible in <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t::errors_callback</a>): up to 1.4.0 an update for an unsupported standard command was stored without an error, and an update for an extended command that is not present, or for an instance without <a class="el" href="group__group__pmbus__trgt__data__structs.html#a04b9fb5696538edac2509c73de3864ae">mtb_pmbus_stc_config_t::ext_acl_table</a>, was ignored without an error. Both are now rejected with <a class="el" href="group__group__pmbus__macro__error__evt.html#ga3b226925adb4c332ff190ff1dec6135e">MTB_PMBUS_ERR_ACL_WR_REJECTED</a>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure. </td></tr>
@@ -1409,6 +1431,59 @@ Reading the command buffer is not an atomic operation and does not occur within 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if the encoded extended code has no backing store or is out of range. </dd></dl>
+
+</div>
+</div>
+<a id="ga6e319f644d5dd75febb2c62b1f1f14fe" name="ga6e319f644d5dd75febb2c62b1f1f14fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6e319f644d5dd75febb2c62b1f1f14fe">&#9670;&#160;</a></span>mtb_pmbus_acl_read_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_acl_read_isr </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>cmd_code</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>read_option</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>response</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: builds the response of an ACCESS_CONTROL read (Process Call). </p>
+<p>ACCESS_CONTROL is read with the Process Call protocol (PMBus Part II Section 19.2): the controller writes [target command code][read option] and reads back two bytes, the command code (low byte) followed by a value (high byte). The value depends on the read option (Table 29):</p><ul>
+<li><a class="el" href="group__group__pmbus__access__control__macro.html#gad954253b408def77b64bee8bf4a8adc6">MTB_PMBUS_ACL_READ_OPT_CURRENT</a> returns the current Access Control Byte, or <a class="el" href="group__group__pmbus__access__control__macro.html#ga983e361fe0586b3951ff1ce79ad8e6c8">MTB_PMBUS_ACL_UNSUPPORTED_CMD_VAL</a> for an unsupported command.</li>
+<li><a class="el" href="group__group__pmbus__access__control__macro.html#gaec6adae6eafe607cc75464055ed1facb">MTB_PMBUS_ACL_READ_OPT_SETTABLE</a> returns the bits that can be set: all bits, or 0 if the byte is locked by No More [1] or Never Again [0]. After <a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a> the bits [5], [4] and [3] are fixed and not reported.</li>
+<li><a class="el" href="group__group__pmbus__access__control__macro.html#ga4100171ffbd0eb362892d63824f9ae6e">MTB_PMBUS_ACL_READ_OPT_STORABLE</a> returns the bits that can be stored to the application's non-volatile memory (all bits, <a class="el" href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">mtb_pmbus_set_acl_from_nvm</a> restores them at power-on).</li>
+</ul>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure. </td></tr>
+    <tr><td class="paramname">cmd_code</td><td>Target command code, as received in the first data byte. ACCESS_CONTROL addresses a command by its one-byte code (PMBus Part II Section 19.2), so extended commands cannot be selected here; 0xFE (the extended command prefix) is reported as unsupported. Read the Access Control Byte of an extended command with <a class="el" href="#ga00295490ec3a6bb8f345d6af8b11be41">mtb_pmbus_get_acl()</a>. </td></tr>
+    <tr><td class="paramname">read_option</td><td>Read option, as received in the second data byte. </td></tr>
+    <tr><td class="paramname">response</td><td>Output buffer of <a class="el" href="group__group__pmbus__access__control__macro.html#gab796250c26776aa13a0bf2ae7a027d40">MTB_PMBUS_ACL_READ_RESP_SIZE</a> bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> if <code class="param">response</code> is valid. <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abece8d02a72dc1d4ae08155b3ea9a314">MTB_PMBUS_STATUS_INVALID_CMD_CODE</a> if the target command is not supported, <code class="param">response</code> then holds the command code and 0xFF for read option 00h, or 0x00 for the other read options. <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if the read option is reserved or a pointer is NULL. In these cases <code class="param">response</code> holds <a class="el" href="group__group__pmbus__access__control__macro.html#gac5db788c1d2aa6985dbcf32ecf87d653">MTB_PMBUS_ACL_INVALID_READ_VAL</a> in both bytes (PMBus Part II Section 10.9.3), unless it is NULL.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The application reports the two failure cases in STATUS_CML bit 6 (Invalid or Unsupported Data, Part II Section 19.2.5 and 19.2.7). Queue <code class="param">response</code> in both cases, so that the controller does not read back the bytes of the write phase. </dd>
+<dd>
+Call this from the ACCESS_CONTROL callback during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a> event and pass <code class="param">response</code> to <a class="el" href="#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr()</a>. In the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event use <a class="el" href="#gaba5127a2200d5c62d1b34002af1f0f0d">mtb_pmbus_cmd_process_call_wr_done()</a> and call <a class="el" href="#ga56b8f86b07404870d79015e4eabdef33">mtb_pmbus_set_acl_isr()</a> only for a genuine write, because the Process Call write phase carries the same two bytes. </dd>
+<dd>
+While PASSKEY is Locked an ACCESS_CONTROL write is discarded at STOP, a read is still possible. </dd></dl>
 
 </div>
 </div>
@@ -1496,11 +1571,19 @@ Reading the command buffer is not an atomic operation and does not occur within 
 <li>Unlocked + non-zero key → SetNotLocked.</li>
 <li>SetNotLocked + matching key → Locked.</li>
 <li>SetNotLocked + all-zero key → Unlocked.</li>
-<li>SetNotLocked + non-matching non-zero key → stays SetNotLocked. The application must detect the mismatch in <code>MTB_PMBUS_CMD_WRITE_BYTE</code> and return <code>false</code> to NACK the last data byte; <code>MTB_PMBUS_CMD_WRITE_DONE</code> is not fired in that case (MW suppresses it when errors are set) and this function is not called.</li>
+<li>SetNotLocked + non-matching non-zero key → stays SetNotLocked. With <a class="el" href="group__group__pmbus__trgt__data__structs.html#aadf1c27bce869552307c2a4b8e527625">mtb_pmbus_stc_config_t::passkey_match_cb</a> the Middleware NACKs the last data byte itself (see below). Without it the application must detect the mismatch in <code>MTB_PMBUS_CMD_WRITE_BYTE</code> and return <code>false</code> to NACK the last data byte, which it cannot do for a value that is a prefix of the stored passkey. <code>MTB_PMBUS_CMD_WRITE_DONE</code> is not fired in that case (MW suppresses it when errors are set) and this function is not called.</li>
 <li>Locked + matching key → SetNotLocked (first unlock step).</li>
 <li>Locked + non-matching key → stays Locked; increments fail counter (stealth).</li>
 <li>Locked, fail counter ≥ <code>MTB_PMBUS_PASSKEY_MAX_FAIL_CNT</code> → LockedOut.</li>
 <li>LockedOut → no change.</li>
+</ul>
+<p>While Locked or LockedOut the Middleware ignores a <code>false</code> returned for <code>MTB_PMBUS_CMD_WRITE_BYTE</code> (no NACK, Part II 19.3.5, 19.3.7) and does not report <a class="el" href="group__group__pmbus__macro__error__evt.html#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a> for a truncated write. A truncated write gives no <code>MTB_PMBUS_CMD_WRITE_DONE</code> event, so it is not counted as a failed attempt.</p>
+<p>Static passkey with <a class="el" href="group__group__pmbus__trgt__data__structs.html#aadf1c27bce869552307c2a4b8e527625">mtb_pmbus_stc_config_t::passkey_match_cb</a> (Part II Section 19.3.4, items 1 to 3): in the state SetNotLocked the Middleware decides at the last data byte. It accepts an all-zero value, calls the callback for any other value and NACKs the last data byte when the callback returns <code>false</code>, with <a class="el" href="group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a>. It ignores <code class="param">key_matched</code> and <code class="param">is_zero_key</code> in that state.</p>
+<p>Dynamic passkeys (<a class="el" href="group__group__pmbus__trgt__macro__conf.html#gab704e84a26fbfb738608e43f04c7c544">MTB_PMBUS_SUPPORT_DYN_PASSKEY</a> and <a class="el" href="group__group__pmbus__trgt__data__structs.html#af5a9a9987ee0614392ea483b0ca56aca">mtb_pmbus_sec_hal_t::dyn_passkey_cb</a> set, Part II Section 19.3.10): in the state Locked and in the state SetNotLocked that follows an unlock step, the Middleware compares the received value with the dynamic passkey itself, at the last data byte, and ignores <code class="param">key_matched</code> there. The static passkey does not unlock the device.</p><ul>
+<li>Locked + dynamic passkey → SetNotLocked (first unlock step).</li>
+<li>Locked + any other value → stays Locked; increments the fail counter (stealth).</li>
+<li>SetNotLocked after an unlock step + dynamic passkey or all-zero value → Unlocked. The all-zero value stays valid in every SetNotLocked state (Section 19.3.4, item 1).</li>
+<li>SetNotLocked after an unlock step + other non-zero value: the Middleware NACKs the last data byte (Invalid Data Fault); this function is not called. Every comparison of a dynamic passkey uses the nonce, so the Middleware invalidates it and the dynamic passkey (Section 19.4.3) and <a class="el" href="group__group__pmbus__sec__func.html#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a> prepares new ones. The Unlocked state and the SetNotLocked state that follows a new passkey stay static.</li>
 </ul>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1533,7 +1616,7 @@ Reading the command buffer is not an atomic operation and does not occur within 
 </div><div class="memdoc">
 
 <p>ISR-safe: forces the PASSKEY state to Locked with an initial fail count. </p>
-<p>Call after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> and before the PMBus HAL IRQ is enabled, when NVM indicates that a passkey was previously set.</p>
+<p>Call after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> and before the PMBus HAL IRQ is enabled, when NVM indicates that a passkey was previously set. With dynamic passkeys it also invalidates the nonce and the dynamic passkey, so that <a class="el" href="group__group__pmbus__sec__func.html#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a> prepares them for the stored passkey.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
@@ -1576,6 +1659,74 @@ Reading the command buffer is not an atomic operation and does not occur within 
 
 </div>
 </div>
+<a id="gab2ffb25c54c957fd8826641e64568ecf" name="gab2ffb25c54c957fd8826641e64568ecf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab2ffb25c54c957fd8826641e64568ecf">&#9670;&#160;</a></span>mtb_pmbus_passkey_restore_state_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mtb_pmbus_passkey_restore_state_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>state_byte</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: restores the PASSKEY state that <a class="el" href="#ga3c62b8208be34846ba13c4ccba68ec11">mtb_pmbus_get_passkey_read_byte_isr</a> returned before a reset. </p>
+<p>Use it after a Security Action 0x07 reset: Part IV Section 10.4.2 requires that the reset does not clear the failed-attempt counter, and Part II Section 19.3.7 keeps the state LockedOut (also for the matching passkey). <a class="el" href="#ga1bc94eb7965960388fe2f8eb491a857a">mtb_pmbus_passkey_force_locked_isr</a> cannot restore LockedOut: it clamps the count to <code>MTB_PMBUS_PASSKEY_MAX_FAIL_CNT</code> - 1.</p>
+<p>Call after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> and before the PMBus HAL IRQ is enabled.</p><ul>
+<li><code>MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_BASE</code> + n (n below <code>MTB_PMBUS_PASSKEY_MAX_FAIL_CNT</code>): state Locked with n failed attempts, as <a class="el" href="#ga1bc94eb7965960388fe2f8eb491a857a">mtb_pmbus_passkey_force_locked_isr</a>.</li>
+<li><code>MTB_PMBUS_PASSKEY_STATE_BYTE_LOCKED_OUT:</code> state LockedOut.</li>
+<li>Any other value, including 0x00: the state does not change. With dynamic passkeys a restored state invalidates the nonce and the dynamic passkey, as <a class="el" href="#ga1bc94eb7965960388fe2f8eb491a857a">mtb_pmbus_passkey_force_locked_isr</a> does.</li>
+</ul>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+    <tr><td class="paramname">state_byte</td><td>The PASSKEY read byte that the application saved before the reset. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5a7ba2630810a0c82e6e41c54e3b3c36" name="ga5a7ba2630810a0c82e6e41c54e3b3c36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5a7ba2630810a0c82e6e41c54e3b3c36">&#9670;&#160;</a></span>mtb_pmbus_passkey_restore_state()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_passkey_restore_state </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>state_byte</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#gab2ffb25c54c957fd8826641e64568ecf">mtb_pmbus_passkey_restore_state_isr</a>. </p>
+<p>Returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> if a transaction is in progress.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+    <tr><td class="paramname">state_byte</td><td>The PASSKEY read byte that the application saved before the reset. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a>. </dd></dl>
+
+</div>
+</div>
 <a id="ga2c5d51a9b0dd8d52c47bae85f0b2110d" name="ga2c5d51a9b0dd8d52c47bae85f0b2110d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">&#9670;&#160;</a></span>mtb_pmbus_set_acl_from_nvm()</h2>
 
@@ -1601,7 +1752,7 @@ Reading the command buffer is not an atomic operation and does not occur within 
 </div><div class="memdoc">
 
 <p>Bulk-initialises the ACL table from an NVM-stored array. </p>
-<p>Copies up to <code class="param">count</code> bytes from <code class="param">nvm_acl</code> into <code>acl_table</code>[], then synchronizes the IS_WR_PROTECTED flag for every entry with bit [7] set. Never Again [0] and No More [1] guards are bypassed — the NVM image is the authoritative source at power-on.</p>
+<p>Copies up to <code class="param">count</code> bytes from <code class="param">nvm_acl</code> into <code>acl_table</code>[], then synchronizes the IS_WR_PROTECTED flag for every entry with bit [7] set. Never Again [0] and No More [1] guards are bypassed — the NVM image is the authoritative source at power-on. A byte is replaced, so call <a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a> after this function, not before.</p>
 <p>Must be called after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> and before the PMBus HAL IRQ is enabled.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1611,6 +1762,81 @@ Reading the command buffer is not an atomic operation and does not occur within 
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ga5e6d21bc3db6c861fa36862952cc95f9" name="ga5e6d21bc3db6c861fa36862952cc95f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5e6d21bc3db6c861fa36862952cc95f9">&#9670;&#160;</a></span>mtb_pmbus_sec_apply_default_acl_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_apply_default_acl_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>policy</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: applies the Secure Device Application Profile default access control. </p>
+<p>Applies the mandatory defaults of the Profile Rev 1.1 section 10.1 to every command of the command table, every enabled pre-implemented command and every extended command (the access control bytes of extended commands are in <code><a class="el" href="group__group__pmbus__trgt__data__structs.html#a04b9fb5696538edac2509c73de3864ae" title="Optional application-supplied storage for extended-command ACL bytes.">mtb_pmbus_stc_config_t::ext_acl_table</a></code>):</p><ul>
+<li>bit [5] (<a class="el" href="group__group__pmbus__access__control__macro.html#ga79ee8cad556e37963e7a1af30a61fecf">MTB_PMBUS_ACL_BIT_AUTH_WRITE</a>), bit [4] (<a class="el" href="group__group__pmbus__access__control__macro.html#ga168f9cb0f7d77a6961d29ca4383c826e">MTB_PMBUS_ACL_BIT_NVM_STORE</a>) and bit [3] (<a class="el" href="group__group__pmbus__access__control__macro.html#gae1b857f66ff17ed2fb343f4bc3064389">MTB_PMBUS_ACL_BIT_NVM_RESTORE</a>) are set. [5] is required in every system without security level 3, [4] and [3] for all command groups.</li>
+<li>STORE_* and RESTORE_* (command codes 0x11 to 0x18) get 0xBB: write access and secure access disabled, NVM store and restore disabled, No More and Never Again set (Profile 10.1: all write accesses permanently disabled, access control changes never again allowed). The Profile prints <code>0011_101x</code> for these groups; bit [7] = 0 contradicts the same sentence and Part II 19.2.6.1, which names STORE_DEFAULT_ALL as a command that bit [7] blocks, so [7] is set.</li>
+</ul>
+<p>The function only sets bits and never clears one (Part II 19.2.6.7, 19.2.6.8). The bits are afterwards fixed: an ACCESS_CONTROL write that clears [5], [4] or [3] is accepted without a fault (Part II 19.2.2) but the bits stay set (Part II 19.2.3), and <a class="el" href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">mtb_pmbus_set_acl_from_nvm</a> sets them too. Group defaults that the Profile only recommends are applied with <code class="param">policy</code>. Only the groups with a recommendation in Profile Table 9-2 or section 10.1 have a flag: Voltage Dynamics, Device Attributes and Protect Locks. The SMB Alert Mask Lock group (SMBALERT_MASK) and the Fault Configuration group (limits and responses) have none: the Profile only requires that they can be blocked, which the access control bytes support. Set them with <a class="el" href="#gae94519d81fb6b824862b19fdc875dc37">mtb_pmbus_set_acl</a> or restore them with <a class="el" href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">mtb_pmbus_set_acl_from_nvm</a>. The Device Attributes flag disables write access only, without No More, as Table 9-2 does not recommend a lock for that group; an ACCESS_CONTROL write with an unlocked PASSKEY can still clear [7] there. Extended commands get the mandatory bits [5], [4] and [3] only, as Table 9-3 assigns the groups to standard command codes.</p>
+<p>Contract:</p><ul>
+<li>Call it after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>, after <a class="el" href="#ga2c5d51a9b0dd8d52c47bae85f0b2110d">mtb_pmbus_set_acl_from_nvm</a> if the access control bytes are restored from NVM (the restore replaces a byte and keeps only the mandatory bits, so the group bits applied before it are lost), and before the PMBus HAL IRQ is enabled. The application stores the "No More" or "Never Again" setting of its product in NVM.</li>
+<li>It walks the command table, the enabled pre-implemented commands and the extended commands of the instance configuration. Commands cannot be registered after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>.</li>
+<li>It needs <code>enable_security:</code> on an instance without it the function returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a>, as the Profile applies to a secured instance only.</li>
+<li><a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> clears the result (access control bytes, extended command bytes and the fixed bits), so call it after every init. A second call with another <code class="param">policy</code> adds the bits of that policy and never removes any, so the protection can be raised but not lowered until the next <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>.</li>
+<li>The init default of all access control bytes stays 0x00; applications that do not call this function are not affected.</li>
+</ul>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure. </td></tr>
+    <tr><td class="paramname">policy</td><td>Bit mask of <a class="el" href="group__group__pmbus__access__control__macro.html#ga495afc56a0a73a501810db8d469572e8">MTB_PMBUS_ACL_DEFAULT_VOLTAGE_DYNAMICS</a>, <a class="el" href="group__group__pmbus__access__control__macro.html#gadf59fc0b8f16273b1dfbd79ff2a63c51">MTB_PMBUS_ACL_DEFAULT_DEVICE_ATTRIBUTES</a> and <a class="el" href="group__group__pmbus__access__control__macro.html#ga8aec40f680524c147ac0f7dabab33944">MTB_PMBUS_ACL_DEFAULT_PROTECT_LOCKS</a>. 0 applies the mandatory defaults only. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">inst</code> is NULL, <code class="param">policy</code> has an unknown bit, <code>enable_security</code> is false or the instance has extended commands without <code>ext_acl_table</code>. Nothing is changed in the error cases. </dd></dl>
+
+</div>
+</div>
+<a id="ga8c13b1d8a15e1d060c3a9b372aaa7b00" name="ga8c13b1d8a15e1d060c3a9b372aaa7b00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8c13b1d8a15e1d060c3a9b372aaa7b00">&#9670;&#160;</a></span>mtb_pmbus_sec_apply_default_acl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_apply_default_acl </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>policy</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a>. </p>
+<p>Disables the PMBus HAL IRQ around the update. Returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> if a transaction is in progress.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance structure. </td></tr>
+    <tr><td class="paramname">policy</td><td>See <a class="el" href="#ga5e6d21bc3db6c861fa36862952cc95f9">mtb_pmbus_sec_apply_default_acl_isr</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a>. </dd></dl>
 
 </div>
 </div>
@@ -1634,15 +1860,19 @@ Reading the command buffer is not an atomic operation and does not occur within 
 </div><div class="memdoc">
 
 <p>ISR-safe: applies a WRITE_PROTECT byte value to all registered commands. </p>
-<p>Sets or clears the IS_WR_PROTECTED flag for every command in <code>inst-&gt;cfg-&gt;cmd_table</code> (and <code>ext_cmd_table</code> when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga5a67f5d404a0bdb38b480da5bf968198">MTB_PMBUS_SUPPORT_EXT_CMD</a> is enabled) according to the protection level encoded in <code class="param">value:</code> </p>
+<p>Sets or clears the IS_WR_PROTECTED flag for every command in <code>inst-&gt;cfg-&gt;cmd_table</code> (and <code>ext_cmd_table</code> when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga5a67f5d404a0bdb38b480da5bf968198">MTB_PMBUS_SUPPORT_EXT_CMD</a> is enabled) according to the protection level encoded in <code class="param">value</code>. Only WRITE_PROTECT itself is never protected; ACCESS_CONTROL and PASSKEY are protected like any other command (PMBus Part II Table 6 and 19.1):</p>
+<dl class="section warning"><dt>Warning</dt><dd>Breaking change since 1.5.0: up to 1.4.0 PASSKEY and ACCESS_CONTROL stayed writable at every WRITE_PROTECT level. Now a PASSKEY write is rejected while WRITE_PROTECT is not <code>MTB_PMBUS_WP_VAL_NO_PROTECTION</code>, so an application has to write WRITE_PROTECT <code>0x00</code> before it unlocks a protected device with PASSKEY.</dd></dl>
 <ul>
-<li><code>MTB_PMBUS_WP_VAL_PROTECT_ALL</code> (<code>0x80</code>): protect all except the Protect Locks group (<code>MTB_PMBUS_WRITE_PROTECT_CMD_CODE</code>, <code>MTB_PMBUS_ACCESS_CONTROL_CMD_CODE</code>, <code>MTB_PMBUS_PASSKEY_CMD_CODE</code>).</li>
-<li><code>MTB_PMBUS_WP_VAL_PROTECT_IMMEDIATE</code> (<code>0x40</code>): protect all except Protect Locks and <code>MTB_PMBUS_OPERATION_CMD_CODE</code>.</li>
-<li><code>MTB_PMBUS_WP_VAL_PROTECT_VOLATILE</code> (<code>0x20</code>): protect all except Protect Locks, <code>MTB_PMBUS_OPERATION_CMD_CODE</code>, <code>MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE</code>, and output voltage commands (<code>MTB_PMBUS_VOUT_FIRST_CMD_CODE–<code>MTB_PMBUS_VOUT_LAST_CMD_CODE</code>,</code> <code>MTB_PMBUS_VOUT_TRANS_FIRST_CMD_CODE–<code>MTB_PMBUS_VOUT_TRANS_LAST_CMD_CODE</code>)</code>.</li>
+<li><code>MTB_PMBUS_WP_VAL_PROTECT_ALL</code> (<code>0x80</code>): protect all except <code>MTB_PMBUS_WRITE_PROTECT_CMD_CODE</code>.</li>
+<li><code>MTB_PMBUS_WP_VAL_PROTECT_IMMEDIATE</code> (<code>0x40</code>): protect all except WRITE_PROTECT, <code>MTB_PMBUS_OPERATION_CMD_CODE</code> and <code>MTB_PMBUS_PAGE_CMD_CODE</code>.</li>
+<li><code>MTB_PMBUS_WP_VAL_PROTECT_VOLATILE</code> (<code>0x20</code>): protect all except WRITE_PROTECT, <code>MTB_PMBUS_OPERATION_CMD_CODE</code>, <code>MTB_PMBUS_PAGE_CMD_CODE</code>, <code>MTB_PMBUS_ON_OFF_CONFIG_CMD_CODE</code> and <code>MTB_PMBUS_VOUT_COMMAND_CMD_CODE</code> (PMBus Part II Table 6).</li>
+<li>The pre-implemented QUERY, PAGE_PLUS_WRITE and P2_PLUS_WRITE commands are never protected by WRITE_PROTECT: QUERY only reads, and the command embedded in PAGE_PLUS_WRITE or P2_PLUS_WRITE is checked on its own.</li>
+<li>Reads are never blocked (Part II 11.1). A read-only command is not protected. The write phase of a write + Process Call command (ACCESS_CONTROL, SMBALERT_MASK, SECURITY_BYTE, SECURITY_BLOCK) is ACKed, so a Process Call read works; a write that ends with STOP is discarded and reported as <a class="el" href="group__group__pmbus__macro__error__evt.html#gac8ca50fb30b365928def7cd87b8225d7">MTB_PMBUS_ERR_WR_TO_PROT_CMD</a>.</li>
 <li><code>MTB_PMBUS_WP_VAL_NO_PROTECTION</code> (<code>0x00</code>): clear WRITE_PROTECT-sourced protection from all commands. Commands that are also protected by <code>MTB_PMBUS_ACL_BIT_WRITE_ACCESS</code> in the ACL table remain write-protected (most-restrictive-wins rule).</li>
 </ul>
 <p><b>Most-restrictive-wins</b>: WRITE_PROTECT level and <code>MTB_PMBUS_ACL_BIT_WRITE_ACCESS</code> are independent sources of write protection. IS_WR_PROTECTED is set when either source demands protection. Therefore, writing <code>MTB_PMBUS_WP_VAL_NO_PROTECTION</code> does NOT unprotect a command whose <code>acl_table</code> entry has <code>MTB_PMBUS_ACL_BIT_WRITE_ACCESS</code> set.</p>
 <p>Stores the new value in <code>inst-&gt;write_protect_val</code> for read-back by the user callback.</p>
+<p>The value is not validated: any value that is not listed above protects all commands like <code>MTB_PMBUS_WP_VAL_PROTECT_ALL</code>. Use <a class="el" href="#ga32a9bd2a12e44475fe1ed072a7a047f5">mtb_pmbus_set_write_protect_isr</a> to reject such values.</p>
 <p>Must be called from ISR context or with the PMBus HAL IRQ disabled.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1683,6 +1913,71 @@ Reading the command buffer is not an atomic operation and does not occur within 
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a>. </dd></dl>
+
+</div>
+</div>
+<a id="ga32a9bd2a12e44475fe1ed072a7a047f5" name="ga32a9bd2a12e44475fe1ed072a7a047f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga32a9bd2a12e44475fe1ed072a7a047f5">&#9670;&#160;</a></span>mtb_pmbus_set_write_protect_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_set_write_protect_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: validates a WRITE_PROTECT byte value and applies it with <a class="el" href="#ga274f139a575d54c160d26226f8300fd8">mtb_pmbus_apply_write_protect_isr</a>. </p>
+<p>Only the values 0x00, 0x20, 0x40 and 0x80 (<code>MTB_PMBUS_WP_VAL_*</code>) are accepted. The manufacturer specified values 0x01-0x03 of PMBus Part II Table 6 are not supported (the Middleware defines no manufacturer specific level) and every other value is undefined: both are invalid data (Part II 11.1, 10.9.3) and nothing is changed.</p>
+<p>The Middleware NACKs such a value on the bus of every instance with <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab0696ae11f984bd21e49dbd7b376ad6e">mtb_pmbus_stc_config_t::enable_pmbus</a> and reports <a class="el" href="group__group__pmbus__macro__error__evt.html#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a> through <a class="el" href="group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf">mtb_pmbus_stc_config_t::errors_callback_ext</a>. An application that sets only the legacy <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t::errors_callback</a> receives <a class="el" href="group__group__pmbus__macro__error__evt.html#ga6fc42223ebc7acebc248ce30cf1a6a27">MTB_PMBUS_ERR_APP_NACK_BYTE</a> instead, because that callback cannot receive bit 32. In both cases the application reports STATUS_CML bit 6 (Part II 10.9.3). The Middleware does not deliver <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a>, so the WRITE_PROTECT callback only receives valid values. Use this function in the callback and when the value comes from another source, for example non-volatile memory.</p>
+<dl class="section warning"><dt>Warning</dt><dd>Breaking change since 1.5.0: up to 1.4.0 the Middleware accepted any WRITE_PROTECT value on the bus and a value that is not listed above protected all commands like <code>MTB_PMBUS_WP_VAL_PROTECT_ALL</code>.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+    <tr><td class="paramname">value</td><td>WRITE_PROTECT byte value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">value</code> is not supported. </dd></dl>
+
+</div>
+</div>
+<a id="gad3b02cac425d154d7b1bb4c2fa6d6e27" name="gad3b02cac425d154d7b1bb4c2fa6d6e27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad3b02cac425d154d7b1bb4c2fa6d6e27">&#9670;&#160;</a></span>mtb_pmbus_set_write_protect()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_set_write_protect </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#ga32a9bd2a12e44475fe1ed072a7a047f5">mtb_pmbus_set_write_protect_isr</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+    <tr><td class="paramname">value</td><td>WRITE_PROTECT byte value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">value</code> is not supported, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> if a transaction is in progress. </dd></dl>
 
 </div>
 </div>

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['smbalert_5fmfr_5fstatus_5fcmds_0',['smbalert_mfr_status_cmds',['../group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c',1,'mtb_pmbus_stc_config_t']]],
-  ['smbalert_5fmfr_5fstatus_5fcmds_5fnum_1',['smbalert_mfr_status_cmds_num',['../group__group__pmbus__trgt__data__structs.html#a0e06f87e2e1cbf14971350223518009d',1,'mtb_pmbus_stc_config_t']]],
-  ['speed_2',['speed',['../group__group__pmbus__trgt__data__structs.html#aeb33473b67f29ff0253738da1c247b5b',1,'mtb_pmbus_stc_config_t']]]
+  ['rd_5fsize_0',['rd_size',['../group__group__pmbus__ctrl__data__structs.html#a08b9bad7d0603711d40f65ecb285e217',1,'mtb_pmbus_ctrl_stc_transfer_cfg_t']]],
+  ['region_5fcb_1',['region_cb',['../group__group__pmbus__trgt__data__structs.html#a62818d11ba547c30c67d9f1605ebc94f',1,'mtb_pmbus_sec_hal_t']]],
+  ['revision_2',['revision',['../group__group__pmbus__trgt__data__structs.html#aa2cbb26b86367ce398c334723624c9fc',1,'mtb_pmbus_stc_config_t']]]
 ];

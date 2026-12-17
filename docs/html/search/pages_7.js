@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['library_0',['PMBus Middleware Library',['../index.html',1,'']]]
+  ['hardware_20and_20timeout_0',['Design Considerations: Hardware and Timeout',['../guide_design_considerations_hardware_and_timeout.html',1,'']]]
 ];

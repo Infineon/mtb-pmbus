@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['workability_0',['Workability',['../guide_verify_controller_mode.html',1,'Verify Controller Mode Workability'],['../guide_verify_target_mode.html',1,'Verify Target Mode Workability']]]
+  ['using_20solution_20personality_0',['Using Solution Personality',['../guide_controller_mode_personality.html',1,'Controller Mode Quick Start Guide (Using Solution Personality)'],['../guide_target_mode_personality.html',1,'Target Mode Quick Start Guide (Using Solution Personality)']]]
 ];

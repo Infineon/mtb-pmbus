@@ -6,6 +6,9 @@ necessary hardware, and implement the basic SMBus/PMBus target functionality.
 
 ## 1. Add mtb-pmbus middleware to your project
 
+Create a new application for your kit in the ModusToolbox Project Creator, for example, the **Blinky App**.
+The code from this guide is added to the main.c file of this application.
+
 ![Library Manager](../images/pmbus_qsg_library_manager.png)
 
 - If you work in the ModusToolbox IDE, use the ModusToolbox Library Manager to add the mtb-pmbus middleware to your project.
@@ -18,22 +21,22 @@ necessary hardware, and implement the basic SMBus/PMBus target functionality.
 
 > **Note:** The following SCB I2C configuration steps are simplified for quick start.
 > They will not cover all required settings to support all middleware features.
-> For a detailed description of the complete SCB I2C configuration, refer to the [SCB I2C Configuration section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/guide_design_considerations_hardware_and_timeout.html#scb-i2c-configuration).
+> For a detailed description of the complete SCB I2C configuration, refer to the [SCB I2C Configuration section](design_considerations_hardware_and_timeout.md#scb-i2c-configuration).
 
 1. Open the Device Configurator and switch to the Peripherals tab (#1.0).
-2. Enable the SCB block under Communication (#1.1) and select the I2C Personality (#1.2). Select the desired name for the SCB (e.g., PMBUS_I2C).
+2. Enable the SCB block under Communication (#1.1) and select the I2C Personality (#1.2). Name the SCB PMBUS_I2C: the sample code in section 3 uses the PMBUS_I2C_HW, PMBUS_I2C_config and PMBUS_I2C_IRQ symbols that the Device Configurator generates from this name.
 3. In the "General" section (#1.3), choose Slave mode and set the I2C Data Rate to the desired value (e.g., 100 kHz). Disable the "Use TX FIFO" option and enable the "Accept Matching Address" in RX FIFO option.
 4. In the "Slave" section (#1.4), set the Slave Address to the desired SMBus/PMBus device address (e.g., 0x18).
-5. In the "Connect" section (#1.5), select the desired Clock for the SCB block. Also, select the desired pins for SDA and SCL lines, the Device Configurator will automatically configure them to Open Drain mode.
+5. In the "Connect" section (#1.5), select the desired Clock for the SCB block. Also, select the pins for the SDA and SCL lines: use the pins with the BSP aliases CYBSP_I2C_SDA and CYBSP_I2C_SCL, which do not depend on the kit. If your BSP does not define these aliases, select any free pins. The Device Configurator will automatically configure them to Open Drain mode.
 
 ![SCB Configuration](../images/pmbus_qsg_scb_cfg.png)
 
-6. Enable another SCB block under Communication and select UART Personality (#2.0). Select the desired name for the SCB. This block will be used for the debug output.
+6. Enable another SCB block under Communication and select UART Personality (#2.0). Name the SCB DEBUG_UART: the sample code uses the DEBUG_UART_HW, DEBUG_UART_config and DEBUG_UART_hal_config symbols generated from this name. This block will be used for the debug output.
 7. Select the desired pins and clock for the SCB (#2.1). The other UART options can be set by default, see the screenshot.
 
 ![UART Configuration](../images/pmbus_qsg_uart_cfg.png)
 
-8. Switch to the Pins tab (#3.0) and enable any User LED GPIO pin (#3.1). In the "General" section (#3.2) select the Strong Drive, input buffer off Drive mode.
+8. Switch to the Pins tab (#3.0) and enable the User LED GPIO pin (CYBSP_USER_LED, #3.1) if it is not enabled yet. In the "General" section (#3.2) select the Strong Drive, input buffer off Drive mode.
 
 ![LED Configuration](../images/pmbus_qsg_led_cfg.png)
 
@@ -133,23 +136,7 @@ SMBus/PMBus instance:
 static mtb_pmbus_stc_t qsg_pmbus_inst;
 ```
 
-**Step 5.** Implement General event callback function:
-
-```c
-void pmbus_gen_callback(mtb_pmbus_events_t event)
-{
-    if (event == MTB_PMBUS_QUICK_CMD_WR_EVENT)
-    {
-        printf("Gen: MTB_PMBUS_QUICK_CMD_WR_EVENT\n\r");
-        /* Toggle User LED on quick write command */
-        Cy_GPIO_Inv(CYBSP_USER_LED_PORT, CYBSP_USER_LED_PIN);
-        user_led_toggled_cnt++;
-        printf("User LED toggled\n\r"); 
-    }
-}
-```
-
-**Step 6.** Create buffers for SMBus/PMBus test commands:
+**Step 5.** Create buffers for SMBus/PMBus test commands:
 
 For **PMBus** project:
 
@@ -172,6 +159,22 @@ For **SMBus** project:
 static uint8_t pmbus_cmd1_buffer[PMBUS_TEST_CMD_1_SIZE] = {0U};
 /* Data storage */
 volatile uint32_t user_led_toggled_cnt = 0U;
+```
+
+**Step 6.** Implement General event callback function:
+
+```c
+void pmbus_gen_callback(mtb_pmbus_events_t event)
+{
+    if (event == MTB_PMBUS_QUICK_CMD_WR_EVENT)
+    {
+        printf("Gen: MTB_PMBUS_QUICK_CMD_WR_EVENT\n\r");
+        /* Toggle User LED on quick write command */
+        Cy_GPIO_Inv(CYBSP_USER_LED_PORT, CYBSP_USER_LED_PIN);
+        user_led_toggled_cnt++;
+        printf("User LED toggled\n\r"); 
+    }
+}
 ```
 
 **Step 7.** Implement the SMBus/PMBus command callback functions:

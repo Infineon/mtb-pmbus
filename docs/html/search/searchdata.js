@@ -3,12 +3,12 @@ var indexSectionsWithContent =
   0: "012345abcdefghilmnopqrstuvwyz",
   1: "m",
   2: "m",
-  3: "acdeghimnprswz",
+  3: "acdeghimnoprswz",
   4: "m",
   5: "m",
   6: "m",
-  7: "0abcdefhilmopstz",
-  8: "acdfghilmpqstuvw"
+  7: "0abcdefhilmoprstz",
+  8: "15acdfghilmpqstuvw"
 };
 
 var indexSectionNames =

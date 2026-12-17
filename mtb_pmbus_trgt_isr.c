@@ -73,6 +73,16 @@
 #define MTB_PMBUS_ACK_BIT                       (true)
 #define MTB_PMBUS_NACK_BIT                      (false)
 
+/* End of a read phase, judged from the bytes the controller did not clock out */
+typedef enum
+{
+    MTB_PMBUS_RD_END_EXACT, /* All data was read; only a queued PEC or filler byte is left */
+    MTB_PMBUS_RD_END_LESS,  /* Data bytes are left: the controller ended the read early */
+    MTB_PMBUS_RD_END_MORE   /* A filler byte was clocked out: the controller read too many bytes */
+} mtb_pmbus_int_rd_end_t;
+
+static mtb_pmbus_int_rd_end_t mtb_pmbus_int_get_rd_end(mtb_pmbus_stc_t *inst);
+
 #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
 __STATIC_FORCEINLINE void mtb_pmbus_int_crc_calc(mtb_pmbus_stc_t *inst, uint8_t byte);
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)) */
@@ -81,6 +91,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst);
 
 #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U))
 static void mtb_pmbus_int_reverse_byte_order(uint8_t *array, uint32_t length);
+static bool mtb_pmbus_int_zone_rd_is_prohibited(const mtb_pmbus_stc_t *inst, uint8_t code);
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
 
 #if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
@@ -160,6 +171,41 @@ bool mtb_pmbus_handle_gen_call(mtb_pmbus_stc_t *inst)
 }
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_GEN_CALL_ADDR) && (MTB_PMBUS_SUPPORT_GEN_CALL_ADDR != 0U)) */
 
+/* True when a write to the active command is refused (Part II 11.1, 19.1). The first byte of a
+ * write-only command is NACKed at once. A command that also supports Process Call is decided at
+ * STOP, because its write phase may belong to a read (Part II 10.9.3). */
+static bool mtb_pmbus_int_wr_is_blocked(const mtb_pmbus_stc_t *inst, uint8_t wr_prot_idx)
+{
+    bool blocked = ((inst->active_lookup_tbl[wr_prot_idx].flags & MTB_PMBUS_CMD_FLAG_IS_WR_PROTECTED) != 0U);
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+    /* A Locked PASSKEY blocks ACCESS_CONTROL writes whatever the flag says (Part II 19.3) */
+    if ((inst->cmd_code_full == MTB_PMBUS_ACCESS_CONTROL_CMD_CODE) &&
+        ((inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED) ||
+         (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED_OUT)))
+    {
+        blocked = true;
+    }
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+
+    return blocked;
+}
+
+
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+/* True for a PASSKEY write in the Locked or LockedOut state, where the controller gets no
+ * indication of a failed attempt (Part II 19.3.5, 19.3.7). */
+static bool mtb_pmbus_int_passkey_is_hidden(const mtb_pmbus_stc_t *inst)
+{
+    return (inst->cmd_code_full == MTB_PMBUS_PASSKEY_CMD_CODE) &&
+           ((inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED) ||
+            (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED_OUT));
+}
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+
+
 bool mtb_pmbus_handle_addr(mtb_pmbus_stc_t *inst, uint8_t addr)
 {
     MTB_PMBUS_LOG_DBG("Addr [%x]", addr);
@@ -192,7 +238,7 @@ bool mtb_pmbus_handle_addr(mtb_pmbus_stc_t *inst, uint8_t addr)
                     if (((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL) != 0U) &&
                         ((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) != 0U))
                     {
-                        inst->errors &= ~MTB_PMBUS_ERR_CORRUPTED_DATA;
+                        inst->errors &= ~((uint64_t)MTB_PMBUS_ERR_CORRUPTED_DATA);
                         inst->errors |= MTB_PMBUS_ERR_WR_TOO_MANY_BYTES;
                         MTB_PMBUS_LOG_WRN(
                             "Controller attempts to write too many bytes(Process Call with PEC in Write Word part) [%d]",
@@ -238,19 +284,6 @@ bool mtb_pmbus_handle_addr(mtb_pmbus_stc_t *inst, uint8_t addr)
                                                                                            0U);
 #endif /* #if (defined(MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV) && (MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV != 0U)) */
                                     }
-#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
-                                    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
-                                    /* ACL Write Once [2]: auto-lock after first successful write
-                                     * (Process Call write phase) */
-                                    if ((inst->errors == 0U) &&
-                                        ((inst->acl_table[inst->cmd_code] & MTB_PMBUS_ACL_BIT_WRITE_ONCE) != 0U))
-                                    {
-                                        inst->acl_table[inst->cmd_code] |= MTB_PMBUS_ACL_BIT_WRITE_ACCESS;
-                                        inst->active_lookup_tbl[inst->cmd_code].flags |=
-                                            MTB_PMBUS_CMD_FLAG_IS_WR_PROTECTED;
-                                        MTB_PMBUS_LOG_DBG("Write Once: cmd [%x] write-locked", inst->cmd_code);
-                                    }
-#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                                 }
                             }
                             else
@@ -287,11 +320,12 @@ bool mtb_pmbus_handle_addr(mtb_pmbus_stc_t *inst, uint8_t addr)
                                 defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
                                 /* ACL read restriction (ACCESS_CONTROL bit [6]):
                                  * applied to all commands including pre-implemented ones */
-                                if ((inst->acl_table[inst->cmd_code] & MTB_PMBUS_ACL_BIT_READ_ACCESS) != 0U)
+                                if ((mtb_pmbus_get_acl(inst,
+                                                       inst->cmd_code_full) & MTB_PMBUS_ACL_BIT_READ_ACCESS) != 0U)
                                 {
                                     inst->errors |= MTB_PMBUS_ERR_RD_FROM_PROT_CMD;
                                     MTB_PMBUS_LOG_WRN("Cmd [%x] is ACL read-protected", inst->cmd_code);
-                                    /* int_buff left unset — controller receives FFh */
+                                    /* int_buff left unset — controller receives 0xFF */
                                 }
                                 else
                                 {
@@ -501,42 +535,67 @@ bool mtb_pmbus_handle_addr(mtb_pmbus_stc_t *inst, uint8_t addr)
                     {
                         if ((inst->state & MTB_PMBUS_STATE_CMD_MATCH) != 0U)
                         {
-                            mtb_pmbus_int_cmd_handle_tx(inst);
-
-                            if ((inst->cmd_ctrl_byte & MTB_PMBUS_ZONE_DS_MASK) != 0U)
-                            {
-                                mtb_pmbus_int_reverse_byte_order(inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                                 (uint32_t)(inst->byte_to_send) -
-                                                                 (uint32_t)(inst->is_cmd_block));
-                            }
-
-                            if ((inst->cmd_ctrl_byte & MTB_PMBUS_ZONE_DI_MASK) != 0U)
-                            {
-                                for (uint16_t i = 0U; i < inst->byte_to_send; i++)
-                                {
-                                    inst->int_buff[i] = ~inst->int_buff[i];
-                                }
-                            }
-
-                            inst->byte_to_send += 2U;
 #if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U))
-                            if ((inst->cfg->num_pages > 0U) &&
-                                ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_PAGE) != 0U))
+                            if (!((inst->cfg->num_pages > 0U) &&
+                                  ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_PAGE) != 0U)))
                             {
-                                inst->int_buff[inst->byte_to_send - 2U] = ((inst->cfg->address << 1U) | 0x01U);
-                                inst->int_buff[inst->byte_to_send - 1U] = inst->act_page;
-                            }
-                            else
-                            {
-                                inst->int_buff[inst->byte_to_send - 2U] = (inst->cfg->address << 1U);
-                                inst->int_buff[inst->byte_to_send - 1U] = 0xFFU;
-                                /* Set number of responses to 1 if command does not support pages */
+                                /* One response if the command does not support pages */
                                 inst->num_available_zone = 1U;
                             }
-#else
-                            inst->int_buff[inst->byte_to_send - 2U] = (inst->cfg->address << 1U);
-                            inst->int_buff[inst->byte_to_send - 1U] = 0xFFU;
 #endif /* #if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U)) */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                            defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                            /* ACL read restriction (ACCESS_CONTROL bit [6]), the same as for a
+                               plain read.
+                             * The error makes the HAL send FFh instead of the response. */
+                            if ((mtb_pmbus_get_acl(inst, inst->cmd_code_full) & MTB_PMBUS_ACL_BIT_READ_ACCESS) != 0U)
+                            {
+                                inst->errors |= MTB_PMBUS_ERR_RD_FROM_PROT_CMD;
+                                MTB_PMBUS_LOG_WRN("Zone Read: cmd [%x] is ACL read-protected", inst->cmd_code);
+                            }
+                            else
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+                            {
+                                mtb_pmbus_int_cmd_handle_tx(inst);
+                            }
+
+                            /* A failed read leaves no response to post-process, the HAL sends FFh
+                             */
+                            if (inst->errors == 0U)
+                            {
+                                if ((inst->cmd_ctrl_byte & MTB_PMBUS_ZONE_DS_MASK) != 0U)
+                                {
+                                    mtb_pmbus_int_reverse_byte_order(inst->int_buff + (uint8_t)(inst->is_cmd_block),
+                                                                     (uint32_t)(inst->byte_to_send) -
+                                                                     (uint32_t)(inst->is_cmd_block));
+                                }
+
+                                if ((inst->cmd_ctrl_byte & MTB_PMBUS_ZONE_DI_MASK) != 0U)
+                                {
+                                    for (uint16_t i = 0U; i < inst->byte_to_send; i++)
+                                    {
+                                        inst->int_buff[i] = ~inst->int_buff[i];
+                                    }
+                                }
+
+                                inst->byte_to_send += 2U;
+#if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U))
+                                if ((inst->cfg->num_pages > 0U) &&
+                                    ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_PAGE) != 0U))
+                                {
+                                    inst->int_buff[inst->byte_to_send - 2U] = ((inst->cfg->address << 1U) | 0x01U);
+                                    inst->int_buff[inst->byte_to_send - 1U] = inst->act_page;
+                                }
+                                else
+                                {
+                                    inst->int_buff[inst->byte_to_send - 2U] = (inst->cfg->address << 1U);
+                                    inst->int_buff[inst->byte_to_send - 1U] = 0xFFU;
+                                }
+#else
+                                inst->int_buff[inst->byte_to_send - 2U] = (inst->cfg->address << 1U);
+                                inst->int_buff[inst->byte_to_send - 1U] = 0xFFU;
+#endif /* #if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U)) */
+                            }
                         }
                         else
                         {
@@ -647,9 +706,24 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                 inst->byte_received++;
             }
         }
+        /* The command code of a ZONE_READ is being matched */
+        bool zone_cmd_byte = ((inst->state & (MTB_PMBUS_STATE_ZONE_READ_CMD | MTB_PMBUS_STATE_CMD_MATCH)) ==
+                              MTB_PMBUS_STATE_ZONE_READ_CMD);
+
         if (!skip_data_handling)
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
         {
+#if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U))
+            if (zone_cmd_byte &&
+                ((inst->errors & MTB_PMBUS_ERR_UNSUPPORTED_CMD) == 0U) &&
+                mtb_pmbus_int_zone_rd_is_prohibited(inst, byte))
+            {
+                /* PMBus Part I 5.6.3.7.1: NACK the command code and report the fault */
+                response = false;
+                inst->errors |= MTB_PMBUS_ERR_UNSUPPORTED_CMD;
+                MTB_PMBUS_LOG_WRN("Zone Read: cmd [%x] uses a prohibited protocol", byte);
+            }
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
             if ((inst->state & MTB_PMBUS_STATE_CMD_MATCH) != 0U)
             {
                 /* Check if command supports write direction */
@@ -667,36 +741,24 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
 
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
                     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
-                    /* Check if command is protected — exempt the Protect Locks group
-                     * (ACCESS_CONTROL 0x0F and PASSKEY 0x0E):
-                     * "A device shall allow write transactions on these commands regardless of
-                     * WRITE_PROTECT or ACCESS_CONTROL itself."
-                     * Exception: when PASSKEY is Locked or LockedOut, ACCESS_CONTROL writes
-                     * are NOT exempt — they must be NACKed to enforce the lock. */
-
                     /* cmd_code_full encodes FE-extended commands with MTB_PMBUS_CMD_CODE_EXT
                      * in the upper byte, so a plain compare against the 8-bit standard codes
                      * naturally excludes any FE-prefixed command without an explicit ext guard. */
                     bool is_passkey_cmd = (inst->cmd_code_full == MTB_PMBUS_PASSKEY_CMD_CODE);
-                    bool is_acl_cmd     = (inst->cmd_code_full == MTB_PMBUS_ACCESS_CONTROL_CMD_CODE);
-
-                    bool passkey_locked =
-                        ((inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED) ||
-                         (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED_OUT));
-
-                    /* Explicit block: PASSKEY Locked/LockedOut overrides all other flags for
-                     * ACCESS_CONTROL — even if IS_WR_PROTECTED is not set. */
-                    bool passkey_blocks_acl = is_acl_cmd && passkey_locked;
-
-                    bool is_protect_lock_bypass =
-                        is_passkey_cmd || (is_acl_cmd && !passkey_locked);
-
-                    if (!passkey_blocks_acl &&
-                        (((inst->active_lookup_tbl[wr_prot_idx].flags & MTB_PMBUS_CMD_FLAG_IS_WR_PROTECTED) == 0U) ||
-                         is_protect_lock_bypass))
-#else
-                    if ((inst->active_lookup_tbl[wr_prot_idx].flags & MTB_PMBUS_CMD_FLAG_IS_WR_PROTECTED) == 0U)
+#if (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+                    bool is_security_block_cmd = (inst->cmd_code_full == MTB_PMBUS_SECURITY_BLOCK_CMD_CODE);
+                    bool is_security_autoinc_cmd = (inst->cmd_code_full == MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE);
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+
+                    /* Part II 11.1: a command without a write direction cannot be write protected.
+                     * A write + Process Call command is ACKed and judged at STOP, see
+                     * mtb_pmbus_int_wr_is_blocked(). */
+                    uint32_t wr_cap = inst->active_cmd_tbl[inst->cmd_pos].cmd_cap;
+                    bool wr_nack = ((wr_cap & (MTB_PMBUS_CMD_CAP_DIR_WR | MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL)) ==
+                                    MTB_PMBUS_CMD_CAP_DIR_WR) && mtb_pmbus_int_wr_is_blocked(inst, wr_prot_idx);
+
+                    if (!wr_nack)
                     {
                         /* Check if it is a Count byte*/
                         if (inst->is_cmd_block && ((inst->state & MTB_PMBUS_STATE_GOT_BYTE_COUNT) == 0U))
@@ -707,6 +769,13 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                 (is_passkey_cmd &&
                                  ((inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED) ||
                                   (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED_OUT)));
+                            /* PMBus Part II 19.3.9: 2 to 8 bytes are always accepted, longer values
+                               up to
+                             * the PASSKEY data_size */
+                            uint8_t passkey_max_len =
+                                (inst->active_cmd_tbl[inst->cmd_pos].data_size > MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN) ?
+                                inst->active_cmd_tbl[inst->cmd_pos].data_size :
+                                (uint8_t)MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN;
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
@@ -721,30 +790,27 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                     MTB_PMBUS_LOG_WRN("PASSKEY Locked: block count [%x] < %u (NACK)",
                                                       byte, MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN);
                                 }
-                                else if ((byte > MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN) ||
-                                         (byte > inst->active_cmd_tbl[inst->cmd_pos].data_size))
+                                else if ((byte > passkey_max_len) &&
+                                         (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED))
                                 {
-                                    /* Block count exceeds the stealth range (> 8) OR the device
-                                     * buffer size — NACK + increment fail counter.
-                                     * Both limits are checked independently (OR) to prevent an
-                                     * OOB write into int_buff when data_size < STEALTH_MAX_LEN:
-                                     * any count > data_size must be rejected even if count <= 8. */
-                                    if (inst->passkey_state == MTB_PMBUS_PASSKEY_ST_LOCKED)
+                                    /* Longer than the longest accepted passkey value: NACK, count
+                                     * the attempt and report the 10.8.5 fault (Part II 19.3.9) */
+                                    inst->passkey_fail_cnt++;
+                                    if (inst->passkey_fail_cnt >= MTB_PMBUS_PASSKEY_MAX_FAIL_CNT)
                                     {
-                                        inst->passkey_fail_cnt++;
-                                        if (inst->passkey_fail_cnt >= MTB_PMBUS_PASSKEY_MAX_FAIL_CNT)
-                                        {
-                                            inst->passkey_state = MTB_PMBUS_PASSKEY_ST_LOCKED_OUT;
-                                            inst->errors |= MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT;
-                                        }
+                                        inst->passkey_state = MTB_PMBUS_PASSKEY_ST_LOCKED_OUT;
+                                        inst->errors |= MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT;
                                     }
+                                    inst->errors |= MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG;
                                     response = false;
                                     MTB_PMBUS_LOG_WRN(
-                                        "PASSKEY Locked: block count [%x] exceeds stealth or device max (NACK)", byte);
+                                        "PASSKEY Locked: block count [%x] exceeds the maximum (NACK)", byte);
                                 }
                                 else
                                 {
-                                    /* Stealth ACK — accept all bytes without setting error bits */
+                                    /* ACK every count from 2 up without error bits; LockedOut ACKs
+                                     * all attempts (Part II 19.3.7). A value longer than data_size
+                                     * is stored truncated. */
                                     response = true;
                                     inst->byte_requested = (uint16_t)(byte) + 1U;
                                     inst->int_buff[inst->byte_received] = byte;
@@ -752,11 +818,56 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                     inst->state |= MTB_PMBUS_STATE_GOT_BYTE_COUNT;
                                 }
                             }
+                            else if (is_passkey_cmd && (byte < MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN))
+                            {
+                                /* PMBus Part II 19.3.9: 0 or 1 byte is never a passkey value */
+                                response = false;
+                                MTB_PMBUS_LOG_WRN("PASSKEY: block count [%x] < %u (NACK)",
+                                                  byte, MTB_PMBUS_PASSKEY_STEALTH_MIN_LEN);
+                            }
+#if (defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+                            else if (is_security_block_cmd && (byte != MTB_PMBUS_SEC_BLOCK_READ_SETUP_SIZE) &&
+                                     ((byte < MTB_PMBUS_BLOCK_WRITE_SIZE_MIN) ||
+                                      (byte > MTB_PMBUS_BLOCK_WRITE_SIZE_MAX)))
+                            {
+                                /* Reject the announced block count in real time, before any
+                                 * payload byte - unless it could still be a 3-byte Process Call
+                                 * read-setup (fixed size, not governed by these bounds). The limits
+                                 * are SMBus block lengths, so the address byte is part of the count
+                                 * (Part IV Table 8). */
+                                inst->errors |= MTB_PMBUS_ERR_SEC_BLOCK_SIZE;
+                                response = false;
+                                MTB_PMBUS_LOG_WRN("SECURITY_BLOCK block count [%x] out of range (NACK)", byte);
+                            }
+                            else if (is_security_autoinc_cmd &&
+                                     ((byte < MTB_PMBUS_BLOCK_WRITE_SIZE_MIN) ||
+                                      (byte > MTB_PMBUS_BLOCK_WRITE_SIZE_MAX) ||
+                                      (byte > inst->sec_mem[MTB_PMBUS_SEC_MEM_WINDOW_WIDTH])))
+                            {
+                                /* The block count carries only data bytes (no address byte), so it
+                                 * is checked directly against the write size range and the window
+                                 * width, before any payload byte. */
+                                inst->errors |= MTB_PMBUS_ERR_SEC_BLOCK_SIZE;
+                                response = false;
+                                MTB_PMBUS_LOG_WRN("SECURITY_AUTOINCREMENT block count [%x] out of range (NACK)",
+                                                  byte);
+                            }
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
                             else
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                             {
-                                /* Normal block-count check for all other commands */
-                                if (byte > inst->active_cmd_tbl[inst->cmd_pos].data_size)
+                                uint8_t count_max = inst->active_cmd_tbl[inst->cmd_pos].data_size;
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                if (is_passkey_cmd)
+                                {
+                                    count_max = passkey_max_len;
+                                }
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+                                /* Block-count check; a PASSKEY value longer than data_size is
+                                   stored
+                                 * truncated */
+                                if (byte > count_max)
                                 {
                                     inst->errors |= MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG;
                                     MTB_PMBUS_LOG_WRN("Count byte [%x] exceed length", byte);
@@ -828,6 +939,34 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                 /* Store byte into internal buffer to use it by pre-implemented
                                    commands */
                                 inst->int_buff[inst->byte_received] = byte;
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                bool is_invalid_data = false;
+                                /* Last data byte of a PASSKEY comparison that the Middleware makes:
+                                   it
+                                   decides ACK or NACK, whatever the callback returns */
+                                uint8_t passkey_decision = MTB_PMBUS_PASSKEY_DECISION_NONE;
+
+                                if (is_passkey_cmd && ((inst->byte_received + 1U) == inst->byte_requested))
+                                {
+                                    passkey_decision = mtb_pmbus_int_passkey_last_byte_isr(inst);
+                                }
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                if (inst->cfg->enable_pmbus &&
+                                    (inst->cmd_code_full == MTB_PMBUS_WRITE_PROTECT_CMD_CODE) &&
+                                    !mtb_pmbus_int_wp_value_is_valid(byte))
+                                {
+                                    /* Part II 11.1, 10.9.3: a value outside Table 6 is invalid
+                                       data. 01h-03h are manufacturer specified and the Middleware
+                                       defines none. */
+                                    response = false;
+                                    inst->errors |= MTB_PMBUS_ERR_INVALID_DATA;
+                                    is_invalid_data = true;
+                                }
+                                else
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                                 if (((inst->active_lookup_tbl[wr_prot_idx].flags & MTB_PMBUS_CMD_FLAG_NO_WR_BYTE_EVT) ==
                                      0U) &&
                                     (inst->active_cmd_tbl[inst->cmd_pos].callback != NULL))
@@ -860,6 +999,25 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                 {
                                     response = true;
                                 }
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                if (MTB_PMBUS_PASSKEY_DECISION_NONE != passkey_decision)
+                                {
+                                    response = (MTB_PMBUS_PASSKEY_DECISION_ACK == passkey_decision);
+                                    if (!response)
+                                    {
+                                        /* Part II 19.3.4 item 2, 10.9.3 */
+                                        inst->errors |= MTB_PMBUS_ERR_INVALID_DATA;
+                                        is_invalid_data = true;
+                                    }
+                                }
+
+                                /* PASSKEY Locked or LockedOut: never NACK a data byte (19.3.5) */
+                                if (!response && mtb_pmbus_int_passkey_is_hidden(inst))
+                                {
+                                    response = true;
+                                }
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
 
                                 if (response)
                                 {
@@ -868,8 +1026,14 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                                 }
                                 else
                                 {
-                                    inst->errors |= MTB_PMBUS_ERR_APP_NACK_BYTE;
-                                    MTB_PMBUS_LOG_WRN("Application sends Nack on byte [%x]", byte);
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                    if (!is_invalid_data)
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+                                    {
+                                        inst->errors |= MTB_PMBUS_ERR_APP_NACK_BYTE;
+                                        MTB_PMBUS_LOG_WRN("Application sends Nack on byte [%x]", byte);
+                                    }
                                 }
                             }
                         }
@@ -882,7 +1046,19 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                 }
                 else
                 {
-                    inst->errors |= MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY;
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+                    if (inst->cmd_code_full == MTB_PMBUS_READ_NONCE_CMD_CODE)
+                    {
+                        /* Part II 19.4.1: a write to READ_NONCE is an unsupported command code
+                         * fault (10.9.2), not the invalid data of 10.9.3. */
+                        inst->errors |= MTB_PMBUS_ERR_UNSUPPORTED_CMD;
+                    }
+                    else
+#endif /* #if (MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U) */
+                    {
+                        inst->errors |= MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY;
+                    }
                     MTB_PMBUS_LOG_WRN("Cmd [%x] doesn't support write dir", inst->cmd_code);
                 }
             }
@@ -1120,6 +1296,15 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
                 /* Unsupported command */
             }
         }
+#if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U))
+        if (zone_cmd_byte &&
+            ((inst->state & MTB_PMBUS_STATE_CMD_MATCH) == 0U) &&
+            ((inst->errors & MTB_PMBUS_ERR_UNSUPPORTED_CMD) != 0U))
+        {
+            /* PMBus Part II 10.9.2: NACK the unsupported command code of a ZONE_READ as well */
+            response = false;
+        }
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
 #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
         if ((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) == 0U)
         {
@@ -1135,6 +1320,14 @@ bool mtb_pmbus_handle_rx(mtb_pmbus_stc_t *inst, uint8_t byte)
 void mtb_pmbus_handle_restart(mtb_pmbus_stc_t *inst)
 {
     MTB_PMBUS_LOG_DBG("RE");
+
+    if (((inst->state & MTB_PMBUS_STATE_DIR_RD) != 0U) && (inst->tx_filler_cnt != 0U) &&
+        (MTB_PMBUS_RD_END_MORE == mtb_pmbus_int_get_rd_end(inst)))
+    {
+        inst->errors |= MTB_PMBUS_ERR_RD_TOO_MANY_BYTES;
+        MTB_PMBUS_LOG_WRN("Too many bytes is requested");
+    }
+    inst->tx_filler_cnt = 0U;
 
     /* The Re-Start condition can be handled only if the target address
      * are received
@@ -1200,7 +1393,7 @@ void mtb_pmbus_handle_restart(mtb_pmbus_stc_t *inst)
             }
             else
             {
-                inst->errors &= ~MTB_PMBUS_ERR_ARB_LOST;
+                inst->errors &= ~((uint64_t)MTB_PMBUS_ERR_ARB_LOST);
                 if ((inst->state & MTB_PMBUS_STATE_ZONE_RESP_CONTINUE) == 0U)
                 {
                     inst->zone_pages++;
@@ -1243,6 +1436,7 @@ void mtb_pmbus_handle_tx(mtb_pmbus_stc_t *inst, uint8_t **data_ptr, uint16_t *si
         if (inst->byte_sent == 0U)
         {
             inst->byte_sent = inst->byte_to_send;
+            inst->tx_filler_cnt = 0U;
             *size = inst->byte_to_send;
 
             for (uint16_t i = 0U; i < inst->byte_to_send; i++)
@@ -1256,35 +1450,49 @@ void mtb_pmbus_handle_tx(mtb_pmbus_stc_t *inst, uint8_t **data_ptr, uint16_t *si
         else
         {
 #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
-            if ((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) == 0U)
+            if (((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) == 0U) && inst->cfg->enable_pec)
             {
-                if (inst->cfg->enable_pec)
-                {
-                    inst->int_buff[0U] = inst->crc;
-                    inst->state |= MTB_PMBUS_STATE_PEC_IS_EXECUTED;
-                }
-                else
-#endif /* #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)) */
-            {
-                inst->int_buff[0U] = MTB_PMBUS_EXTRA_BYTE_VAL;
-                inst->errors |= MTB_PMBUS_ERR_RD_TOO_MANY_BYTES;
-                MTB_PMBUS_LOG_WRN("Too many bytes is requested");
+                inst->int_buff[0U] = inst->crc;
+                inst->state |= MTB_PMBUS_STATE_PEC_IS_EXECUTED;
             }
-#if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
-        }
-        else
-        {
-            inst->int_buff[0U] = MTB_PMBUS_EXTRA_BYTE_VAL;
-            inst->errors |= MTB_PMBUS_ERR_RD_TOO_MANY_BYTES;
-            MTB_PMBUS_LOG_WRN("Too many bytes is requested (PEC)");
-        }
+            else
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)) */
+            {
+                /* The PDL can request the next byte before the controller NACKs the last one,
+                 * so an over-read is decided at STOP or RESTART from the bytes left
+                 * in the TX FIFO. */
+                inst->int_buff[0U] = MTB_PMBUS_EXTRA_BYTE_VAL;
+                if (inst->tx_filler_cnt < MTB_PMBUS_TX_FILLER_CNT_MAX)
+                {
+                    inst->tx_filler_cnt++;
+                }
+                MTB_PMBUS_LOG_DBG("Filler byte queued");
+            }
         }
     }
     else
     {
         inst->int_buff[0U] = MTB_PMBUS_EXTRA_BYTE_VAL;
     }
+}
+
+
+/* A write that ends at STOP without a data byte is a write attempt to a protected command too, even
+ * a Send Byte command that has no byte to NACK (Part II 19.2.6.1, 10.9.3). */
+static bool mtb_pmbus_int_empty_write_is_blocked(const mtb_pmbus_stc_t *inst)
+{
+    const mtb_pmbus_stc_config_cmd_t *cmd = &inst->active_cmd_tbl[inst->cmd_pos];
+    uint8_t idx = inst->cmd_code;
+
+#if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
+    if ((inst->state & MTB_PMBUS_STATE_IMPL_CMD) != 0U)
+    {
+        idx = inst->cmd_pos;
+    }
+#endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
+
+    return ((cmd->cmd_cap & MTB_PMBUS_CMD_CAP_DIR_WR) != 0U) && (inst->byte_received == 0U) &&
+           mtb_pmbus_int_wr_is_blocked(inst, idx);
 }
 
 
@@ -1318,6 +1526,18 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_GEN_CALL_ADDR) && (MTB_PMBUS_SUPPORT_GEN_CALL_ADDR != 0U)) */
              MTB_PMBUS_STATE_TARGET_ADDR_MATCH_1)) != 0U)
     {
+        mtb_pmbus_int_rd_end_t rd_end = MTB_PMBUS_RD_END_EXACT;
+
+        if ((inst->state & MTB_PMBUS_STATE_DIR_RD) != 0U)
+        {
+            rd_end = mtb_pmbus_int_get_rd_end(inst);
+            if (MTB_PMBUS_RD_END_MORE == rd_end)
+            {
+                inst->errors |= MTB_PMBUS_ERR_RD_TOO_MANY_BYTES;
+                MTB_PMBUS_LOG_WRN("Too many bytes is requested");
+            }
+        }
+
         /* Check if error is present */
         if (inst->errors == 0U)
         {
@@ -1352,7 +1572,7 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
                         if ((inst->state & MTB_PMBUS_STATE_RECEIVED_BYTE_PROT) != 0U)
                         {
                             /* Receive byte protocol */
-                            if (mtb_pmbus_hal_is_tx_cmpl(inst))
+                            if (MTB_PMBUS_RD_END_LESS != rd_end)
                             {
                                 if (inst->cfg->gen_callback != NULL)
                                 {
@@ -1380,7 +1600,7 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
                 {
                     if ((inst->state & MTB_PMBUS_STATE_DIR_RD) != 0U)
                     {
-                        if (!mtb_pmbus_hal_is_tx_cmpl(inst))
+                        if (MTB_PMBUS_RD_END_LESS == rd_end)
                         {
                             inst->errors |= MTB_PMBUS_ERR_RD_LESS_BYTES;
                             MTB_PMBUS_LOG_DBG("Less bytes are sent");
@@ -1442,15 +1662,40 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
                     }
                     else
                     {
-                        /* The handler of the case when the command supports read and process call,
-                           but gets a write request. */
-                        if (((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_DIR_RD) != 0U)
-                            && ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap & MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL) !=
-                                0U))
+                        uint8_t wr_prot_idx = inst->cmd_code;
+#if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
+                        if ((inst->state & MTB_PMBUS_STATE_IMPL_CMD) != 0U)
+                        {
+                            wr_prot_idx = inst->cmd_pos;
+                        }
+#endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
+
+                        /* A write + Process Call command is not NACKed on its first byte, as the
+                           bytes may belong to a read. A write that ends here with STOP is discarded
+                           (Part II 11.1, 10.9.3). */
+                        if (((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap &
+                              (MTB_PMBUS_CMD_CAP_DIR_WR | MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL)) ==
+                             (MTB_PMBUS_CMD_CAP_DIR_WR | MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL)) &&
+                            mtb_pmbus_int_wr_is_blocked(inst, wr_prot_idx))
+                        {
+                            inst->errors |= MTB_PMBUS_ERR_WR_TO_PROT_CMD;
+                            MTB_PMBUS_LOG_WRN("Cmd [%x] is protected against write", inst->cmd_code);
+                        }
+                        /* The handler of the case when the command supports process call without
+                           write (process call only, or read and process call), but gets a write
+                           request. */
+                        else if ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap &
+                                  (MTB_PMBUS_CMD_CAP_DIR_WR | MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL)) ==
+                                 MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL)
                         {
                             inst->errors |= MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY;
                             MTB_PMBUS_LOG_WRN("Cmd [%x] doesn't support write transaction",
                                               inst->active_cmd_tbl[inst->cmd_pos].cmd_code);
+                        }
+                        else if (mtb_pmbus_int_empty_write_is_blocked(inst))
+                        {
+                            inst->errors |= MTB_PMBUS_ERR_WR_TO_PROT_CMD;
+                            MTB_PMBUS_LOG_WRN("Cmd [%x] is protected against write", inst->cmd_code);
                         }
                         else
                         {
@@ -1462,6 +1707,13 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
                                 if ((inst->state & MTB_PMBUS_STATE_IMPL_CMD) != 0U)
                                 {
                                     (void)mtb_pmbus_int_impl_cmd_handler(inst, MTB_PMBUS_CMD_WRITE_DONE);
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                                    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                                    /* ACL Write Once [2] for pre-implemented commands.
+                                     * Only a write ending with STOP consumes it,
+                                     * not the read use of a Process Call (Sr) */
+                                    mtb_pmbus_int_acl_write_once_isr(inst);
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                                 }
                                 else
 #endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
@@ -1469,15 +1721,15 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
                                     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
 #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
-                                    /* PASSKEY writes must use PEC (mandatory from Security Level 0
-                                       up).
-                                     * Reject the write if PEC is enabled but was not executed. */
-                                    if ((inst->cmd_code_full == MTB_PMBUS_PASSKEY_CMD_CODE) &&
+                                    if (((inst->cmd_code_full == MTB_PMBUS_PASSKEY_CMD_CODE) ||
+                                         ((inst->active_cmd_tbl[inst->cmd_pos].cmd_cap &
+                                           MTB_PMBUS_CMD_CAP_PEC_MANDATORY) != 0U)) &&
                                         inst->cfg->enable_pec &&
                                         ((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) == 0U))
                                     {
                                         inst->errors |= MTB_PMBUS_ERR_PEC_REQUIRED;
-                                        MTB_PMBUS_LOG_WRN("PASSKEY write rejected: PEC is mandatory");
+                                        MTB_PMBUS_LOG_WRN("Write to cmd [%x] rejected: PEC is mandatory",
+                                                          inst->active_cmd_tbl[inst->cmd_pos].cmd_code);
                                     }
                                     else
 #endif /* #if MTB_PMBUS_SUPPORT_PEC */
@@ -1514,19 +1766,18 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
                                         /* ACL Write Once [2]: auto-lock after first successful
                                            write
                                          * (normal write STOP path) */
-                                        if ((inst->errors == 0U) &&
-                                            ((inst->acl_table[inst->cmd_code] & MTB_PMBUS_ACL_BIT_WRITE_ONCE) != 0U))
-                                        {
-                                            inst->acl_table[inst->cmd_code] |= MTB_PMBUS_ACL_BIT_WRITE_ACCESS;
-                                            inst->active_lookup_tbl[inst->cmd_code].flags |=
-                                                MTB_PMBUS_CMD_FLAG_IS_WR_PROTECTED;
-                                            MTB_PMBUS_LOG_DBG("Write Once: cmd [%x] write-locked", inst->cmd_code);
-                                        }
+                                        mtb_pmbus_int_acl_write_once_isr(inst);
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                                     } /* end PEC-mandatory else block */
                                 }
                             }
                             else
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+                            defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U))
+                            /* A truncated PASSKEY write is not a fault while Locked or LockedOut
+                             * (Part II 19.3.5, 19.3.7); it is neither counted nor processed */
+                            if (!mtb_pmbus_int_passkey_is_hidden(inst))
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
                             {
                                 inst->errors |= MTB_PMBUS_ERR_WR_LESS_BYTES;
                                 MTB_PMBUS_LOG_WRN("Less bytes are received");
@@ -1578,7 +1829,7 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
             /* Clear the arbitration lost event for alert response address */
             if ((inst->state & MTB_PMBUS_STATE_ALERT_RESP_ADDR) != 0U)
             {
-                inst->errors &= ~MTB_PMBUS_ERR_ARB_LOST;
+                inst->errors &= ~((uint64_t)MTB_PMBUS_ERR_ARB_LOST);
             }
 #endif /* #if defined(MTB_PMBUS_SUPPORT_SMBALERT) && (MTB_PMBUS_SUPPORT_SMBALERT != 0U) */
 
@@ -1587,7 +1838,7 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
             {
                 if (inst->errors == MTB_PMBUS_ERR_ARB_LOST)
                 {
-                    inst->errors &= ~MTB_PMBUS_ERR_ARB_LOST;
+                    inst->errors &= ~((uint64_t)MTB_PMBUS_ERR_ARB_LOST);
                 }
             }
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
@@ -1598,7 +1849,7 @@ void mtb_pmbus_handle_stop(mtb_pmbus_stc_t *inst)
             if ((inst->errors == MTB_PMBUS_ERR_ARB_LOST) &&
                 ((inst->state & MTB_PMBUS_STATE_RECEIVED_BYTE_PROT) != 0U) && (!mtb_pmbus_hal_is_tx_cmpl(inst)))
             {
-                inst->errors &= ~MTB_PMBUS_ERR_ARB_LOST;
+                inst->errors &= ~((uint64_t)MTB_PMBUS_ERR_ARB_LOST);
                 if (inst->cfg->gen_callback != NULL)
                 {
                     inst->cfg->gen_callback(MTB_PMBUS_QUICK_CMD_RD_EVENT);
@@ -1700,6 +1951,38 @@ void mtb_pmbus_handle_hnp(mtb_pmbus_stc_t *inst, mtb_pmbus_host_notify_events_t 
 }
 #endif /* #if(defined (MTB_PMBUS_SUPPORT_HOST_NOTIFY) && (MTB_PMBUS_SUPPORT_HOST_NOTIFY != 0U)) */
 
+static mtb_pmbus_int_rd_end_t mtb_pmbus_int_get_rd_end(mtb_pmbus_stc_t *inst)
+{
+    mtb_pmbus_int_rd_end_t rd_end = MTB_PMBUS_RD_END_EXACT;
+    uint32_t pending = mtb_pmbus_hal_get_tx_pending(inst);
+    uint32_t optional = (uint32_t)inst->tx_filler_cnt;
+
+#if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U))
+    /* In the read phase the flag is set only when the PEC byte was queued */
+    if ((inst->state & MTB_PMBUS_STATE_PEC_IS_EXECUTED) != 0U)
+    {
+        optional++;
+    }
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)) */
+
+    /* Fillers are queued last: one was clocked out only if fewer bytes than fillers are left */
+    if (pending < (uint32_t)inst->tx_filler_cnt)
+    {
+        rd_end = MTB_PMBUS_RD_END_MORE;
+    }
+    else if (pending > optional)
+    {
+        rd_end = MTB_PMBUS_RD_END_LESS;
+    }
+    else
+    {
+        /* All data bytes were read */
+    }
+
+    return rd_end;
+}
+
+
 static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
 {
 #if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U))
@@ -1716,6 +1999,13 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
 #else
     int32_t phase = MTB_PMBUS_NO_PAGE_PHASE;
 #endif /* #if (defined(MTB_PMBUS_PHASES_NUM) && (MTB_PMBUS_PHASES_NUM != 0U)) */
+    uint32_t len = (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block);
+
+    /* A PASSKEY value longer than its data_size (Part II 19.3.9) is stored truncated */
+    if (len > (uint32_t)inst->active_cmd_tbl[inst->cmd_pos].data_size)
+    {
+        len = (uint32_t)inst->active_cmd_tbl[inst->cmd_pos].data_size;
+    }
 
 #if (defined(MTB_PMBUS_PAGES_NUM) && (MTB_PMBUS_PAGES_NUM != 0U)) && (defined(MTB_PMBUS_PHASES_NUM) && \
     (MTB_PMBUS_PHASES_NUM != 0U))
@@ -1727,9 +2017,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
             {
                 MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", i, j);
                 (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, i, j,
-                                                        inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                        (uint32_t)(inst->byte_received) -
-                                                        (uint32_t)(inst->is_cmd_block));
+                                                        inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
             }
         }
     }
@@ -1739,8 +2027,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
         {
             MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", i, phase);
             (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, i, phase,
-                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                    (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block));
+                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
         }
     }
     else if (phase == (int32_t)MTB_PMBUS_PHASE_ALL)
@@ -1749,8 +2036,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
         {
             MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", page, i);
             (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, page, i,
-                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                    (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block));
+                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
         }
     }
     else
@@ -1761,8 +2047,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
         {
             MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", i, phase);
             (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, i, phase,
-                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                    (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block));
+                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
         }
     }
     else
@@ -1773,8 +2058,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
         {
             MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", page, i);
             (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, page, i,
-                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                    (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block));
+                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
         }
     }
     else
@@ -1792,9 +2076,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
                 {
                     MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", i, phase);
                     (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, i, phase,
-                                                            inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                            (uint32_t)(inst->byte_received) -
-                                                            (uint32_t)(inst->is_cmd_block));
+                                                            inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
                 }
             }
         }
@@ -1805,8 +2087,7 @@ static void mtb_pmbus_int_update_data(mtb_pmbus_stc_t *inst)
         {
             MTB_PMBUS_LOG_DBG("Store data for page [%" PRIi32 "] phase [%" PRIi32 "]", page, phase);
             (void)mtb_pmbus_cmd_update_data_ext_isr(inst, inst->cmd_code_full, page, phase,
-                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                    (uint32_t)(inst->byte_received) - (uint32_t)(inst->is_cmd_block));
+                                                    inst->int_buff + (uint8_t)(inst->is_cmd_block), len);
         }
     }
 }
@@ -1832,6 +2113,54 @@ static void mtb_pmbus_int_reverse_byte_order(uint8_t *array, uint32_t length)
         array[i] = array[length - 1U - i];
         array[length - 1U - i] = temp;
     }
+}
+
+
+/* PMBus Part I 5.6.3.7.1: the commands that use Send Byte, Process Call or Block Write-Block Read
+   Process Call
+ * shall not be used to initiate a ZONE_READ. */
+static bool mtb_pmbus_int_zone_rd_is_prohibited(const mtb_pmbus_stc_t *inst, uint8_t code)
+{
+    const mtb_pmbus_stc_config_cmd_t *cmd = NULL;
+    bool result = false;
+    const uint8_t found = (MTB_PMBUS_CMD_FLAG_IS_PRESENT | MTB_PMBUS_CMD_FLAG_IS_ENABLED);
+
+#if (MTB_PMBUS_IMPL_CMD_NUM != 0U)
+    if ((inst->cfg->impl_cmd_mask != 0U) && inst->cfg->enable_pmbus)
+    {
+        uint8_t slot = mtb_pmbus_int_impl_cmd_slot(code);
+
+        if ((slot != MTB_PMBUS_IMPL_SLOT_NONE) &&
+            ((inst->pre_impl_cmd_lookup_tbl[slot].flags & found) == found))
+        {
+            cmd = &inst->pre_impl_cmd_table[slot];
+        }
+    }
+#endif /* #if (MTB_PMBUS_IMPL_CMD_NUM != 0U) */
+
+#if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U))
+    /* The extended command prefix is not a command */
+    if (!(inst->ext_cmd_en && (code == MTB_PMBUS_CMD_CODE_EXT) &&
+          ((inst->state & MTB_PMUBS_STATE_CMD_MATCH_EXT) == 0U)))
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U)) */
+    {
+        if ((cmd == NULL) && ((inst->active_lookup_tbl[code].flags & found) == found))
+        {
+            cmd = &inst->active_cmd_tbl[inst->active_lookup_tbl[code].cmd_pos];
+        }
+    }
+
+    if (cmd != NULL)
+    {
+        /* Process Call: no Read protocol. Send Byte: no data. */
+        bool is_process_call = (((uint32_t)cmd->cmd_cap & MTB_PMBUS_CMD_CAP_DIR_PROCESS_CALL) != 0U) &&
+                               (((uint32_t)cmd->cmd_cap & MTB_PMBUS_CMD_CAP_DIR_RD) == 0U);
+        bool is_send_byte = (cmd->data_size == 0U) && (((uint32_t)cmd->cmd_cap & MTB_PMBUS_CMD_CAP_BLOCK) == 0U);
+
+        result = is_process_call || is_send_byte;
+    }
+
+    return result;
 }
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_ZONE) && (MTB_PMBUS_SUPPORT_ZONE != 0U)) */
 
@@ -2648,7 +2977,7 @@ static bool mtb_pmbus_int_impl_cmd_smbalert_mask(mtb_pmbus_stc_t *inst, mtb_pmbu
             /* Malformed request: the Process Call read requires exactly 1 data byte (single
                mask byte) in both directions. Reject without building a response, matching the
                ACL-read-protected precedent above (int_buff/byte_to_send left unset - controller
-               receives FFh). */
+               receives 0xFF). */
             inst->errors |= MTB_PMBUS_ERR_INVALID_BLOCK_COUNT;
             MTB_PMBUS_LOG_WRN("SMBALERT_MASK invalid block count [%x], expected 1", block_count);
         }
@@ -2661,7 +2990,7 @@ static bool mtb_pmbus_int_impl_cmd_smbalert_mask(mtb_pmbus_stc_t *inst, mtb_pmbu
             {
                 /* Not a standard or configured manufacturer-specific STATUS_x command: reject
                    without building a response (int_buff/byte_to_send left unset - controller
-                   receives FFh), same as the invalid block count case above. */
+                   receives 0xFF), same as the invalid block count case above. */
                 inst->errors |= MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK;
                 MTB_PMBUS_LOG_WRN("SMBALERT_MASK unsupported STATUS cmd [%x]", status_cmd_code);
             }
@@ -2772,14 +3101,51 @@ static bool mtb_pmbus_int_handle_p_plus_cmd(mtb_pmbus_stc_t *inst)
 
 void mtb_pmbus_int_reset_state(mtb_pmbus_stc_t *inst)
 {
-    if ((inst->cfg->errors_callback != NULL) && (inst->errors != 0U))
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U))
+    /* Report the Security Memory Map read errors without having suppressed the read response */
+    inst->errors |= inst->sec_rd_errors;
+    inst->sec_rd_errors = 0U;
+#endif /* #if MTB_PMBUS_SUPPORT_SECURITY && MTB_PMBUS_SEC_LEVEL >= 1U */
+
+    if (inst->errors != 0U)
     {
+        if (inst->cfg->errors_callback_ext != NULL)
+        {
 #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U))
-        bool is_cmd_ext = (((inst->state & MTB_PMUBS_STATE_CMD_MATCH_EXT) != 0U) ? true : false);
-        inst->cfg->errors_callback(inst->errors, inst->cmd_code, is_cmd_ext);
+            bool is_cmd_ext = (((inst->state & MTB_PMUBS_STATE_CMD_MATCH_EXT) != 0U) ? true : false);
+            inst->cfg->errors_callback_ext(inst->errors, inst->cmd_code, is_cmd_ext);
 #else
-        inst->cfg->errors_callback(inst->errors, inst->cmd_code, false);
+            inst->cfg->errors_callback_ext(inst->errors, inst->cmd_code, false);
 #endif /* #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U)) */
+        }
+        else if (inst->cfg->errors_callback != NULL)
+        {
+            uint32_t legacy_events = (uint32_t)inst->errors;
+#if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U))
+            bool is_cmd_ext = (((inst->state & MTB_PMUBS_STATE_CMD_MATCH_EXT) != 0U) ? true : false);
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U)) */
+
+            /* Part II 10.9.3: the application has to learn about invalid data to set STATUS_CML
+               bit 6, but the legacy callback cannot receive bit 32 */
+            if ((inst->errors & MTB_PMBUS_ERR_INVALID_DATA) != 0U)
+            {
+                legacy_events |= MTB_PMBUS_ERR_APP_NACK_BYTE;
+            }
+
+            if (legacy_events != 0U)
+            {
+#if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U))
+                inst->cfg->errors_callback(legacy_events, inst->cmd_code, is_cmd_ext);
+#else
+                inst->cfg->errors_callback(legacy_events, inst->cmd_code, false);
+#endif /* #if (defined(MTB_PMBUS_SUPPORT_EXT_CMD) && (MTB_PMBUS_SUPPORT_EXT_CMD != 0U)) */
+            }
+        }
+        else
+        {
+            /* No error callback is registered */
+        }
     }
 
 #if (MTB_PMBUS_IMPL_CMD_PAGE_PLUS != 0U)
@@ -2839,6 +3205,7 @@ void mtb_pmbus_int_reset_state(mtb_pmbus_stc_t *inst)
     inst->is_cmd_block = false;
     inst->is_pause_allowed = false;
     inst->cmd_code_full = 0U;
+    inst->tx_filler_cnt = 0U;
     inst->active_cmd_tbl = NULL;
     inst->active_lookup_tbl = NULL;
 #if defined(MTB_PMBUS_SUPPORT_PEC) && (MTB_PMBUS_SUPPORT_PEC != 0U)
@@ -2924,22 +3291,38 @@ void mtb_pmbus_int_cmd_handle_tx(mtb_pmbus_stc_t *inst)
 #endif /* #if (defined(MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV) && (MTB_PMBUS_ENABLE_CMD_CALLBACK_ADV != 0U)) */
             }
 
+            /* The read part of PAGE_PLUS_READ/P2_PLUS_READ is always a Block Read (PMBus Part II
+               11.15, 11.18) */
+            bool is_block_resp = inst->is_cmd_block;
+#if (MTB_PMBUS_IMPL_CMD_PX_PLUS != 0U)
+            if (((inst->state & MTB_PMBUS_STATE_PAGE_PLUS_CMD) != 0U) ||
+                ((inst->state & MTB_PMBUS_STATE_P2_PLUS_CMD) != 0U))
+            {
+                is_block_resp = true;
+            }
+#endif /* #if (MTB_PMBUS_IMPL_CMD_PX_PLUS != 0U) */
+
             if (inst->is_cmd_block)
             {
                 (void)mtb_pmbus_cmd_get_transfer_size_ext_isr(inst, inst->cmd_code_full, page, phase, &size);
+            }
+            else
+            {
+                size = inst->active_cmd_tbl[inst->cmd_pos].data_size;
+            }
+
+            if (is_block_resp)
+            {
                 inst->int_buff[0U] = size;
             }
-            inst->byte_to_send =
-                inst->is_cmd_block ? ((uint16_t)(size) +
-                                      MTB_PMBUS_CMD_BLOCK_EXTRA_BYTE) : (uint16_t)inst->active_cmd_tbl[inst->cmd_pos].
-                data_size;
+            inst->byte_to_send = is_block_resp ? ((uint16_t)(size) + MTB_PMBUS_CMD_BLOCK_EXTRA_BYTE) : (uint16_t)(size);
             /* Clear the sent bytes number, required only for Zone Read */
             inst->byte_sent = 0U;
 
             MTB_PMBUS_LOG_DBG("Read data for page [%" PRIi32 "] phase [%" PRIi32 "]", page, phase);
             (void)mtb_pmbus_cmd_read_data_ext_isr(inst, inst->cmd_code_full, page, phase,
-                                                  inst->int_buff + (uint8_t)(inst->is_cmd_block),
-                                                  (uint32_t)(inst->byte_to_send) - (uint32_t)(inst->is_cmd_block));
+                                                  inst->int_buff + (uint8_t)(is_block_resp),
+                                                  (uint32_t)(size));
         }
     }
 }

@@ -1,0 +1,26 @@
+var group__group__pmbus__sec__act__macro =
+[
+    [ "MTB_PMBUS_SEC_ACT_REQ_START", "group__group__pmbus__sec__act__macro.html#ga3e48ee3bca8b803a57eb4367c284e470", null ],
+    [ "MTB_PMBUS_SEC_ACT_OPCODE_MASK", "group__group__pmbus__sec__act__macro.html#gac0c9f4a5e10f73a607c66137e20b3c20", null ],
+    [ "MTB_PMBUS_SEC_ACT_OP_ATTEST", "group__group__pmbus__sec__act__macro.html#ga23b64c7778d040436202afb33aabdc97", null ],
+    [ "MTB_PMBUS_SEC_ACT_OP_PSK0", "group__group__pmbus__sec__act__macro.html#gac92f0859325b1228a752a85d2da4e761", null ],
+    [ "MTB_PMBUS_SEC_ACT_OP_POR_OUTPUT_OFF", "group__group__pmbus__sec__act__macro.html#gaec1b6cd56d3bc6b680c2c4a9f1413c34", null ],
+    [ "MTB_PMBUS_SEC_ACT_OP_MFR_FIRST", "group__group__pmbus__sec__act__macro.html#ga152cac88830f75c2495246514ebe90da", null ],
+    [ "MTB_PMBUS_SEC_ACT_OP_MFR_LAST", "group__group__pmbus__sec__act__macro.html#ga223518aee6cf4696d27b23f01104ea73", null ],
+    [ "MTB_PMBUS_SEC_ACT_POR_DETAILS", "group__group__pmbus__sec__act__macro.html#gacb72bee453c6eb1e1ebd3b78b8039da4", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_IDLE", "group__group__pmbus__sec__act__macro.html#ga755662f606b9b2dbc55e21dba9d7348b", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED", "group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_MFR_FIRST", "group__group__pmbus__sec__act__macro.html#ga9036fb71e15a762a7d0843d838c89eb3", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_MFR_LAST", "group__group__pmbus__sec__act__macro.html#ga8dcae163c8c9e744d770583f4e7c6325", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_FAILED", "group__group__pmbus__sec__act__macro.html#gaefb02727be652bf59c96cd6d3fce94a8", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_NOT_SUPPORTED", "group__group__pmbus__sec__act__macro.html#ga90ef8c9279b4b6003d0c8f0646e8d855", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_UNSUPP_DETAILS", "group__group__pmbus__sec__act__macro.html#ga095d8e9b72f331e4b7a3b1927f54ab04", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_UNABLE_ATTEST_HOST", "group__group__pmbus__sec__act__macro.html#gaaee56b22220f83e35d325d5e0a7a1895", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_MAC_MISMATCH", "group__group__pmbus__sec__act__macro.html#gad106cf1f51b0f74e6dc161f13495ef33", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_DOWNGRADE_PROHIB", "group__group__pmbus__sec__act__macro.html#ga9bb1b7e6726421172c54c9bdb0c05d93", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_INSUFFICIENT_NVM", "group__group__pmbus__sec__act__macro.html#ga7f3ea44844aa1cc4d59f55977356cf63", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_WATCHDOG_TIMEOUT", "group__group__pmbus__sec__act__macro.html#gae1e4c27d6f832605e43fdc2e3fdb4d5a", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_ORDERING_NOT_MET", "group__group__pmbus__sec__act__macro.html#ga2102d69047d8d35af6f1439560bc1969", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_BLOCKED", "group__group__pmbus__sec__act__macro.html#gaee868a891165301d46495b46980bf516", null ],
+    [ "MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS", "group__group__pmbus__sec__act__macro.html#gad99ea47a3c875ae418e6fe8521512fd8", null ]
+];

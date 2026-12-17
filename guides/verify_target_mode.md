@@ -10,6 +10,10 @@ This section describes how to verify that the SMBus/PMBus target device is worki
 
 ![PMBus Start](../images/pmbus_qsg_pmbus_start.png)
 
+> **Note:** The screenshot was captured for the manual configuration flow, where the commands 0x10 and 0x11 are registered.
+> In the Solution personality flow, the manufacturer-specific commands 0xC4 and 0xC5 are registered instead,
+> so the terminal shows "Command c4 is added to lookup table" and "Command c5 is added to lookup table". The rest of the output is the same.
+
 4. Connect the I2C Controller to the device.
 
 ## Quick Command and Read 32 protocols test (SMBus/PMBus mode)
@@ -19,7 +23,7 @@ This section describes how to verify that the SMBus/PMBus target device is worki
 ![Quick Command](../images/pmbus_qsg_quick_cmd.png)
 
 2. Repeat the previous step with Quick Command several more times.
-3. Send Read 32 protocol with CMD1 command code (0x10) to the device address (the Controller will read User LED toggle counter (#2.0)).
+3. Send Read 32 protocol with CMD1 command code (0x10; 0xC4 in the Solution personality flow) to the device address (the Controller will read User LED toggle counter (#2.0)).
 
 ![Read 32 Protocol](../images/pmbus_qsg_read32protocol.png)
 
@@ -29,7 +33,7 @@ This section describes how to verify that the SMBus/PMBus target device is worki
 
 ![PAGE Command](../images/pmbus_qsg_page_cmd.png)
 
-2. Send Write Word to the device address with CMD2 command code (0x11) and data bytes (0xAB 0xCD) (Target will write command data buffer on page 1).
+2. Send Write Word to the device address with CMD2 command code (0x11; 0xC5 in the Solution personality flow) and data bytes (0xAB 0xCD) (Target will write command data buffer on page 1).
 
 ![Write Word](../images/pmbus_qsg_write_word.png)
 

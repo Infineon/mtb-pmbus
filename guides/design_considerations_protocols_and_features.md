@@ -144,6 +144,8 @@ The SMBus specification defines a few timeouts:
 
 This middleware only detects the tTIMEOUT condition. The Timeout handling is a compile-time option.
 
+When the [TGS Extended Bus Recovery](design_considerations_hardware_and_timeout.md#tgs-extended-bus-recovery) is enabled, the timeout also covers a bus that is stuck with SCL held high during a transaction. This detection is not defined by the SMBus specification.
+
 > **Note:** Under standard configuration, the middleware does not violate tLOW:TEXT. However, enabling logging can significantly impact the response time to received addresses and bytes, making it easy to exceed the cumulative clock low extend time.
 
 ---
@@ -210,7 +212,23 @@ The PMBus middleware provides two common callbacks: one for general events (see 
 
 > **Note:** When PMBus mode is enabled, a target address with the RD direction is considered a data content fault. The middleware still sends an ACK after receiving the address but generates the corresponding error in the `mtb_pmbus_handle_error_events_t` callback.
 
-The `mtb_pmbus_handle_error_events_t` callback is also used to report communication errors. This callback is typically invoked when a STOP condition occurs on the bus or when an extraordinary sequence of events happens, such as a bus error or timeout. It is important for the application to use this callback to provide the correct response to fault events. The application can ignore handling certain error events if they are not relevant to the features in use. For example, there is no need to handle PMBus-specific events when only SMBus mode is enabled.
+The error callback is also used to report communication errors. It is typically invoked when a STOP condition occurs on the bus or when an extraordinary sequence of events happens, such as a bus error or timeout. The legacy `mtb_pmbus_handle_error_events_t` callback receives error bits 0-31. The optional `mtb_pmbus_handle_error_events_ext_t` callback, configured with `errors_callback_ext`, receives the complete 64-bit error set and replaces the legacy callback when set. Use the extended callback to receive new error codes above bit 31; the legacy callback receives none of them, except that `MTB_PMBUS_ERR_INVALID_DATA` reaches it as `MTB_PMBUS_ERR_APP_NACK_BYTE`. The application can ignore handling error events that are not relevant to the features in use. For example, there is no need to handle PMBus-specific events when only SMBus mode is enabled.
+
+#### Error Event Classification
+
+The middleware only reports the events. It never sets `STATUS_BYTE`, `STATUS_CML` or SMBALERT#; the application decides what to report. The table classifies every `MTB_PMBUS_ERR_*` event by what PMBus Specification Part II requires, so that faults are reported and informational events stay out of the status registers.
+
+| Class | Events | Basis |
+| --- | --- | --- |
+| Informational, not a fault | `MTB_PMBUS_ERR_WR_LESS_BYTES`, `MTB_PMBUS_ERR_RD_LESS_BYTES` | Section 10.8.4: a controller that ends a transfer with STOP before all bytes are sent or read should preferably not cause an error, and a communication fault for it "will not be allowed in future versions". Do not report them in `STATUS_CML` or through SMBALERT#. |
+| Informational, application only | `MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT` | Section 19.3.7: no STATUS bit or other indication is given to the controller when the maximum number of failed attempts is reached. |
+| Bus events | `MTB_PMBUS_ERR_TIMEOUT`, `MTB_PMBUS_ERR_ARB_LOST`, `MTB_PMBUS_ERR_BUS_ERROR` | Timeout and arbitration follow the SMBus specification. A START or STOP condition inside a byte is a fault (Sections 10.8.2 and 10.8.3). |
+| Data transmission faults | `MTB_PMBUS_ERR_CORRUPTED_DATA`, `MTB_PMBUS_ERR_PEC_REQUIRED`, `MTB_PMBUS_ERR_WR_TOO_MANY_BYTES`, `MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG`, `MTB_PMBUS_ERR_RD_TOO_MANY_BYTES`, `MTB_PMBUS_ERR_WR_AFTER_SECOND_ADDR` | Section 10.8: set the CML bit in `STATUS_BYTE` and notify the controller (Section 10.2.2). `STATUS_CML` bit 5 (Packet Error Check Failed) for a PEC failure, bit 6 (Invalid Or Unsupported Data) for too many bytes written (Section 10.8.5), bit 1 (Other) for too many bytes read (Section 10.8.6). Writing after the second address match is a protocol violation without a section of its own. |
+| Data content faults | `MTB_PMBUS_ERR_ADDR_WITH_RD_BIT`, `MTB_PMBUS_ERR_UNSUPPORTED_CMD`, `MTB_PMBUS_ERR_INVALID_PAGE`, `MTB_PMBUS_ERR_INVALID_PHASE`, `MTB_PMBUS_ERR_APP_NACK_BYTE`, `MTB_PMBUS_ERR_INVALID_DATA`, `MTB_PMBUS_ERR_INVALID_BLOCK_COUNT`, `MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK`, `MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY`, `MTB_PMBUS_ERR_REQ_RD_FOR_WR_ONLY`, `MTB_PMBUS_ERR_REQ_RD_FOR_PC_ONLY`, `MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY`, `MTB_PMBUS_ERR_ZONE_VALUE_OUT_OF_RANGE`, `MTB_PMBUS_ERR_READ_REQ_FOR_FF` | Section 10.9: improperly set read bit (10.9.1), unsupported command code (10.9.2, `STATUS_CML` bit 7), invalid or unsupported data for the rest (10.9.3, `STATUS_CML` bit 6). `MTB_PMBUS_ERR_APP_NACK_BYTE` is the application's own decision; it is also the legacy-callback alias of `MTB_PMBUS_ERR_INVALID_DATA`. `MTB_PMBUS_ERR_INVALID_DATA` (bit 32) reports a WRITE_PROTECT value that the middleware NACKs (Sections 11.1 and 10.9.3) and a PASSKEY value in the state SetNotLocked that is neither all-zero nor the stored passkey, which the middleware NACKs on its last data byte (Sections 19.3.4 item 2 and 10.9.3; with `passkey_match_cb` or a dynamic passkey), and is delivered only to `errors_callback_ext`. |
+| Access control faults | `MTB_PMBUS_ERR_WR_TO_PROT_CMD`, `MTB_PMBUS_ERR_RD_FROM_PROT_CMD`, `MTB_PMBUS_ERR_ACL_WR_REJECTED` | Sections 11.1, 19.1 and 19.2.6.1 (write), 19.2.6.2 (read) and 19.2.5 (unsupported command in ACCESS_CONTROL): invalid data (10.9.3, `STATUS_CML` bit 6). |
+| Security Level 1 faults | `MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR`, `MTB_PMBUS_ERR_SEC_MEM_OOB`, `MTB_PMBUS_ERR_SEC_BLOCK_SIZE`, `MTB_PMBUS_ERR_SEC_ACT_BUSY` | PMBus Specification Part IV Table 3 and Sections 6.4.1 and 7.3: `STATUS_CML` bit 6 (Invalid Or Unsupported Data). |
+
+While PASSKEY is Locked or LockedOut the middleware raises no fault event for a wrong or truncated key, because Part II Sections 19.3.5 and 19.3.7 forbid any indication to the controller. The exception is `MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG` for a count above both 8 and the maximum key length in the Locked state: Section 19.3.9 requires the response of Section 10.8.5 for it and Section 19.3.5 allows a NACK for such a count.
 
 ### Controller Mode
 
@@ -260,7 +278,7 @@ The callback is called inside the ISR handler, so it must be optimized for ISR u
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Timeout</td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_CTRL_TIMEOUT</code></td>
-<td style="border: 1px solid black; padding: 8px;">Timeout occurred during transfer. This event is generated when the hardware timeout detection mechanism detects that the SCL line has been held low for more than 25 ms, which exceeds the SMBus timeout specification (tTIMEOUT).</td>
+<td style="border: 1px solid black; padding: 8px;">Timeout occurred during transfer. This event is generated when the hardware timeout detection mechanism detects that the SCL line has been held low for more than 25 ms, which exceeds the SMBus timeout specification (tTIMEOUT). When the TGS Extended Bus Recovery is enabled, this event is also generated when no SCL edge is detected for the same period during a transfer, for example, when SCL is stuck high.</td>
 </tr>
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Bus Error</td>
@@ -315,7 +333,7 @@ The same command can be paged and phased or only paged or only phased or neither
 
 ### Command Capabilities
 
-The commands have multiple capabilities, which define the command behavior. Refer to the [Command Capabilities Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/guide_design_considerations_protocols_and_features.html#command-capabilities) for more information.
+The commands have multiple capabilities, which define the command behavior. Refer to the [Command Capabilities Macros section in the PMBus Reference Manual](https://infineon.github.io/mtb-pmbus/html/group__group__pmbus__macro__cmd__cap.html) for more information.
 
 ### Implemented Commands
 
@@ -368,7 +386,7 @@ Perform the next steps to use implemented commands:
 <tr>
 <td style="border: 1px solid black; padding: 8px;">PAGE_PLUS_READ</td>
 <td style="border: 1px solid black; padding: 8px;">0x06</td>
-<td style="border: 1px solid black; padding: 8px;">The command allows a temporary change to the page and reading from a command in the same bus transaction.</td>
+<td style="border: 1px solid black; padding: 8px;">The command allows a temporary change to the page and reading from a command in the same bus transaction. The response always starts with the byte count, also if the embedded command is not a Block command.</td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ</code></td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_PAGE_PLUS_READ_EN</code></td>
 </tr>
@@ -396,7 +414,7 @@ Perform the next steps to use implemented commands:
 <tr>
 <td style="border: 1px solid black; padding: 8px;">P2_PLUS_READ</td>
 <td style="border: 1px solid black; padding: 8px;">0x0A</td>
-<td style="border: 1px solid black; padding: 8px;">The command allows a temporary change to the page and phase and reading from a command in the same bus transaction.</td>
+<td style="border: 1px solid black; padding: 8px;">The command allows a temporary change to the page and phase and reading from a command in the same bus transaction. The response always starts with the byte count, also if the embedded command is not a Block command.</td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_P2_PLUS_READ</code></td>
 <td style="border: 1px solid black; padding: 8px;"><code>MTB_PMBUS_IMPL_CMD_P2_PLUS_READ_EN</code></td>
 </tr>
@@ -441,6 +459,10 @@ To use extended commands:
 - Specify the number of commands in `mtb_pmbus_stc_config_t::ext_cmd_num`.
 
 The maximum number of extended commands is 256. None of these commands are reserved by PMBus middleware.
+
+### Security Commands
+
+The security commands of Security Level 0 and Security Level 1 (PASSKEY, ACCESS_CONTROL, WRITE_PROTECT, SECURITY_BYTE, SECURITY_BLOCK, SECURITY_AUTOINCREMENT and READ_NONCE) are described with the configuration steps and examples in [Target Mode: Security Configuration (PMBus 1.5)](target_mode_security_manual_configuration.md).
 
 ---
 

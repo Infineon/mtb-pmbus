@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -184,6 +184,10 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_CMD_CAP_FORMAT_NO_NUM</b>&#160;&#160;&#160;(7U &lt;&lt; MTB_PMBUS_CMD_CAP_FORMAT_POS)</td></tr>
 <tr class="memdesc:ga506f2a39524670d79b1f45beee0764e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">The command does not use any numeric data. <br /></td></tr>
 <tr class="separator:ga506f2a39524670d79b1f45beee0764e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gacdc74f96adb7acf74bbe20e49af26d6a" id="r_gacdc74f96adb7acf74bbe20e49af26d6a"><td class="memItemLeft" align="right" valign="top"><a id="gacdc74f96adb7acf74bbe20e49af26d6a" name="gacdc74f96adb7acf74bbe20e49af26d6a"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_CMD_CAP_PEC_MANDATORY</b>&#160;&#160;&#160;(8U &lt;&lt; MTB_PMBUS_CMD_CAP_FORMAT_POS)</td></tr>
+<tr class="memdesc:gacdc74f96adb7acf74bbe20e49af26d6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The command requires PEC on every write transaction; a write received without PEC is rejected and <a class="el" href="group__group__pmbus__macro__error__evt.html#ga9308bb17ee7c75c0c6bdda26b3806e93">MTB_PMBUS_ERR_PEC_REQUIRED</a> is set. <br /></td></tr>
+<tr class="separator:gacdc74f96adb7acf74bbe20e49af26d6a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

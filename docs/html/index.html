@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -131,6 +131,7 @@ Features</h1>
 <li>Group Command Protocol</li>
 <li>Multi-instance support</li>
 <li>Timeout detection mechanisms</li>
+<li>PMBus 1.5 security (compile time option): ACCESS_CONTROL, PASSKEY and WRITE_PROTECT commands (Security Level 0); Security Memory Map, dynamic PASSKEY, and Security Actions with attestation and PSK0 provisioning (Security Level 1)</li>
 </ul>
 <p><b>Controller Mode features:</b></p><ul>
 <li>APIs to execute SMBus protocols: Quick Command with WR direction, Send Byte, Receive Byte, Write Byte/Word, Read Byte/Word, Process Call, Block Write/Read, Block Write-Read Process Call, SMBus Host Notify Protocol, Write 32/64, Read 32/64</li>
@@ -170,6 +171,7 @@ Target Mode Guides</h2>
 <li><a class="el" href="guide_target_mode_quick_start.html">Target Mode Quick Start Guide</a> - Manual configuration approach</li>
 <li><a class="el" href="guide_target_mode_personality.html">Target Mode Quick Start Guide (Using Solution Personality)</a> - Using Device Configurator</li>
 <li><a class="el" href="guide_verify_target_mode.html">Verify Target Mode Workability</a> - Testing and verification steps</li>
+<li><a class="el" href="guide_target_mode_security_manual_configuration.html#md_guides_2target__mode__security__manual__configuration">Target Mode: Security Configuration (PMBus 1.5)</a> - Manual configuration of Security Level 0 and 1</li>
 </ul>
 <h2><a class="anchor" id="controller-mode-guides"></a>
 Controller Mode Guides</h2>
@@ -204,12 +206,17 @@ Design Considerations</h1>
 <hr  />
 <h1><a class="anchor" id="compatible-software"></a>
 Compatible Software</h1>
-<p>Refer to <a href="https://github.com/Infineon/mtb-pmbus/blob/master/RELEASE.md">Release Notes</a> for a list of supported toolchains.</p>
+<p>The middleware is verified with the following toolchains (the value of the <code>TOOLCHAIN</code> make variable is given in parentheses):</p>
+<ul>
+<li>GNU Arm Embedded Compiler 14.2.1 (<code>GCC_ARM</code>)</li>
+<li>Arm Compiler 6.22 (<code>ARM</code>)</li>
+<li>IAR C/C++ Compiler 9.70.4 (<code>IAR</code>)</li>
+</ul>
 <h1><a class="anchor" id="industry-standards-and-compliance"></a>
 Industry Standards and Compliance</h1>
 <p>The PMBus middleware is designed to comply with the following industry standards:</p>
 <ul>
-<li><a href="https://pmbus.org/current-specifications/">PMBus Power System Management Protocol Specification</a> - Revision 1.5, Secure Device Application Profile: Security Level 0.</li>
+<li><a href="https://pmbus.org/current-specifications/">PMBus Power System Management Protocol Specification</a> - Revision 1.5, Secure Device Application Profile: Security Levels 0 and 1.</li>
 <li><a href="https://www.smbus.org/specs/">System Management Bus (SMBus) Specification</a> - Version 3.3.1</li>
 </ul>
 <h2><a class="anchor" id="misra-c2012-compliance"></a>
@@ -242,7 +249,7 @@ Project Deviation</h3>
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Rule 3.1 </td><td style="border: 1px solid black; padding: 8px;">The character sequences /* and // shall not be used within a comment. </td><td style="border: 1px solid black; padding: 8px;">Required. Using of the special comment symbols is needed for Doxygen comment support; it does not have any impact.  </td></tr>
 <tr>
-<td style="border: 1px solid black; padding: 8px;">Rule 5.1 </td><td style="border: 1px solid black; padding: 8px;">External identifiers shall be distinct. </td><td style="border: 1px solid black; padding: 8px;">Required. Toolchains from "Supported Software" and "Tools" documentation section are verified to work with functions whose names have similar first 31 symbols.  </td></tr>
+<td style="border: 1px solid black; padding: 8px;">Rule 5.1 </td><td style="border: 1px solid black; padding: 8px;">External identifiers shall be distinct. </td><td style="border: 1px solid black; padding: 8px;">Required. The toolchains listed in the "Compatible Software" section are verified to work with functions whose names have similar first 31 symbols.  </td></tr>
 <tr>
 <td style="border: 1px solid black; padding: 8px;">Rule 5.5 </td><td style="border: 1px solid black; padding: 8px;">Identifiers shall be distinct from macro names. </td><td style="border: 1px solid black; padding: 8px;">Required. This rule applies to the ISO:C90 standard. The middleware conforms to ISO:C99, which does not require this limitation.  </td></tr>
 <tr>

@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -110,28 +110,26 @@ $(function(){initNavTree('group__group__pmbus__macro__error__evt.html',''); init
 </div><!--header-->
 <div class="contents">
 <a name="details" id="details"></a><h2 class="groupheader">General Description</h2>
+<p>The Middleware only reports these events and never sets STATUS_BYTE, STATUS_CML or SMBALERT#. </p>
+<p>Informational events that must not be reported as a fault: <a class="el" href="#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a>, <a class="el" href="#ga8e5ff28cae5194734a3bed1f1356334a">MTB_PMBUS_ERR_RD_LESS_BYTES</a> (PMBus Part II 10.8.4) and <a class="el" href="#ga86843e3766958fb202328b5441e2ac1e">MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT</a> (19.3.7). The class of every event and its specification section are listed in the Design Considerations guide, section "Error Event Classification". </p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:ga20affc71dab47ce9654fcaa56f14bc7e" id="r_ga20affc71dab47ce9654fcaa56f14bc7e"><td class="memItemLeft" align="right" valign="top"><a id="ga20affc71dab47ce9654fcaa56f14bc7e" name="ga20affc71dab47ce9654fcaa56f14bc7e"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_RD_TOO_MANY_BYTES</b>&#160;&#160;&#160;(0x01U)</td></tr>
-<tr class="memdesc:ga20affc71dab47ce9654fcaa56f14bc7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller attempts to read too many bytes. <br /></td></tr>
+<tr class="memitem:ga20affc71dab47ce9654fcaa56f14bc7e" id="r_ga20affc71dab47ce9654fcaa56f14bc7e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga20affc71dab47ce9654fcaa56f14bc7e">MTB_PMBUS_ERR_RD_TOO_MANY_BYTES</a>&#160;&#160;&#160;(0x01U)</td></tr>
+<tr class="memdesc:ga20affc71dab47ce9654fcaa56f14bc7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller attempts to read too many bytes.  <br /></td></tr>
 <tr class="separator:ga20affc71dab47ce9654fcaa56f14bc7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaeebd739b801553c843b6585821e3b746" id="r_gaeebd739b801553c843b6585821e3b746"><td class="memItemLeft" align="right" valign="top"><a id="gaeebd739b801553c843b6585821e3b746" name="gaeebd739b801553c843b6585821e3b746"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_WR_TOO_MANY_BYTES</b>&#160;&#160;&#160;(0x02U)</td></tr>
 <tr class="memdesc:gaeebd739b801553c843b6585821e3b746"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller attempts to write too many bytes. <br /></td></tr>
 <tr class="separator:gaeebd739b801553c843b6585821e3b746"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga8eb960ef735afb6e8adaaeecfd0e5c36" id="r_ga8eb960ef735afb6e8adaaeecfd0e5c36"><td class="memItemLeft" align="right" valign="top"><a id="ga8eb960ef735afb6e8adaaeecfd0e5c36" name="ga8eb960ef735afb6e8adaaeecfd0e5c36"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_UNSUPPORTED_CMD</b>&#160;&#160;&#160;(0x04U)</td></tr>
-<tr class="memdesc:ga8eb960ef735afb6e8adaaeecfd0e5c36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Received command is unsupported or disabled. <br /></td></tr>
+<tr class="memitem:ga8eb960ef735afb6e8adaaeecfd0e5c36" id="r_ga8eb960ef735afb6e8adaaeecfd0e5c36"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8eb960ef735afb6e8adaaeecfd0e5c36">MTB_PMBUS_ERR_UNSUPPORTED_CMD</a>&#160;&#160;&#160;(0x04U)</td></tr>
+<tr class="memdesc:ga8eb960ef735afb6e8adaaeecfd0e5c36"><td class="mdescLeft">&#160;</td><td class="mdescRight">Received command is unsupported or disabled.  <br /></td></tr>
 <tr class="separator:ga8eb960ef735afb6e8adaaeecfd0e5c36"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaf4e17ec2ad4e836577f2671bb2394901" id="r_gaf4e17ec2ad4e836577f2671bb2394901"><td class="memItemLeft" align="right" valign="top"><a id="gaf4e17ec2ad4e836577f2671bb2394901" name="gaf4e17ec2ad4e836577f2671bb2394901"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_WR_LESS_BYTES</b>&#160;&#160;&#160;(0x08U)</td></tr>
-<tr class="memdesc:gaf4e17ec2ad4e836577f2671bb2394901"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller writes less byte than expected. <br /></td></tr>
+<tr class="memitem:gaf4e17ec2ad4e836577f2671bb2394901" id="r_gaf4e17ec2ad4e836577f2671bb2394901"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a>&#160;&#160;&#160;(0x08U)</td></tr>
+<tr class="memdesc:gaf4e17ec2ad4e836577f2671bb2394901"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller writes less byte than expected.  <br /></td></tr>
 <tr class="separator:gaf4e17ec2ad4e836577f2671bb2394901"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga8e5ff28cae5194734a3bed1f1356334a" id="r_ga8e5ff28cae5194734a3bed1f1356334a"><td class="memItemLeft" align="right" valign="top"><a id="ga8e5ff28cae5194734a3bed1f1356334a" name="ga8e5ff28cae5194734a3bed1f1356334a"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_RD_LESS_BYTES</b>&#160;&#160;&#160;(0x10U)</td></tr>
-<tr class="memdesc:ga8e5ff28cae5194734a3bed1f1356334a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller read less byte than expected. <br /></td></tr>
+<tr class="memitem:ga8e5ff28cae5194734a3bed1f1356334a" id="r_ga8e5ff28cae5194734a3bed1f1356334a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8e5ff28cae5194734a3bed1f1356334a">MTB_PMBUS_ERR_RD_LESS_BYTES</a>&#160;&#160;&#160;(0x10U)</td></tr>
+<tr class="memdesc:ga8e5ff28cae5194734a3bed1f1356334a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controller read less byte than expected.  <br /></td></tr>
 <tr class="separator:ga8e5ff28cae5194734a3bed1f1356334a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gae1a42e2f3cea3600ae4a4d94f4f66018" id="r_gae1a42e2f3cea3600ae4a4d94f4f66018"><td class="memItemLeft" align="right" valign="top"><a id="gae1a42e2f3cea3600ae4a4d94f4f66018" name="gae1a42e2f3cea3600ae4a4d94f4f66018"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_TIMEOUT</b>&#160;&#160;&#160;(0x20U)</td></tr>
@@ -148,9 +146,8 @@ Macros</h2></td></tr>
 <tr class="memitem:ga02da61a220f51bcd49596059ebf220c3" id="r_ga02da61a220f51bcd49596059ebf220c3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga02da61a220f51bcd49596059ebf220c3">MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG</a>&#160;&#160;&#160;(0x100U)</td></tr>
 <tr class="memdesc:ga02da61a220f51bcd49596059ebf220c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The received count byte exceeds the maximum command size.  <br /></td></tr>
 <tr class="separator:ga02da61a220f51bcd49596059ebf220c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga63b6d2ea03979ddc5d100f703aec7ffa" id="r_ga63b6d2ea03979ddc5d100f703aec7ffa"><td class="memItemLeft" align="right" valign="top"><a id="ga63b6d2ea03979ddc5d100f703aec7ffa" name="ga63b6d2ea03979ddc5d100f703aec7ffa"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY</b>&#160;&#160;&#160;(0x200U)</td></tr>
-<tr class="memdesc:ga63b6d2ea03979ddc5d100f703aec7ffa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller attempts to write data for the read only command. <br /></td></tr>
+<tr class="memitem:ga63b6d2ea03979ddc5d100f703aec7ffa" id="r_ga63b6d2ea03979ddc5d100f703aec7ffa"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga63b6d2ea03979ddc5d100f703aec7ffa">MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY</a>&#160;&#160;&#160;(0x200U)</td></tr>
+<tr class="memdesc:ga63b6d2ea03979ddc5d100f703aec7ffa"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller attempts to write data for the read only command.  <br /></td></tr>
 <tr class="separator:ga63b6d2ea03979ddc5d100f703aec7ffa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga7e7e6447da1aa4f957803401e97ffb41" id="r_ga7e7e6447da1aa4f957803401e97ffb41"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7e7e6447da1aa4f957803401e97ffb41">MTB_PMBUS_ERR_ARB_LOST</a>&#160;&#160;&#160;(0x400U)</td></tr>
 <tr class="memdesc:ga7e7e6447da1aa4f957803401e97ffb41"><td class="mdescLeft">&#160;</td><td class="mdescRight">The Middleware loses Arbitration.  <br /></td></tr>
@@ -161,13 +158,11 @@ Macros</h2></td></tr>
 <tr class="memitem:gaaf6f8498213f0941ff1947b213d90095" id="r_gaaf6f8498213f0941ff1947b213d90095"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaaf6f8498213f0941ff1947b213d90095">MTB_PMBUS_ERR_INVALID_PHASE</a>&#160;&#160;&#160;(0x1000U)</td></tr>
 <tr class="memdesc:gaaf6f8498213f0941ff1947b213d90095"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller sets an unsupported phase for the current target.  <br /></td></tr>
 <tr class="separator:gaaf6f8498213f0941ff1947b213d90095"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga6fc42223ebc7acebc248ce30cf1a6a27" id="r_ga6fc42223ebc7acebc248ce30cf1a6a27"><td class="memItemLeft" align="right" valign="top"><a id="ga6fc42223ebc7acebc248ce30cf1a6a27" name="ga6fc42223ebc7acebc248ce30cf1a6a27"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_APP_NACK_BYTE</b>&#160;&#160;&#160;(0x2000U)</td></tr>
-<tr class="memdesc:ga6fc42223ebc7acebc248ce30cf1a6a27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command callback from the application sends NACK after receiving the byte. <br /></td></tr>
+<tr class="memitem:ga6fc42223ebc7acebc248ce30cf1a6a27" id="r_ga6fc42223ebc7acebc248ce30cf1a6a27"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6fc42223ebc7acebc248ce30cf1a6a27">MTB_PMBUS_ERR_APP_NACK_BYTE</a>&#160;&#160;&#160;(0x2000U)</td></tr>
+<tr class="memdesc:ga6fc42223ebc7acebc248ce30cf1a6a27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command callback from the application sends NACK after receiving the byte.  <br /></td></tr>
 <tr class="separator:ga6fc42223ebc7acebc248ce30cf1a6a27"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gac8ca50fb30b365928def7cd87b8225d7" id="r_gac8ca50fb30b365928def7cd87b8225d7"><td class="memItemLeft" align="right" valign="top"><a id="gac8ca50fb30b365928def7cd87b8225d7" name="gac8ca50fb30b365928def7cd87b8225d7"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_WR_TO_PROT_CMD</b>&#160;&#160;&#160;(0x4000U)</td></tr>
-<tr class="memdesc:gac8ca50fb30b365928def7cd87b8225d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The error code indicating a write operation to a protected PMBus command. <br /></td></tr>
+<tr class="memitem:gac8ca50fb30b365928def7cd87b8225d7" id="r_gac8ca50fb30b365928def7cd87b8225d7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac8ca50fb30b365928def7cd87b8225d7">MTB_PMBUS_ERR_WR_TO_PROT_CMD</a>&#160;&#160;&#160;(0x4000U)</td></tr>
+<tr class="memdesc:gac8ca50fb30b365928def7cd87b8225d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The error code indicating a write operation to a protected PMBus command.  <br /></td></tr>
 <tr class="separator:gac8ca50fb30b365928def7cd87b8225d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gafb5a357e0c9f07180ef8b3d123e233d5" id="r_gafb5a357e0c9f07180ef8b3d123e233d5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafb5a357e0c9f07180ef8b3d123e233d5">MTB_PMBUS_ERR_BUS_ERROR</a>&#160;&#160;&#160;(0x8000U)</td></tr>
 <tr class="memdesc:gafb5a357e0c9f07180ef8b3d123e233d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">An error is detected on the bus.  <br /></td></tr>
@@ -179,9 +174,8 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_REQ_RD_FOR_PC_ONLY</b>&#160;&#160;&#160;(0x20000U)</td></tr>
 <tr class="memdesc:ga36afae40ce0064b9ed56facc88eddf53"><td class="mdescLeft">&#160;</td><td class="mdescRight">An error is detected when a read request occurs for a command specified as write and the process call. <br /></td></tr>
 <tr class="separator:ga36afae40ce0064b9ed56facc88eddf53"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gafe88288691e0b74cb6812334c2608247" id="r_gafe88288691e0b74cb6812334c2608247"><td class="memItemLeft" align="right" valign="top"><a id="gafe88288691e0b74cb6812334c2608247" name="gafe88288691e0b74cb6812334c2608247"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY</b>&#160;&#160;&#160;(0x40000U)</td></tr>
-<tr class="memdesc:gafe88288691e0b74cb6812334c2608247"><td class="mdescLeft">&#160;</td><td class="mdescRight">An error is detected when a write request occurs for a command specified as read and the process call. <br /></td></tr>
+<tr class="memitem:gafe88288691e0b74cb6812334c2608247" id="r_gafe88288691e0b74cb6812334c2608247"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafe88288691e0b74cb6812334c2608247">MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY</a>&#160;&#160;&#160;(0x40000U)</td></tr>
+<tr class="memdesc:gafe88288691e0b74cb6812334c2608247"><td class="mdescLeft">&#160;</td><td class="mdescRight">An error is detected when a write request occurs for a command specified as read and the process call, or as the process call only.  <br /></td></tr>
 <tr class="separator:gafe88288691e0b74cb6812334c2608247"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad3bb55c9370ca271a0a8e9b6c329db1f" id="r_gad3bb55c9370ca271a0a8e9b6c329db1f"><td class="memItemLeft" align="right" valign="top"><a id="gad3bb55c9370ca271a0a8e9b6c329db1f" name="gad3bb55c9370ca271a0a8e9b6c329db1f"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_ZONE_VALUE_OUT_OF_RANGE</b>&#160;&#160;&#160;(0x80000U)</td></tr>
@@ -201,14 +195,14 @@ Macros</h2></td></tr>
 <tr class="separator:ga8a90682ae4babfff919ae0947fdac695"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga3b226925adb4c332ff190ff1dec6135e" id="r_ga3b226925adb4c332ff190ff1dec6135e"><td class="memItemLeft" align="right" valign="top"><a id="ga3b226925adb4c332ff190ff1dec6135e" name="ga3b226925adb4c332ff190ff1dec6135e"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_ACL_WR_REJECTED</b>&#160;&#160;&#160;(0x800000U)</td></tr>
-<tr class="memdesc:ga3b226925adb4c332ff190ff1dec6135e"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACCESS_CONTROL write was rejected because the target command's ACL byte has the No More [1] or Never Again [0] bit set. <br /></td></tr>
+<tr class="memdesc:ga3b226925adb4c332ff190ff1dec6135e"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACCESS_CONTROL write was rejected: the target command's ACL byte has the No More [1] or Never Again [0] bit set, or the target command is not supported (PMBus Part II 19.2.5) <br /></td></tr>
 <tr class="separator:ga3b226925adb4c332ff190ff1dec6135e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga9308bb17ee7c75c0c6bdda26b3806e93" id="r_ga9308bb17ee7c75c0c6bdda26b3806e93"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9308bb17ee7c75c0c6bdda26b3806e93">MTB_PMBUS_ERR_PEC_REQUIRED</a>&#160;&#160;&#160;(0x1000000U)</td></tr>
-<tr class="memdesc:ga9308bb17ee7c75c0c6bdda26b3806e93"><td class="mdescLeft">&#160;</td><td class="mdescRight">A PASSKEY write was received without a valid PEC byte.  <br /></td></tr>
+<tr class="memitem:ga9308bb17ee7c75c0c6bdda26b3806e93" id="r_ga9308bb17ee7c75c0c6bdda26b3806e93"><td class="memItemLeft" align="right" valign="top"><a id="ga9308bb17ee7c75c0c6bdda26b3806e93" name="ga9308bb17ee7c75c0c6bdda26b3806e93"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_PEC_REQUIRED</b>&#160;&#160;&#160;(0x1000000U)</td></tr>
+<tr class="memdesc:ga9308bb17ee7c75c0c6bdda26b3806e93"><td class="mdescLeft">&#160;</td><td class="mdescRight">A write was received without a valid PEC byte. <br /></td></tr>
 <tr class="separator:ga9308bb17ee7c75c0c6bdda26b3806e93"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga86843e3766958fb202328b5441e2ac1e" id="r_ga86843e3766958fb202328b5441e2ac1e"><td class="memItemLeft" align="right" valign="top"><a id="ga86843e3766958fb202328b5441e2ac1e" name="ga86843e3766958fb202328b5441e2ac1e"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT</b>&#160;&#160;&#160;(0x2000000U)</td></tr>
-<tr class="memdesc:ga86843e3766958fb202328b5441e2ac1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PASSKEY fail counter reached the maximum allowed attempts and the device transitioned to the Locked Out state (no further PASSKEY unlock is possible). <br /></td></tr>
+<tr class="memitem:ga86843e3766958fb202328b5441e2ac1e" id="r_ga86843e3766958fb202328b5441e2ac1e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga86843e3766958fb202328b5441e2ac1e">MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT</a>&#160;&#160;&#160;(0x2000000U)</td></tr>
+<tr class="memdesc:ga86843e3766958fb202328b5441e2ac1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The PASSKEY fail counter reached the maximum allowed attempts and the device transitioned to the Locked Out state (no further PASSKEY unlock is possible).  <br /></td></tr>
 <tr class="separator:ga86843e3766958fb202328b5441e2ac1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gaf7c7229cc857453193c54a9d5235caa7" id="r_gaf7c7229cc857453193c54a9d5235caa7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf7c7229cc857453193c54a9d5235caa7">MTB_PMBUS_ERR_INVALID_BLOCK_COUNT</a>&#160;&#160;&#160;(0x4000000U)</td></tr>
 <tr class="memdesc:gaf7c7229cc857453193c54a9d5235caa7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller sent a block count that does not match the fixed size required by a Block Write-Block Read Process Call command (e.g., SMBALERT_MASK, which requires exactly 1).  <br /></td></tr>
@@ -216,8 +210,92 @@ Macros</h2></td></tr>
 <tr class="memitem:gaa47441ed40b6ec107ac7e313b5fff4e2" id="r_gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa47441ed40b6ec107ac7e313b5fff4e2">MTB_PMBUS_ERR_INVALID_STATUS_CMD_FOR_MASK</a>&#160;&#160;&#160;(0x8000000U)</td></tr>
 <tr class="memdesc:gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">The controller referenced a STATUS_x command code that is not one of the standard PMBus status registers and is not listed in <a class="el" href="group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c">mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds</a>.  <br /></td></tr>
 <tr class="separator:gaa47441ed40b6ec107ac7e313b5fff4e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gafd975a0c2bb1fc9282d63e520dca6449" id="r_gafd975a0c2bb1fc9282d63e520dca6449"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafd975a0c2bb1fc9282d63e520dca6449">MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</a>&#160;&#160;&#160;(0x10000000U)</td></tr>
+<tr class="memdesc:gafd975a0c2bb1fc9282d63e520dca6449"><td class="mdescLeft">&#160;</td><td class="mdescRight">A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT access targeted a read-only or reserved Security Memory Map address.  <br /></td></tr>
+<tr class="separator:gafd975a0c2bb1fc9282d63e520dca6449"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad25842deb502f93ca79ea08f44f174b6" id="r_gad25842deb502f93ca79ea08f44f174b6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a>&#160;&#160;&#160;(0x20000000U)</td></tr>
+<tr class="memdesc:gad25842deb502f93ca79ea08f44f174b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT window access (address 0x20-0x3F) was rejected because the selected buffer region does not exist or the cursor is out of bounds for that region.  <br /></td></tr>
+<tr class="separator:gad25842deb502f93ca79ea08f44f174b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga328640061b7013ab31416f352775cd57" id="r_ga328640061b7013ab31416f352775cd57"><td class="memItemLeft" align="right" valign="top"><a id="ga328640061b7013ab31416f352775cd57" name="ga328640061b7013ab31416f352775cd57"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_ERR_SEC_BLOCK_SIZE</b>&#160;&#160;&#160;(0x40000000U)</td></tr>
+<tr class="memdesc:ga328640061b7013ab31416f352775cd57"><td class="mdescLeft">&#160;</td><td class="mdescRight">A SECURITY_BLOCK / SECURITY_AUTOINCREMENT transfer size is outside the configured range. <br /></td></tr>
+<tr class="separator:ga328640061b7013ab31416f352775cd57"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga30cbdc2e8bf476b23219d9c3694f0b75" id="r_ga30cbdc2e8bf476b23219d9c3694f0b75"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga30cbdc2e8bf476b23219d9c3694f0b75">MTB_PMBUS_ERR_SEC_ACT_BUSY</a>&#160;&#160;&#160;(0x80000000U)</td></tr>
+<tr class="memdesc:ga30cbdc2e8bf476b23219d9c3694f0b75"><td class="mdescLeft">&#160;</td><td class="mdescRight">A write to the Security Action details (0x17-0x18), the Security Action request (0x19) or a buffer region was rejected because a Security Action is in progress (PMBus Part IV Section 7.3).  <br /></td></tr>
+<tr class="separator:ga30cbdc2e8bf476b23219d9c3694f0b75"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga75c024c3bdcb6b3da98177618290b5a0" id="r_ga75c024c3bdcb6b3da98177618290b5a0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a>&#160;&#160;&#160;(((uint64_t)1U) &lt;&lt; 32U)</td></tr>
+<tr class="memdesc:ga75c024c3bdcb6b3da98177618290b5a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalid or unsupported data received by the Middleware (PMBus Part II Section 10.9.3): an invalid WRITE_PROTECT value, or a PASSKEY value in the state SetNotLocked that is neither all zeros nor the passkey (Section 19.3.4 item 2).  <br /></td></tr>
+<tr class="separator:ga75c024c3bdcb6b3da98177618290b5a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="ga20affc71dab47ce9654fcaa56f14bc7e" name="ga20affc71dab47ce9654fcaa56f14bc7e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga20affc71dab47ce9654fcaa56f14bc7e">&#9670;&#160;</a></span>MTB_PMBUS_ERR_RD_TOO_MANY_BYTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_RD_TOO_MANY_BYTES&#160;&#160;&#160;(0x01U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Controller attempts to read too many bytes. </p>
+<p>Reported at the STOP or repeated START that ends the read, when the controller clocked out at least one filler byte (0xFF) after the data and PEC. </p>
+
+</div>
+</div>
+<a id="ga8eb960ef735afb6e8adaaeecfd0e5c36" name="ga8eb960ef735afb6e8adaaeecfd0e5c36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8eb960ef735afb6e8adaaeecfd0e5c36">&#9670;&#160;</a></span>MTB_PMBUS_ERR_UNSUPPORTED_CMD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_UNSUPPORTED_CMD&#160;&#160;&#160;(0x04U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Received command is unsupported or disabled. </p>
+<p>Also raised, instead of <a class="el" href="#ga63b6d2ea03979ddc5d100f703aec7ffa">MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY</a>, for a write to READ_NONCE (Part II Section 19.4.1) when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga1b01ade4d92f1579e15c2d255d2e5ca5">MTB_PMBUS_SEC_LEVEL</a> is 1 or above. </p>
+
+</div>
+</div>
+<a id="gaf4e17ec2ad4e836577f2671bb2394901" name="gaf4e17ec2ad4e836577f2671bb2394901"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf4e17ec2ad4e836577f2671bb2394901">&#9670;&#160;</a></span>MTB_PMBUS_ERR_WR_LESS_BYTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_WR_LESS_BYTES&#160;&#160;&#160;(0x08U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Controller writes less byte than expected. </p>
+<p>Informational: PMBus Part II 10.8.4 prefers not to treat an early STOP as an error, so do not report it in STATUS_CML. Not raised for a PASSKEY write while Locked or LockedOut (Part II 19.3.5, 19.3.7). </p>
+
+</div>
+</div>
+<a id="ga8e5ff28cae5194734a3bed1f1356334a" name="ga8e5ff28cae5194734a3bed1f1356334a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8e5ff28cae5194734a3bed1f1356334a">&#9670;&#160;</a></span>MTB_PMBUS_ERR_RD_LESS_BYTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_RD_LESS_BYTES&#160;&#160;&#160;(0x10U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Controller read less byte than expected. </p>
+<p>Informational, see <a class="el" href="#gaf4e17ec2ad4e836577f2671bb2394901">MTB_PMBUS_ERR_WR_LESS_BYTES</a>. </p>
+
+</div>
+</div>
 <a id="ga02da61a220f51bcd49596059ebf220c3" name="ga02da61a220f51bcd49596059ebf220c3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga02da61a220f51bcd49596059ebf220c3">&#9670;&#160;</a></span>MTB_PMBUS_ERR_BYTE_COUNT_TOO_BIG</h2>
 
@@ -231,7 +309,24 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 
 <p>The received count byte exceeds the maximum command size. </p>
-<p>Applicable only for Block Protocols </p>
+<p>Applicable only for Block Protocols. For PASSKEY it is raised in the Unlocked and SetNotLocked states and, while Locked, for a count above both 8 and the PASSKEY <code>data_size</code> (PMBus Part II 19.3.5, 19.3.9); never in LockedOut. </p>
+
+</div>
+</div>
+<a id="ga63b6d2ea03979ddc5d100f703aec7ffa" name="ga63b6d2ea03979ddc5d100f703aec7ffa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga63b6d2ea03979ddc5d100f703aec7ffa">&#9670;&#160;</a></span>MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_REQ_WR_FOR_RD_ONLY&#160;&#160;&#160;(0x200U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The controller attempts to write data for the read only command. </p>
+<p>Not raised for READ_NONCE, see <a class="el" href="#ga8eb960ef735afb6e8adaaeecfd0e5c36">MTB_PMBUS_ERR_UNSUPPORTED_CMD</a>. </p>
 
 </div>
 </div>
@@ -290,6 +385,40 @@ Macros</h2></td></tr>
 
 </div>
 </div>
+<a id="ga6fc42223ebc7acebc248ce30cf1a6a27" name="ga6fc42223ebc7acebc248ce30cf1a6a27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6fc42223ebc7acebc248ce30cf1a6a27">&#9670;&#160;</a></span>MTB_PMBUS_ERR_APP_NACK_BYTE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_APP_NACK_BYTE&#160;&#160;&#160;(0x2000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Command callback from the application sends NACK after receiving the byte. </p>
+<p>The legacy <a class="el" href="group__group__pmbus__trgt__data__structs.html#ab5fb348b8750cfa042270be0b443313c">mtb_pmbus_stc_config_t::errors_callback</a> also receives it, instead of <a class="el" href="#ga75c024c3bdcb6b3da98177618290b5a0">MTB_PMBUS_ERR_INVALID_DATA</a>, when the Middleware NACKs an invalid WRITE_PROTECT value or a PASSKEY value in the state SetNotLocked and <a class="el" href="group__group__pmbus__trgt__data__structs.html#ade4266d8ced128b274464df6b42ae8cf">mtb_pmbus_stc_config_t::errors_callback_ext</a> is not set. </p>
+
+</div>
+</div>
+<a id="gac8ca50fb30b365928def7cd87b8225d7" name="gac8ca50fb30b365928def7cd87b8225d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac8ca50fb30b365928def7cd87b8225d7">&#9670;&#160;</a></span>MTB_PMBUS_ERR_WR_TO_PROT_CMD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_WR_TO_PROT_CMD&#160;&#160;&#160;(0x4000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The error code indicating a write operation to a protected PMBus command. </p>
+<p>A write without data bytes (a Send Byte command, or a command code with no data) is discarded at the STOP condition, as there is no byte to NACK (PMBus Part II 19.2.6.1). A write + Process Call command is not NACKed on its first byte, because its write phase may belong to a read: the error is raised at the STOP condition and the write is discarded. </p>
+
+</div>
+</div>
 <a id="gafb5a357e0c9f07180ef8b3d123e233d5" name="gafb5a357e0c9f07180ef8b3d123e233d5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gafb5a357e0c9f07180ef8b3d123e233d5">&#9670;&#160;</a></span>MTB_PMBUS_ERR_BUS_ERROR</h2>
 
@@ -324,20 +453,37 @@ Macros</h2></td></tr>
 
 </div>
 </div>
-<a id="ga9308bb17ee7c75c0c6bdda26b3806e93" name="ga9308bb17ee7c75c0c6bdda26b3806e93"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9308bb17ee7c75c0c6bdda26b3806e93">&#9670;&#160;</a></span>MTB_PMBUS_ERR_PEC_REQUIRED</h2>
+<a id="gafe88288691e0b74cb6812334c2608247" name="gafe88288691e0b74cb6812334c2608247"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafe88288691e0b74cb6812334c2608247">&#9670;&#160;</a></span>MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define MTB_PMBUS_ERR_PEC_REQUIRED&#160;&#160;&#160;(0x1000000U)</td>
+          <td class="memname">#define MTB_PMBUS_ERR_REQ_WR_FOR_PC_ONLY&#160;&#160;&#160;(0x40000U)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>A PASSKEY write was received without a valid PEC byte. </p>
-<p>PEC is mandatory for PASSKEY writes when <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga3956be68469d51c67eb97fd415d1e957">MTB_PMBUS_SUPPORT_SECURITY</a> is enabled and PEC support is compiled in. </p>
+<p>An error is detected when a write request occurs for a command specified as read and the process call, or as the process call only. </p>
+<p>The write phase is ACKed, the error is raised at the STOP condition and the write is discarded. </p>
+
+</div>
+</div>
+<a id="ga86843e3766958fb202328b5441e2ac1e" name="ga86843e3766958fb202328b5441e2ac1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga86843e3766958fb202328b5441e2ac1e">&#9670;&#160;</a></span>MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_PASSKEY_LOCKED_OUT&#160;&#160;&#160;(0x2000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The PASSKEY fail counter reached the maximum allowed attempts and the device transitioned to the Locked Out state (no further PASSKEY unlock is possible). </p>
+<p>Application only: PMBus Part II 19.3.7 allows no STATUS bit or other indication to the controller, so never map it to STATUS_CML, SMBALERT# or a NACK. </p>
 
 </div>
 </div>
@@ -372,6 +518,74 @@ Macros</h2></td></tr>
 
 <p>The controller referenced a STATUS_x command code that is not one of the standard PMBus status registers and is not listed in <a class="el" href="group__group__pmbus__trgt__data__structs.html#a100529996ce24c98446de8308beaf36c">mtb_pmbus_stc_config_t::smbalert_mfr_status_cmds</a>. </p>
 <p>Applies to SMBALERT_MASK (0x1B) writes and Process Call reads; the request is rejected without updating the table or producing a response. </p>
+
+</div>
+</div>
+<a id="gafd975a0c2bb1fc9282d63e520dca6449" name="gafd975a0c2bb1fc9282d63e520dca6449"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gafd975a0c2bb1fc9282d63e520dca6449">&#9670;&#160;</a></span>MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR&#160;&#160;&#160;(0x10000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT access targeted a read-only or reserved Security Memory Map address. </p>
+<p>A read of a reserved address, or of an unhandled manufacturer address, returns 0xFF (PMBus Part IV Table 3). </p>
+
+</div>
+</div>
+<a id="gad25842deb502f93ca79ea08f44f174b6" name="gad25842deb502f93ca79ea08f44f174b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad25842deb502f93ca79ea08f44f174b6">&#9670;&#160;</a></span>MTB_PMBUS_ERR_SEC_MEM_OOB</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_SEC_MEM_OOB&#160;&#160;&#160;(0x20000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A SECURITY_BYTE / SECURITY_BLOCK / SECURITY_AUTOINCREMENT window access (address 0x20-0x3F) was rejected because the selected buffer region does not exist or the cursor is out of bounds for that region. </p>
+<p>A rejected read returns 0xFF. </p>
+
+</div>
+</div>
+<a id="ga30cbdc2e8bf476b23219d9c3694f0b75" name="ga30cbdc2e8bf476b23219d9c3694f0b75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga30cbdc2e8bf476b23219d9c3694f0b75">&#9670;&#160;</a></span>MTB_PMBUS_ERR_SEC_ACT_BUSY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_SEC_ACT_BUSY&#160;&#160;&#160;(0x80000000U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A write to the Security Action details (0x17-0x18), the Security Action request (0x19) or a buffer region was rejected because a Security Action is in progress (PMBus Part IV Section 7.3). </p>
+<p>The data is discarded. The application reports this in STATUS_CML bit 6 (Invalid or Unsupported Data). </p>
+
+</div>
+</div>
+<a id="ga75c024c3bdcb6b3da98177618290b5a0" name="ga75c024c3bdcb6b3da98177618290b5a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga75c024c3bdcb6b3da98177618290b5a0">&#9670;&#160;</a></span>MTB_PMBUS_ERR_INVALID_DATA</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MTB_PMBUS_ERR_INVALID_DATA&#160;&#160;&#160;(((uint64_t)1U) &lt;&lt; 32U)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Invalid or unsupported data received by the Middleware (PMBus Part II Section 10.9.3): an invalid WRITE_PROTECT value, or a PASSKEY value in the state SetNotLocked that is neither all zeros nor the passkey (Section 19.3.4 item 2). </p>
+<p>The application reports STATUS_CML bit 6. </p>
 
 </div>
 </div>

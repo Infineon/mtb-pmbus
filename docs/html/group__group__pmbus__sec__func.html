@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -142,6 +142,30 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L0_MISSING_WRITE_PROTECT</b>&#160;&#160;&#160;(0x04U)</td></tr>
 <tr class="memdesc:ga7a4011ab48b369b9ace08b16266e3b2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#gad204380eb4c5000f11fe656d508be713">mtb_pmbus_sec_check_l0_cmds</a> when the WRITE_PROTECT command is absent from the command table. <br /></td></tr>
 <tr class="separator:ga7a4011ab48b369b9ace08b16266e3b2d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga7114bea563f6c94f7835726f2453cbac" id="r_ga7114bea563f6c94f7835726f2453cbac"><td class="memItemLeft" align="right" valign="top"><a id="ga7114bea563f6c94f7835726f2453cbac" name="ga7114bea563f6c94f7835726f2453cbac"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_PASSKEY</b>&#160;&#160;&#160;(0x01U)</td></tr>
+<tr class="memdesc:ga7114bea563f6c94f7835726f2453cbac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the PASSKEY command is absent from the command table. <br /></td></tr>
+<tr class="separator:ga7114bea563f6c94f7835726f2453cbac"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga84d8cf3a881207f8d03accad25a749e5" id="r_ga84d8cf3a881207f8d03accad25a749e5"><td class="memItemLeft" align="right" valign="top"><a id="ga84d8cf3a881207f8d03accad25a749e5" name="ga84d8cf3a881207f8d03accad25a749e5"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_ACCESS_CONTROL</b>&#160;&#160;&#160;(0x02U)</td></tr>
+<tr class="memdesc:ga84d8cf3a881207f8d03accad25a749e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the ACCESS_CONTROL command is absent from the command table. <br /></td></tr>
+<tr class="separator:ga84d8cf3a881207f8d03accad25a749e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa52d3c93f45d927ffe6a53869bdf109d" id="r_gaa52d3c93f45d927ffe6a53869bdf109d"><td class="memItemLeft" align="right" valign="top"><a id="gaa52d3c93f45d927ffe6a53869bdf109d" name="gaa52d3c93f45d927ffe6a53869bdf109d"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_WRITE_PROTECT</b>&#160;&#160;&#160;(0x04U)</td></tr>
+<tr class="memdesc:gaa52d3c93f45d927ffe6a53869bdf109d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the WRITE_PROTECT command is absent from the command table. <br /></td></tr>
+<tr class="separator:gaa52d3c93f45d927ffe6a53869bdf109d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaa7a0d33a51969c8e8375e021a86ebc6c" id="r_gaa7a0d33a51969c8e8375e021a86ebc6c"><td class="memItemLeft" align="right" valign="top"><a id="gaa7a0d33a51969c8e8375e021a86ebc6c" name="gaa7a0d33a51969c8e8375e021a86ebc6c"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_SECURITY_BYTE</b>&#160;&#160;&#160;(0x08U)</td></tr>
+<tr class="memdesc:gaa7a0d33a51969c8e8375e021a86ebc6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the SECURITY_BYTE command is absent from the command table, or registered without mandatory PEC (missing <a class="el" href="group__group__pmbus__macro__cmd__cap.html#gacdc74f96adb7acf74bbe20e49af26d6a">MTB_PMBUS_CMD_CAP_PEC_MANDATORY</a> or <code>enable_pec</code> is false). <br /></td></tr>
+<tr class="separator:gaa7a0d33a51969c8e8375e021a86ebc6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac8b60f2c5a2cc0ffa7eb46cf453f2a6a" id="r_gac8b60f2c5a2cc0ffa7eb46cf453f2a6a"><td class="memItemLeft" align="right" valign="top"><a id="gac8b60f2c5a2cc0ffa7eb46cf453f2a6a" name="gac8b60f2c5a2cc0ffa7eb46cf453f2a6a"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_SECURITY_BLOCK</b>&#160;&#160;&#160;(0x10U)</td></tr>
+<tr class="memdesc:gac8b60f2c5a2cc0ffa7eb46cf453f2a6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the SECURITY_BLOCK command is absent from the command table. <br /></td></tr>
+<tr class="separator:gac8b60f2c5a2cc0ffa7eb46cf453f2a6a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga6876eed389064a486c41ba7d084d9efb" id="r_ga6876eed389064a486c41ba7d084d9efb"><td class="memItemLeft" align="right" valign="top"><a id="ga6876eed389064a486c41ba7d084d9efb" name="ga6876eed389064a486c41ba7d084d9efb"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>MTB_PMBUS_L1_MISSING_SECURITY_AUTOINC</b>&#160;&#160;&#160;(0x20U)</td></tr>
+<tr class="memdesc:ga6876eed389064a486c41ba7d084d9efb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit set in the <code class="param">missing_mask</code> output of <a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> when the SECURITY_AUTOINCREMENT command is absent from the command table, or registered without mandatory PEC (missing <a class="el" href="group__group__pmbus__macro__cmd__cap.html#gacdc74f96adb7acf74bbe20e49af26d6a">MTB_PMBUS_CMD_CAP_PEC_MANDATORY</a> or <code>enable_pec</code> is false). <br /></td></tr>
+<tr class="separator:ga6876eed389064a486c41ba7d084d9efb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -151,6 +175,63 @@ Functions</h2></td></tr>
 <tr class="memitem:gad204380eb4c5000f11fe656d508be713" id="r_gad204380eb4c5000f11fe656d508be713"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad204380eb4c5000f11fe656d508be713">mtb_pmbus_sec_check_l0_cmds</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t *missing_mask)</td></tr>
 <tr class="memdesc:gad204380eb4c5000f11fe656d508be713"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks that all mandatory Security Level 0 commands are registered in the command table.  <br /></td></tr>
 <tr class="separator:gad204380eb4c5000f11fe656d508be713"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2045f5541dd91afbc3c04aad322e1680" id="r_ga2045f5541dd91afbc3c04aad322e1680"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t *missing_mask)</td></tr>
+<tr class="memdesc:ga2045f5541dd91afbc3c04aad322e1680"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks that all mandatory Security Level 1 commands are registered in the command table: the three commands inherited from Security Level 0 (<code>MTB_PMBUS_PASSKEY_CMD_CODE</code>, <code>MTB_PMBUS_ACCESS_CONTROL_CMD_CODE</code>, <code>MTB_PMBUS_WRITE_PROTECT_CMD_CODE</code>) plus <code>MTB_PMBUS_SECURITY_BYTE_CMD_CODE</code>, <code>MTB_PMBUS_SECURITY_BLOCK_CMD_CODE</code> and <code>MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE</code>.  <br /></td></tr>
+<tr class="separator:ga2045f5541dd91afbc3c04aad322e1680"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac9cb8ceedaf63119d6384ad483a9d36c" id="r_gac9cb8ceedaf63119d6384ad483a9d36c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac9cb8ceedaf63119d6384ad483a9d36c">mtb_pmbus_sec_mem_read_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t addr)</td></tr>
+<tr class="memdesc:gac9cb8ceedaf63119d6384ad483a9d36c"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: reads one byte from the Security Memory Map.  <br /></td></tr>
+<tr class="separator:gac9cb8ceedaf63119d6384ad483a9d36c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga2c16fdc7ed86f0e40974c17115f9eccf" id="r_ga2c16fdc7ed86f0e40974c17115f9eccf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2c16fdc7ed86f0e40974c17115f9eccf">mtb_pmbus_sec_mem_write_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t addr, uint8_t value)</td></tr>
+<tr class="memdesc:ga2c16fdc7ed86f0e40974c17115f9eccf"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: writes one byte to the Security Memory Map.  <br /></td></tr>
+<tr class="separator:ga2c16fdc7ed86f0e40974c17115f9eccf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga42c836de6a9178e3d71309bd13f6a25b" id="r_ga42c836de6a9178e3d71309bd13f6a25b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga42c836de6a9178e3d71309bd13f6a25b">mtb_pmbus_sec_set_fw_version_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint16_t version)</td></tr>
+<tr class="memdesc:ga42c836de6a9178e3d71309bd13f6a25b"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: sets the firmware and configuration version published in the Security Memory Map (registers 0x04 and 0x05, PMBus Part IV Section 12.1.2, Table 41).  <br /></td></tr>
+<tr class="separator:ga42c836de6a9178e3d71309bd13f6a25b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga154cf54eefdb9f8d098e563993ea88f5" id="r_ga154cf54eefdb9f8d098e563993ea88f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga154cf54eefdb9f8d098e563993ea88f5">mtb_pmbus_sec_set_fw_version</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint16_t version)</td></tr>
+<tr class="memdesc:ga154cf54eefdb9f8d098e563993ea88f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga42c836de6a9178e3d71309bd13f6a25b">mtb_pmbus_sec_set_fw_version_isr</a>.  <br /></td></tr>
+<tr class="separator:ga154cf54eefdb9f8d098e563993ea88f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga84c131ab6a9ca5f2cab5b2cb51f599a5" id="r_ga84c131ab6a9ca5f2cab5b2cb51f599a5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga84c131ab6a9ca5f2cab5b2cb51f599a5">mtb_pmbus_sec_block_read_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t addr, uint8_t length, uint8_t *data_out)</td></tr>
+<tr class="memdesc:ga84c131ab6a9ca5f2cab5b2cb51f599a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: reads a consecutive block from the Security Memory Map.  <br /></td></tr>
+<tr class="separator:ga84c131ab6a9ca5f2cab5b2cb51f599a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga105be4bc8be345eb8009fdf9b6272654" id="r_ga105be4bc8be345eb8009fdf9b6272654"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga105be4bc8be345eb8009fdf9b6272654">mtb_pmbus_sec_block_write_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t addr, uint8_t length, const uint8_t *data)</td></tr>
+<tr class="memdesc:ga105be4bc8be345eb8009fdf9b6272654"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: writes a consecutive block to the Security Memory Map.  <br /></td></tr>
+<tr class="separator:ga105be4bc8be345eb8009fdf9b6272654"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaca9f2bd4616d9793800e14d39f37fa7d" id="r_gaca9f2bd4616d9793800e14d39f37fa7d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaca9f2bd4616d9793800e14d39f37fa7d">mtb_pmbus_sec_autoinc_write_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t length, const uint8_t *data)</td></tr>
+<tr class="memdesc:gaca9f2bd4616d9793800e14d39f37fa7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: performs one SECURITY_AUTOINCREMENT block write into the buffer window.  <br /></td></tr>
+<tr class="separator:gaca9f2bd4616d9793800e14d39f37fa7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga89602bfa2618d45594530edfa481fa62" id="r_ga89602bfa2618d45594530edfa481fa62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga89602bfa2618d45594530edfa481fa62">mtb_pmbus_sec_autoinc_read_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t *data_out, uint8_t *length_out)</td></tr>
+<tr class="memdesc:ga89602bfa2618d45594530edfa481fa62"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: performs one SECURITY_AUTOINCREMENT block read from the buffer window.  <br /></td></tr>
+<tr class="separator:ga89602bfa2618d45594530edfa481fa62"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gabc9a155de664038f7f85a3159f07be0b" id="r_gabc9a155de664038f7f85a3159f07be0b"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gabc9a155de664038f7f85a3159f07be0b">mtb_pmbus_get_nonce_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t *nonce_out)</td></tr>
+<tr class="memdesc:gabc9a155de664038f7f85a3159f07be0b"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: returns the current READ_NONCE value (Part II Section 19.4).  <br /></td></tr>
+<tr class="separator:gabc9a155de664038f7f85a3159f07be0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga366ab35b527046534653c07c562185e4" id="r_ga366ab35b527046534653c07c562185e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga366ab35b527046534653c07c562185e4">mtb_pmbus_nonce_consume_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
+<tr class="memdesc:ga366ab35b527046534653c07c562185e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: marks the current READ_NONCE value as used and generates a new one.  <br /></td></tr>
+<tr class="separator:ga366ab35b527046534653c07c562185e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga63abc2ca2e44451ecba88d49252a3a5e" id="r_ga63abc2ca2e44451ecba88d49252a3a5e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
+<tr class="memdesc:ga63abc2ca2e44451ecba88d49252a3a5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepares the nonce and the dynamic passkey of the instance (Part II Section 19.3.10).  <br /></td></tr>
+<tr class="separator:ga63abc2ca2e44451ecba88d49252a3a5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaf4443676cff10f8eaf8286b6d01d6876" id="r_gaf4443676cff10f8eaf8286b6d01d6876"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf4443676cff10f8eaf8286b6d01d6876">mtb_pmbus_sec_hal_check</a> (const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
+<tr class="memdesc:gaf4443676cff10f8eaf8286b6d01d6876"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks that the application-supplied Security HAL provides every callback mandated by the compiled Security Level.  <br /></td></tr>
+<tr class="separator:gaf4443676cff10f8eaf8286b6d01d6876"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gac997a4ebf7e260085997b5eb05d0ca0c" id="r_gac997a4ebf7e260085997b5eb05d0ca0c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac997a4ebf7e260085997b5eb05d0ca0c">mtb_pmbus_sec_act_get_status</a> (const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst)</td></tr>
+<tr class="memdesc:gac997a4ebf7e260085997b5eb05d0ca0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the Security Action status (Security Memory Map address 0x15, PMBus Part IV Table 12).  <br /></td></tr>
+<tr class="separator:gac997a4ebf7e260085997b5eb05d0ca0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga1b56e51c885008800f22b7499d16e2d7" id="r_ga1b56e51c885008800f22b7499d16e2d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga1b56e51c885008800f22b7499d16e2d7">mtb_pmbus_sec_act_complete_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t status)</td></tr>
+<tr class="memdesc:ga1b56e51c885008800f22b7499d16e2d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: completes the Security Action that is in progress.  <br /></td></tr>
+<tr class="separator:ga1b56e51c885008800f22b7499d16e2d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga51ab279cf4f66c8799bbbac8ecd9ec8a" id="r_ga51ab279cf4f66c8799bbbac8ecd9ec8a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga51ab279cf4f66c8799bbbac8ecd9ec8a">mtb_pmbus_sec_act_complete</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t status)</td></tr>
+<tr class="memdesc:ga51ab279cf4f66c8799bbbac8ecd9ec8a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#ga1b56e51c885008800f22b7499d16e2d7">mtb_pmbus_sec_act_complete_isr</a>.  <br /></td></tr>
+<tr class="separator:ga51ab279cf4f66c8799bbbac8ecd9ec8a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gab77f754d28a26c792c92b8a702488035" id="r_gab77f754d28a26c792c92b8a702488035"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab77f754d28a26c792c92b8a702488035">mtb_pmbus_sec_attest_kdf_input_a</a> (const uint8_t *nonce, uint8_t *x_out)</td></tr>
+<tr class="memdesc:gab77f754d28a26c792c92b8a702488035"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the Keyed Hash A input X of the attestation key derivation (Part IV Table 23).  <br /></td></tr>
+<tr class="separator:gab77f754d28a26c792c92b8a702488035"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaec08988d6cfc98891636991785140d57" id="r_gaec08988d6cfc98891636991785140d57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t status, const uint8_t *mac, uint8_t mac_len)</td></tr>
+<tr class="memdesc:gaec08988d6cfc98891636991785140d57"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR-safe: ends the attestation that is in progress (Security Action 0x00).  <br /></td></tr>
+<tr class="separator:gaec08988d6cfc98891636991785140d57"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga48ef0a4925fdb91f0562c169f0a1184c" id="r_ga48ef0a4925fdb91f0562c169f0a1184c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga48ef0a4925fdb91f0562c169f0a1184c">mtb_pmbus_sec_attest_complete</a> (<a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *inst, uint8_t status, const uint8_t *mac, uint8_t mac_len)</td></tr>
+<tr class="memdesc:ga48ef0a4925fdb91f0562c169f0a1184c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Thread-safe variant of <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>.  <br /></td></tr>
+<tr class="separator:ga48ef0a4925fdb91f0562c169f0a1184c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="ga83888d9ad83fa27d35ae7a5ab0348f7d" name="ga83888d9ad83fa27d35ae7a5ab0348f7d"></a>
@@ -207,6 +288,694 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> if all three commands are present, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a">MTB_PMBUS_STATUS_L0_CMDS_MISSING</a> otherwise, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">inst</code> is NULL. </dd></dl>
+
+</div>
+</div>
+<a id="ga2045f5541dd91afbc3c04aad322e1680" name="ga2045f5541dd91afbc3c04aad322e1680"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2045f5541dd91afbc3c04aad322e1680">&#9670;&#160;</a></span>mtb_pmbus_sec_check_l1_cmds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_check_l1_cmds </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>missing_mask</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Checks that all mandatory Security Level 1 commands are registered in the command table: the three commands inherited from Security Level 0 (<code>MTB_PMBUS_PASSKEY_CMD_CODE</code>, <code>MTB_PMBUS_ACCESS_CONTROL_CMD_CODE</code>, <code>MTB_PMBUS_WRITE_PROTECT_CMD_CODE</code>) plus <code>MTB_PMBUS_SECURITY_BYTE_CMD_CODE</code>, <code>MTB_PMBUS_SECURITY_BLOCK_CMD_CODE</code> and <code>MTB_PMBUS_SECURITY_AUTOINC_CMD_CODE</code>. </p>
+<p>When any of them is registered, also confirms it carries <a class="el" href="group__group__pmbus__macro__cmd__cap.html#gacdc74f96adb7acf74bbe20e49af26d6a">MTB_PMBUS_CMD_CAP_PEC_MANDATORY</a> and that <code>cfg-&gt;enable_pec</code> is true; a registered but misconfigured command is reported the same as absent.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+    <tr><td class="paramname">missing_mask</td><td>Output bitmask of missing commands. Use <a class="el" href="#ga7114bea563f6c94f7835726f2453cbac">MTB_PMBUS_L1_MISSING_PASSKEY</a>, <a class="el" href="#ga84d8cf3a881207f8d03accad25a749e5">MTB_PMBUS_L1_MISSING_ACCESS_CONTROL</a>, <a class="el" href="#gaa52d3c93f45d927ffe6a53869bdf109d">MTB_PMBUS_L1_MISSING_WRITE_PROTECT</a>, <a class="el" href="#gaa7a0d33a51969c8e8375e021a86ebc6c">MTB_PMBUS_L1_MISSING_SECURITY_BYTE</a>, <a class="el" href="#gac8b60f2c5a2cc0ffa7eb46cf453f2a6a">MTB_PMBUS_L1_MISSING_SECURITY_BLOCK</a>, and <a class="el" href="#ga6876eed389064a486c41ba7d084d9efb">MTB_PMBUS_L1_MISSING_SECURITY_AUTOINC</a> to test individual bits. Set to 0 on success. May be NULL if the caller does not need details. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> if all six commands are present and correctly configured, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a61897a9000247e720f1efc1e57d03f66">MTB_PMBUS_STATUS_L1_CMDS_MISSING</a> otherwise; <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">inst</code> is NULL. </dd></dl>
+
+</div>
+</div>
+<a id="gac9cb8ceedaf63119d6384ad483a9d36c" name="gac9cb8ceedaf63119d6384ad483a9d36c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac9cb8ceedaf63119d6384ad483a9d36c">&#9670;&#160;</a></span>mtb_pmbus_sec_mem_read_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t mtb_pmbus_sec_mem_read_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: reads one byte from the Security Memory Map. </p>
+<p>Window addresses (0x20-0x3F) are routed through the Security HAL region callback (<code><a class="el" href="group__group__pmbus__trgt__data__structs.html#gaa7e538ead3bc4fb3603ff47de84bc9fa" title="Security HAL: buffer region byte I/O callback.">mtb_pmbus_sec_region_cb_t</a></code>); if it rejects the region as undefined or the cursor as out of bounds, 0xFF is returned and <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a> is reported.</p>
+<p>A read of the reserved area (0x40-0xCF), or of the manufacturer area (0xD0-0xFF) when <code>sec_mem_mfr_cb</code> is NULL or fails, returns 0xFF and reports <a class="el" href="group__group__pmbus__macro__error__evt.html#gafd975a0c2bb1fc9282d63e520dca6449">MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</a> (PMBus Part IV Table 3).</p>
+<p>A reported read error does not change the read response. It is passed to <code>errors_callback</code> at the end of the transfer, so the application can set STATUS_CML bit 6 (Invalid or Unsupported Data).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">addr</td><td>Byte address within the map (0x00-0xFF). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The current byte value stored at <code class="param">addr</code>, or 0xFF if the read is invalid.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>The read error is stored in the instance, so call this only from the callbacks of the transfer being served; an error set by a call made outside a transfer is reported at the end of the next transfer.</dd>
+<dd>
+Call this from the owning command's callback, during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a> event (SECURITY_BYTE-style byte reads) or the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event when preparing a Process Call response ahead of the read phase, followed by <a class="el" href="group__group__pmbus__cmd__func.html#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr()</a> to queue the result. </dd></dl>
+
+</div>
+</div>
+<a id="ga2c16fdc7ed86f0e40974c17115f9eccf" name="ga2c16fdc7ed86f0e40974c17115f9eccf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2c16fdc7ed86f0e40974c17115f9eccf">&#9670;&#160;</a></span>mtb_pmbus_sec_mem_write_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_mem_write_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: writes one byte to the Security Memory Map. </p>
+<p>Read-only / reserved addresses (0x00-0x16 and 0x40-0xCF) are rejected: the register is left unchanged, <a class="el" href="group__group__pmbus__macro__error__evt.html#gafd975a0c2bb1fc9282d63e520dca6449">MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</a> is set in <code>inst-&gt;errors</code>, and <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> is returned.</p>
+<p>A value for <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a> outside <code>MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX</code> or wider than the window (<a class="el" href="group__group__pmbus__sec__mem__macro.html#ga46ccac2ab704664f4cfe2abcb291cca9">MTB_PMBUS_SEC_MEM_WINDOW_WIDTH</a>) is rejected the same way with <a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a> (PMBus Part IV Section 6.4.2).</p>
+<p>Window addresses (0x20-0x3F) are routed through the Security HAL region callback (<code><a class="el" href="group__group__pmbus__trgt__data__structs.html#gaa7e538ead3bc4fb3603ff47de84bc9fa" title="Security HAL: buffer region byte I/O callback.">mtb_pmbus_sec_region_cb_t</a></code>); if it rejects the region as undefined or the cursor as out of bounds, <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a> is set in <code>inst-&gt;errors</code> and <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> is returned.</p>
+<p>Manufacturer area addresses (0xD0-0xFF) are passed to <code>sec_mem_mfr_cb</code>; if it is NULL or reports failure, <a class="el" href="group__group__pmbus__macro__error__evt.html#gafd975a0c2bb1fc9282d63e520dca6449">MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</a> is set in <code>inst-&gt;errors</code> and <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> is returned.</p>
+<p>Writes to the Security Action details (0x17, 0x18) and request (0x19) registers and to the buffer regions drive the Security Action request engine (<a class="el" href="group__group__pmbus__sec__act__macro.html">Security Action Request Engine Macros</a>). While a Security Action is in progress, such a write is discarded, <a class="el" href="group__group__pmbus__macro__error__evt.html#ga30cbdc2e8bf476b23219d9c3694f0b75">MTB_PMBUS_ERR_SEC_ACT_BUSY</a> is set in <code>inst-&gt;errors</code> and <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> is returned (PMBus Part IV Section 7.3).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">addr</td><td>Byte address within the map (0x00-0xFF). </td></tr>
+    <tr><td class="paramname">value</td><td>Byte value to store. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">addr</code> is read-only, <code class="param">value</code> is an unsupported <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a>, the window access is out of bounds, the manufacturer area write is rejected or a Security Action is in progress.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the owning command's callback, during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event, after reading the received bytes with <a class="el" href="group__group__pmbus__cmd__func.html#gafbe4c341f5e456a5fc9c740116c8db92">mtb_pmbus_cmd_read_data_isr()</a>. </dd></dl>
+
+</div>
+</div>
+<a id="ga42c836de6a9178e3d71309bd13f6a25b" name="ga42c836de6a9178e3d71309bd13f6a25b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga42c836de6a9178e3d71309bd13f6a25b">&#9670;&#160;</a></span>mtb_pmbus_sec_set_fw_version_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mtb_pmbus_sec_set_fw_version_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>version</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: sets the firmware and configuration version published in the Security Memory Map (registers 0x04 and 0x05, PMBus Part IV Section 12.1.2, Table 41). </p>
+<p>The least significant byte goes to 0x04 and the most significant byte to 0x05. The registers are 0 after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>, which clears them: call this function after every initialization. The meaning of the value and the rule that it does not decrease belong to the application.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">version</td><td>The firmware and configuration version. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga154cf54eefdb9f8d098e563993ea88f5" name="ga154cf54eefdb9f8d098e563993ea88f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga154cf54eefdb9f8d098e563993ea88f5">&#9670;&#160;</a></span>mtb_pmbus_sec_set_fw_version()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_set_fw_version </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>version</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#ga42c836de6a9178e3d71309bd13f6a25b">mtb_pmbus_sec_set_fw_version_isr</a>. </p>
+<p>Disables the PMBus interrupt while the registers are updated, so that a host never reads the two bytes from different versions.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">version</td><td>The firmware and configuration version. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> if a PMBus transaction is in progress; the version is not changed then. </dd></dl>
+
+</div>
+</div>
+<a id="ga84c131ab6a9ca5f2cab5b2cb51f599a5" name="ga84c131ab6a9ca5f2cab5b2cb51f599a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga84c131ab6a9ca5f2cab5b2cb51f599a5">&#9670;&#160;</a></span>mtb_pmbus_sec_block_read_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_block_read_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data_out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: reads a consecutive block from the Security Memory Map. </p>
+<p>The block length is validated before any byte is read. Window addresses (0x20-0x3F) route through the Security HAL region callback per byte, same as <a class="el" href="#gac9cb8ceedaf63119d6384ad483a9d36c">mtb_pmbus_sec_mem_read_isr</a>. A byte that cannot be read returns 0xFF and is reported like in <a class="el" href="#gac9cb8ceedaf63119d6384ad483a9d36c">mtb_pmbus_sec_mem_read_isr</a>; the call still returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> and the block is delivered.</p>
+<p>If <code class="param">addr</code> + <code class="param">length</code> exceeds the map (0x100), the bytes up to 0xFF are read normally and the rest read as 0xFF (PMBus Part II Section 19.6.2). <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a> is reported (Part IV Table 3), the call still returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> and the block is delivered with its PEC.</p>
+<p>An accepted read stores <code class="param">length</code> in <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a>, which sets the block length of the following SECURITY_AUTOINCREMENT reads (PMBus Part II Section 19.6.2). A rejected read leaves <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a> unchanged.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">addr</td><td>Starting byte address within the map (0x00-0xFF). </td></tr>
+    <tr><td class="paramname">length</td><td>Number of bytes to read; must be within <code>MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX</code> and must not exceed the window width (<a class="el" href="group__group__pmbus__sec__mem__macro.html#ga46ccac2ab704664f4cfe2abcb291cca9">MTB_PMBUS_SEC_MEM_WINDOW_WIDTH</a>). </td></tr>
+    <tr><td class="paramname">data_out</td><td>Output buffer receiving <code class="param">length</code> bytes. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> on success, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">length</code> is out of range (<a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a>).</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the owning command's callback, during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event once the Block Write-Block Read Process Call write phase (address + length) has been received, then queue <code class="param">data_out</code> with <a class="el" href="group__group__pmbus__cmd__func.html#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr()</a> before the read phase starts. </dd></dl>
+
+</div>
+</div>
+<a id="ga105be4bc8be345eb8009fdf9b6272654" name="ga105be4bc8be345eb8009fdf9b6272654"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga105be4bc8be345eb8009fdf9b6272654">&#9670;&#160;</a></span>mtb_pmbus_sec_block_write_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_block_write_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: writes a consecutive block to the Security Memory Map. </p>
+<p>The complete address span is validated (size, wraparound, read-only/reserved addresses and, while a Security Action is in progress, the guarded addresses 0x17-0x19 and 0x20-0x3F) before any byte is written, so a rejected block never partially commits. Window/manufacturer-area addresses still dispatch per byte through <a class="el" href="#ga2c16fdc7ed86f0e40974c17115f9eccf">mtb_pmbus_sec_mem_write_isr</a>. A value for <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a> that <a class="el" href="#ga2c16fdc7ed86f0e40974c17115f9eccf">mtb_pmbus_sec_mem_write_isr</a> would reject also rejects the block (<a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a>).</p>
+<p>A block that starts at a valid window low byte index but runs past the end of the buffer region keeps the bytes that fit, discards the rest and raises no error (PMBus Part IV Section 6.4.3). An invalid index or an undefined region is rejected with <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">addr</td><td>Starting byte address within the map (0x00-0xFF). </td></tr>
+    <tr><td class="paramname">length</td><td>Number of data bytes to write, not counting the address byte. The SMBus block length <code class="param">length</code> + 1 must be within <code>MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX</code>. </td></tr>
+    <tr><td class="paramname">data</td><td>Buffer of <code class="param">length</code> bytes to write. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> on success, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> on size/address-range rejection (<a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a>, <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a>) or a read-only/window write failure (<a class="el" href="group__group__pmbus__macro__error__evt.html#gafd975a0c2bb1fc9282d63e520dca6449">MTB_PMBUS_ERR_SEC_MEM_BAD_ADDR</a>).</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the owning command's callback, during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event for a genuine Block Write (not a Process Call read-setup — use <a class="el" href="group__group__pmbus__cmd__func.html#gaba5127a2200d5c62d1b34002af1f0f0d">mtb_pmbus_cmd_process_call_wr_done()</a> to tell the two apart), after reading the received bytes with <a class="el" href="group__group__pmbus__cmd__func.html#gafbe4c341f5e456a5fc9c740116c8db92">mtb_pmbus_cmd_read_data_isr()</a>. </dd></dl>
+
+</div>
+</div>
+<a id="gaca9f2bd4616d9793800e14d39f37fa7d" name="gaca9f2bd4616d9793800e14d39f37fa7d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaca9f2bd4616d9793800e14d39f37fa7d">&#9670;&#160;</a></span>mtb_pmbus_sec_autoinc_write_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_autoinc_write_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: performs one SECURITY_AUTOINCREMENT block write into the buffer window. </p>
+<p>Writes <code class="param">length</code> bytes through the 0x20-0x3F data window to the buffer region selected by <a class="el" href="group__group__pmbus__sec__mem__macro.html#gabb5bf330a11c71fb368d498124f32a1d">MTB_PMBUS_SEC_MEM_BUFFER_REGION_TARGET</a>, starting at the 24-bit cursor stored at <a class="el" href="group__group__pmbus__sec__mem__macro.html#gaffe9d2dce21db4ee86f042cd2152a685">MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_BASE</a>, then advances the cursor by <code class="param">length</code> (modulo 2^24). Bytes go through the same window path as SECURITY_BYTE / SECURITY_BLOCK window writes (Security HAL region callback <code><a class="el" href="group__group__pmbus__trgt__data__structs.html#gaa7e538ead3bc4fb3603ff47de84bc9fa" title="Security HAL: buffer region byte I/O callback.">mtb_pmbus_sec_region_cb_t</a></code>, one byte per call). No Security Memory Map control register (0x17-0x19) is touched.</p>
+<p>Rejection and out-of-bounds handling follow PMBus Part IV Section 6.4:</p><ul>
+<li>A Security Action is in progress: <a class="el" href="group__group__pmbus__macro__error__evt.html#ga30cbdc2e8bf476b23219d9c3694f0b75">MTB_PMBUS_ERR_SEC_ACT_BUSY</a> is set, nothing is written and the cursor is unchanged (Part IV Section 7.3).</li>
+<li><code class="param">length</code> outside <code>MTB_PMBUS_BLOCK_WRITE_SIZE_MIN/MAX</code> or wider than the window (<a class="el" href="group__group__pmbus__sec__mem__macro.html#ga46ccac2ab704664f4cfe2abcb291cca9">MTB_PMBUS_SEC_MEM_WINDOW_WIDTH</a>): <a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a> is set, nothing is written and the cursor is unchanged.</li>
+<li>The first byte is rejected by the region callback (undefined region or invalid cursor): <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a> is set, nothing is written and the cursor is unchanged.</li>
+<li>A later byte is rejected (the block runs past the end of the region): the remaining bytes are discarded without an error, the bytes before it stay committed, and the cursor still advances by <code class="param">length</code>.</li>
+</ul>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">length</td><td>Number of data bytes in the block (the SMBus block count). </td></tr>
+    <tr><td class="paramname">data</td><td>Buffer of <code class="param">length</code> bytes to write. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> if the block was accepted, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> on a size or first-byte rejection.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the SECURITY_AUTOINCREMENT callback during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8aeac77695ce7791720400a69447b86efa">MTB_PMBUS_CMD_WRITE_DONE</a> event, after reading the received bytes with <a class="el" href="group__group__pmbus__cmd__func.html#gafbe4c341f5e456a5fc9c740116c8db92">mtb_pmbus_cmd_read_data_isr()</a>. The event fires only after the mandatory PEC has been verified, so a transaction with a bad or missing PEC never reaches this function. </dd></dl>
+
+</div>
+</div>
+<a id="ga89602bfa2618d45594530edfa481fa62" name="ga89602bfa2618d45594530edfa481fa62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga89602bfa2618d45594530edfa481fa62">&#9670;&#160;</a></span>mtb_pmbus_sec_autoinc_read_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_autoinc_read_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data_out</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>length_out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: performs one SECURITY_AUTOINCREMENT block read from the buffer window. </p>
+<p>Reads N bytes, where N is the value held in <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a>, through the 0x20-0x3F data window from the buffer region selected by <a class="el" href="group__group__pmbus__sec__mem__macro.html#gabb5bf330a11c71fb368d498124f32a1d">MTB_PMBUS_SEC_MEM_BUFFER_REGION_TARGET</a>, starting at the 24-bit cursor stored at <a class="el" href="group__group__pmbus__sec__mem__macro.html#gaffe9d2dce21db4ee86f042cd2152a685">MTB_PMBUS_SEC_MEM_WINDOW_LO_IDX_BASE</a>, then advances the cursor by N (modulo 2^24). A byte the region callback cannot provide (undefined region, or cursor past the end of the region) reads as 0xFF and <a class="el" href="group__group__pmbus__macro__error__evt.html#gad25842deb502f93ca79ea08f44f174b6">MTB_PMBUS_ERR_SEC_MEM_OOB</a> is reported at the end of the transfer, same as <a class="el" href="#gac9cb8ceedaf63119d6384ad483a9d36c">mtb_pmbus_sec_mem_read_isr</a>; the call still returns <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> and the block is delivered.</p>
+<p>If N is outside <code>MTB_PMBUS_BLOCK_READ_SIZE_MIN/MAX</code> or wider than the window (<a class="el" href="group__group__pmbus__sec__mem__macro.html#ga46ccac2ab704664f4cfe2abcb291cca9">MTB_PMBUS_SEC_MEM_WINDOW_WIDTH</a>), <a class="el" href="group__group__pmbus__macro__error__evt.html#ga328640061b7013ab31416f352775cd57">MTB_PMBUS_ERR_SEC_BLOCK_SIZE</a> is set, no data is produced, <code class="param">length_out</code> is set to 0 and the cursor is unchanged. The controller then reads 0xFF for every byte and no valid byte count or PEC (PMBus Part IV Table 3). Writes and SECURITY_BLOCK reads only store a supported value in <a class="el" href="group__group__pmbus__sec__mem__macro.html#ga38eefbc3b5ebc0a715349ff53643639e">MTB_PMBUS_SEC_MEM_READ_LENGTH</a>, so N can be invalid only while it has not been programmed yet (it is 0 after <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>).</p>
+<p>Table 3 also requires the application to report the rejection in STATUS_CML (bit 6, Invalid or Unsupported Data); the cause is delivered through <code>errors_callback</code>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">data_out</td><td>Output buffer receiving up to <code>MTB_PMBUS_BLOCK_READ_SIZE_MAX</code> bytes. Must not be NULL. </td></tr>
+    <tr><td class="paramname">length_out</td><td>Receives the number of bytes written to <code class="param">data_out</code>. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> on success, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if N is invalid.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the SECURITY_AUTOINCREMENT callback during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a> event, then queue the result with <a class="el" href="group__group__pmbus__cmd__func.html#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr()</a> using <code class="param">length_out</code> as the size, also on failure (size 0), so no stale data from an earlier transfer is returned. The cursor advances when the response is prepared; if the PRoT detects a PEC error in the response it must re-write the window low byte index (PMBus Part IV Section 6.4.1). </dd></dl>
+
+</div>
+</div>
+<a id="gabc9a155de664038f7f85a3159f07be0b" name="gabc9a155de664038f7f85a3159f07be0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabc9a155de664038f7f85a3159f07be0b">&#9670;&#160;</a></span>mtb_pmbus_get_nonce_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t mtb_pmbus_get_nonce_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>nonce_out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: returns the current READ_NONCE value (Part II Section 19.4). </p>
+<p>The Middleware generates the nonce itself with the Security HAL <code>nonce_cb:</code> at <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a> and again after every <a class="el" href="#ga366ab35b527046534653c07c562185e4">mtb_pmbus_nonce_consume_isr()</a>. Values that are all 0x00 or all 0xFF are never published (Section 19.4.5). If no valid nonce is available (for example <code>nonce_cb</code> failed), one new attempt is made here, that is one <code>nonce_cb</code> call, and if it fails again the function returns 0 ("Nonce Not Ready", Section 19.4.6). A valid nonce is returned without calling <code>nonce_cb</code>. The call runs in the caller's ISR context, so <code>nonce_cb</code> must return quickly (see <a class="el" href="group__group__pmbus__trgt__data__structs.html#ga194751c62408412b89fd9d8c5807be58">mtb_pmbus_sec_nonce_cb_t</a>).</p>
+<p>With dynamic passkeys (<a class="el" href="group__group__pmbus__trgt__data__structs.html#af5a9a9987ee0614392ea483b0ca56aca">mtb_pmbus_sec_hal_t::dyn_passkey_cb</a> set) this function never calls <code>nonce_cb:</code> <a class="el" href="#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a> generates the nonce together with its dynamic passkey, and the function returns 0 until both are ready.</p>
+<p>Reading does not consume the nonce. Section 19.4.3 invalidates it only when another command uses it; the application reports that with <a class="el" href="#ga366ab35b527046534653c07c562185e4">mtb_pmbus_nonce_consume_isr</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">nonce_out</td><td>Output buffer of at least <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga6c18fc9c0ed516547b8aa26fa8421b10">MTB_PMBUS_NONCE_SIZE</a> bytes. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of nonce bytes written to <code class="param">nonce_out</code> (<a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga6c18fc9c0ed516547b8aa26fa8421b10">MTB_PMBUS_NONCE_SIZE</a>), or 0 if no valid nonce is available.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call this from the READ_NONCE callback during the <a class="el" href="group__group__pmbus__trgt__enums.html#gga426197c6d8c9f79a45b1acf2325238c8a3e4f64ae46718c85a8584b73733b9143">MTB_PMBUS_CMD_READ_REQ</a> event, then queue the result with <a class="el" href="group__group__pmbus__cmd__func.html#ga2ee92e6204967467b456585b3473b645">mtb_pmbus_cmd_update_data_isr()</a> using the returned value as the size, also when it is 0: the response is then a Block Read with Block Size 0x00, one of the three valid "Invalid NONCE" responses of Section 19.4.6. The same function gives a PASSKEY or manufacturer command callback the nonce to hash. </dd></dl>
+
+</div>
+</div>
+<a id="ga366ab35b527046534653c07c562185e4" name="ga366ab35b527046534653c07c562185e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga366ab35b527046534653c07c562185e4">&#9670;&#160;</a></span>mtb_pmbus_nonce_consume_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mtb_pmbus_nonce_consume_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: marks the current READ_NONCE value as used and generates a new one. </p>
+<p>Call it when a command has used the nonce (Part II Section 19.4.3), for example a PASSKEY write checked against a dynamic passkey, or a manufacturer specific command. The old value is erased before the Security HAL <code>nonce_cb</code> is called once for the new one. If that call fails or returns an invalid value, the next <a class="el" href="#gabc9a155de664038f7f85a3159f07be0b">mtb_pmbus_get_nonce_isr</a> makes a new attempt. The call runs in the caller's ISR context, so <code>nonce_cb</code> must return quickly (see <a class="el" href="group__group__pmbus__trgt__data__structs.html#ga194751c62408412b89fd9d8c5807be58">mtb_pmbus_sec_nonce_cb_t</a>).</p>
+<p>With dynamic passkeys (<a class="el" href="group__group__pmbus__trgt__data__structs.html#af5a9a9987ee0614392ea483b0ca56aca">mtb_pmbus_sec_hal_t::dyn_passkey_cb</a> set) the function only invalidates the nonce and its dynamic passkey and no callback runs in the ISR; <a class="el" href="#ga63abc2ca2e44451ecba88d49252a3a5e">mtb_pmbus_passkey_dyn_process</a> prepares the new ones. The Middleware does that itself after a PASSKEY comparison, so the application calls this function only for other commands that use the nonce.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga63abc2ca2e44451ecba88d49252a3a5e" name="ga63abc2ca2e44451ecba88d49252a3a5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga63abc2ca2e44451ecba88d49252a3a5e">&#9670;&#160;</a></span>mtb_pmbus_passkey_dyn_process()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool mtb_pmbus_passkey_dyn_process </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Prepares the nonce and the dynamic passkey of the instance (Part II Section 19.3.10). </p>
+<p>Call it repeatedly from the main loop (not from an ISR) of an instance with <a class="el" href="group__group__pmbus__trgt__data__structs.html#af5a9a9987ee0614392ea483b0ca56aca">mtb_pmbus_sec_hal_t::dyn_passkey_cb</a> set. It does nothing while nothing is pending. After <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>, after every use of the nonce and after the passkey changed, it</p><ul>
+<li>generates a nonce with the Security HAL <code>nonce_cb</code> (invalid values, Section 19.4.5, are rejected),</li>
+<li>lets <code>dyn_passkey_cb</code> calculate the dynamic passkey that matches it,</li>
+<li>publishes both together. The PMBus ISR only compares the received PASSKEY value with the published dynamic passkey, so no <code>nonce_cb</code> or hash runs in the ISR and SCL is not stretched. The PMBus interrupt is disabled for the copy of the two values only. Until the nonce is published, READ_NONCE answers "Nonce
+Not Ready" (Section 19.4.6) and a PASSKEY write in the Locked state does not match. A result that became outdated while the callbacks ran (the nonce was used meanwhile) is discarded and the next call prepares it again.</li>
+</ul>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><code>true</code> when the nonce and the dynamic passkey are published (or the instance does not use dynamic passkeys), <code>false</code> when a callback failed or the result was outdated: call the function again. </dd></dl>
+
+</div>
+</div>
+<a id="gaf4443676cff10f8eaf8286b6d01d6876" name="gaf4443676cff10f8eaf8286b6d01d6876"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf4443676cff10f8eaf8286b6d01d6876">&#9670;&#160;</a></span>mtb_pmbus_sec_hal_check()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_hal_check </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Checks that the application-supplied Security HAL provides every callback mandated by the compiled Security Level. </p>
+<p>Validates <code>inst-&gt;cfg-&gt;sec_hal</code> is non-NULL, that every callback required at <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga1b01ade4d92f1579e15c2d255d2e5ca5">MTB_PMBUS_SEC_LEVEL</a> 1 is non-NULL and that <a class="el" href="group__group__pmbus__trgt__data__structs.html#a80291e7dc49aa8e2b0ba178ce217f1ac">mtb_pmbus_sec_hal_t::attest_algo_sets</a> is a non-empty subset of <a class="el" href="group__group__pmbus__sec__attest__macro.html#gaad258306cb0b2e5d2aab8a096df8e981">MTB_PMBUS_ATTEST_SETS_VALID_MASK</a>. The optional <code>sec_mem_mfr_cb</code>, <code>act_state_cb</code> and <code>act_mfr_cb</code> fields are never checked. When <code>dyn_passkey_cb</code> is set, it also checks that <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga2d3d86070ab13b9e3786f97ac8be3656">MTB_PMBUS_DYN_PASSKEY_SIZE</a> does not exceed the longest PASSKEY block (the larger of <a class="el" href="group__group__pmbus__access__control__macro.html#ga86f3213382c407435606f8d4f24e4e2c">MTB_PMBUS_PASSKEY_STEALTH_MAX_LEN</a> and the PASSKEY <code>data_size</code>).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a> if the Security HAL configuration is valid, <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if <code class="param">inst</code> is NULL, <code>sec_hal</code> is NULL, any required callback is NULL, <code>attest_algo_sets</code> is 0 or has reserved bits set, or <a class="el" href="group__group__pmbus__trgt__macro__conf.html#ga2d3d86070ab13b9e3786f97ac8be3656">MTB_PMBUS_DYN_PASSKEY_SIZE</a> is larger than the longest PASSKEY block. </dd></dl>
+
+</div>
+</div>
+<a id="gac997a4ebf7e260085997b5eb05d0ca0c" name="gac997a4ebf7e260085997b5eb05d0ca0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac997a4ebf7e260085997b5eb05d0ca0c">&#9670;&#160;</a></span>mtb_pmbus_sec_act_get_status()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t mtb_pmbus_sec_act_get_status </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the Security Action status (Security Memory Map address 0x15, PMBus Part IV Table 12). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>One of the <code>MTB_PMBUS_SEC_ACT_STATUS_*</code> values or a manufacturer defined code.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Thread-safe: a single byte is read. </dd></dl>
+
+</div>
+</div>
+<a id="ga1b56e51c885008800f22b7499d16e2d7" name="ga1b56e51c885008800f22b7499d16e2d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1b56e51c885008800f22b7499d16e2d7">&#9670;&#160;</a></span>mtb_pmbus_sec_act_complete_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_act_complete_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: completes the Security Action that is in progress. </p>
+<p>Use it to finish an action that was left running (a manufacturer handler returned <a class="el" href="group__group__pmbus__sec__act__macro.html#gad99ea47a3c875ae418e6fe8521512fd8">MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS</a>) or to stop an action that hangs: the application's watchdog calls it with <a class="el" href="group__group__pmbus__sec__act__macro.html#gae1e4c27d6f832605e43fdc2e3fdb4d5a">MTB_PMBUS_SEC_ACT_STATUS_WATCHDOG_TIMEOUT</a> (PMBus Part IV Section 7.3). The action status is set to <code class="param">status</code>, the engine accepts the next request sequence and <code>act_state_cb</code> is called with <code>in_progress</code> false.</p>
+<p>The application must not complete an action twice: once the watchdog has ended an action, the handler that was running must be abandoned, otherwise its late completion would end the next action.</p>
+<p>A running attestation (Security Action 0x00) accepts only failure statuses here, for example the watchdog status: a success needs the MAC and ends with <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>.</p>
+<p>A running PSK0 provisioning (Security Action 0x05, <a class="el" href="group__group__pmbus__trgt__data__structs.html#ga81236d8199d61f41a1e7332bca131244">mtb_pmbus_sec_psk0_provision_cb_t</a>) ends here. It accepts <a class="el" href="group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82">MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED</a> or a failure status, no manufacturer success code. Succeeded sets the RAM latch that blocks a second provisioning until the next <a class="el" href="group__group__pmbus__init__func.html#ga58fc671fe346d9586014f301ece3c778">mtb_pmbus_init()</a>; the persistent lock is the job of the application.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">status</td><td>The final status: <a class="el" href="group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82">MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED</a>, a manufacturer defined code or a failure code from Part IV Table 12. <a class="el" href="group__group__pmbus__sec__act__macro.html#ga755662f606b9b2dbc55e21dba9d7348b">MTB_PMBUS_SEC_ACT_STATUS_IDLE</a> and <a class="el" href="group__group__pmbus__sec__act__macro.html#gad99ea47a3c875ae418e6fe8521512fd8">MTB_PMBUS_SEC_ACT_STATUS_IN_PROGRESS</a> are not accepted. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a> if no Security Action is in progress, <code class="param">status</code> is not a final status, or <code class="param">status</code> is a success status that the running action does not accept (an attestation needs the MAC, a PSK0 provisioning accepts only Succeeded). </dd></dl>
+
+</div>
+</div>
+<a id="ga51ab279cf4f66c8799bbbac8ecd9ec8a" name="ga51ab279cf4f66c8799bbbac8ecd9ec8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga51ab279cf4f66c8799bbbac8ecd9ec8a">&#9670;&#160;</a></span>mtb_pmbus_sec_act_complete()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_act_complete </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#ga1b56e51c885008800f22b7499d16e2d7">mtb_pmbus_sec_act_complete_isr</a>. </p>
+<p>Disables the PMBus interrupt while the engine state is updated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">status</td><td>The final status, see <a class="el" href="#ga1b56e51c885008800f22b7499d16e2d7">mtb_pmbus_sec_act_complete_isr</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a>. </dd></dl>
+
+</div>
+</div>
+<a id="gab77f754d28a26c792c92b8a702488035" name="gab77f754d28a26c792c92b8a702488035"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab77f754d28a26c792c92b8a702488035">&#9670;&#160;</a></span>mtb_pmbus_sec_attest_kdf_input_a()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void mtb_pmbus_sec_attest_kdf_input_a </td>
+          <td>(</td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>nonce</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t *</td>          <td class="paramname"><span class="paramname"><em>x_out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Writes the Keyed Hash A input X of the attestation key derivation (Part IV Table 23). </p>
+<p>X = 0001h + <a class="el" href="group__group__pmbus__sec__attest__macro.html#gafe133ced429bb5af6480279d9dd49a47">MTB_PMBUS_ATTEST_KDF_LABEL</a> + 00h + nonce + 0100h, the counter, the label, the separator, the context (nonce) and L = 256 bit, most significant byte first. The ephemeral key of the sets 0 and 4 is mk = HMAC-SHA-256(PSK, X). The Middleware contains no cryptography; the function only arranges bytes.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">nonce</td><td>The nonce, <a class="el" href="group__group__pmbus__sec__attest__macro.html#gae4728586ea8b590dab0e227e2b1163fb">MTB_PMBUS_ATTEST_NONCE_SIZE</a> bytes. Must not be NULL. </td></tr>
+    <tr><td class="paramname">x_out</td><td>Output buffer of <a class="el" href="group__group__pmbus__sec__attest__macro.html#gac2601ad2661cf0adc5126af5b155a750">MTB_PMBUS_ATTEST_KDF_INPUT_A_SIZE</a> bytes. Must not be NULL. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaec08988d6cfc98891636991785140d57" name="gaec08988d6cfc98891636991785140d57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaec08988d6cfc98891636991785140d57">&#9670;&#160;</a></span>mtb_pmbus_sec_attest_complete_isr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_attest_complete_isr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>mac</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>mac_len</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>ISR-safe: ends the attestation that is in progress (Security Action 0x00). </p>
+<p>Call it from the <a class="el" href="group__group__pmbus__trgt__data__structs.html#ga3d6f75d1922e6dedc21e5ac56ba2e53a">mtb_pmbus_sec_attest_cb_t</a> callback or later. With <a class="el" href="group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82">MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED</a> the MAC is written to buffer region 0 at address 0 and the action status becomes Succeeded. With a failure status nothing is written. The MAC length of the sets 0 to 7 is checked: 16 bytes for Keyed Hash B (sets 1 and 5), otherwise 32 bytes (Part IV Table 24). The sets 20 to 23 accept up to <a class="el" href="group__group__pmbus__sec__attest__macro.html#ga3e0218aedca06b6d4ca37fa2b4193ee9">MTB_PMBUS_ATTEST_MAC_MAX_SIZE</a> bytes.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">status</td><td><a class="el" href="group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82">MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED</a> or a failure status of Part IV Table 12. </td></tr>
+    <tr><td class="paramname">mac</td><td>The MAC, used with Succeeded only. </td></tr>
+    <tr><td class="paramname">mac_len</td><td>Length of <code class="param">mac</code> in bytes, used with Succeeded only. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5acce0d6c18a098f3cec4020f1d36ec6c5">MTB_PMBUS_STATUS_SUCCESS</a>, or <a class="el" href="group__group__pmbus__trgt__enums.html#ggacd0443505a96d8e7fb968dbaeb98d9e5abb942ed95de9fe8142e9fa50f20cdbf9">MTB_PMBUS_STATUS_BAD_PARAM</a>. With no attestation in progress or a <code class="param">status</code> that is not final, BAD_PARAM is returned and nothing changes. With <a class="el" href="group__group__pmbus__sec__act__macro.html#ga92379372faadadfc8a97cd8847ecea82">MTB_PMBUS_SEC_ACT_STATUS_SUCCEEDED</a> and a missing MAC, a wrong MAC length or a failing region 0 write, the action ends with <a class="el" href="group__group__pmbus__sec__act__macro.html#gaefb02727be652bf59c96cd6d3fce94a8">MTB_PMBUS_SEC_ACT_STATUS_FAILED</a> and BAD_PARAM is returned. </dd></dl>
+
+</div>
+</div>
+<a id="ga48ef0a4925fdb91f0562c169f0a1184c" name="ga48ef0a4925fdb91f0562c169f0a1184c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga48ef0a4925fdb91f0562c169f0a1184c">&#9670;&#160;</a></span>mtb_pmbus_sec_attest_complete()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__pmbus__trgt__enums.html#gacd0443505a96d8e7fb968dbaeb98d9e5">mtb_pmbus_status_t</a> mtb_pmbus_sec_attest_complete </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group__group__pmbus__trgt__data__structs.html#structmtb__pmbus__stc__t">mtb_pmbus_stc_t</a> *</td>          <td class="paramname"><span class="paramname"><em>inst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>mac</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>mac_len</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Thread-safe variant of <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>. </p>
+<p>Disables the PMBus interrupt while the engine state and region 0 are updated.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inst</td><td>The pointer to the PMBus instance. Must not be NULL. </td></tr>
+    <tr><td class="paramname">status</td><td>See <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>. </td></tr>
+    <tr><td class="paramname">mac</td><td>See <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>. </td></tr>
+    <tr><td class="paramname">mac_len</td><td>See <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>See <a class="el" href="#gaec08988d6cfc98891636991785140d57">mtb_pmbus_sec_attest_complete_isr</a>. </dd></dl>
 
 </div>
 </div>

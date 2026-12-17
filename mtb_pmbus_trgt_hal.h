@@ -83,10 +83,17 @@ typedef struct
 #define MTB_PMBUS_HAL_STATUS_IS_BUSY            CY_RSLT_CREATE(CY_RSLT_TYPE_ERROR, CY_RSLT_MODULE_MIDDLEWARE_PMBUS, 7U)
 #if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
     defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 0U)) || defined(MTB_PMBUS_DOXYGEN)
-/** Wrapper over status one or more mandatory Security Level 0 commands are missing from the
-   command table */
-#define MTB_PMBUS_HAL_STATUS_L0_CMDS_MISSING    CY_RSLT_CREATE(CY_RSLT_TYPE_ERROR, CY_RSLT_MODULE_MIDDLEWARE_PMBUS, 8U)
+/** Wrapper over status one or more mandatory Security Level 0 commands are missing
+   from the command table,  see mtb_pmbus_sec_check_l0_cmds. */
+#define MTB_PMBUS_HAL_STATUS_L0_CMDS_MISSING     CY_RSLT_CREATE(CY_RSLT_TYPE_ERROR, CY_RSLT_MODULE_MIDDLEWARE_PMBUS, 8U)
 #endif /* #if MTB_PMBUS_SUPPORT_SECURITY */
+#if (defined(MTB_PMBUS_SUPPORT_SECURITY) && (MTB_PMBUS_SUPPORT_SECURITY != 0U) && \
+    defined(MTB_PMBUS_SEC_LEVEL) && (MTB_PMBUS_SEC_LEVEL >= 1U)) || defined(MTB_PMBUS_DOXYGEN)
+/** Wrapper over status one or more mandatory Security Level 1 commands are missing
+    from the command table, or SECURITY_BYTE is registered without mandatory PEC,
+    see mtb_pmbus_sec_check_l1_cmds. */
+#define MTB_PMBUS_HAL_STATUS_L1_CMDS_MISSING     CY_RSLT_CREATE(CY_RSLT_TYPE_ERROR, CY_RSLT_MODULE_MIDDLEWARE_PMBUS, 9U)
+#endif /* #if MTB_PMBUS_SEC_LEVEL >= 1U */
 
 /** HAL Configuration structure */
 typedef struct

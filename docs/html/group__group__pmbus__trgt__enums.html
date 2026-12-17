@@ -34,7 +34,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.4.0.2051</span>
+   <div id="projectname">mtb-pmbus<span id="projectnumber">&#160;1.5.0.2203</span>
    </div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
@@ -138,6 +138,8 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591">MTB_PMBUS_STATUS_IS_BUSY</a> = MTB_PMBUS_HAL_STATUS_IS_BUSY
 , <br />
 &#160;&#160;<a class="el" href="#ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a">MTB_PMBUS_STATUS_L0_CMDS_MISSING</a> = MTB_PMBUS_HAL_STATUS_L0_CMDS_MISSING
+, <br />
+&#160;&#160;<a class="el" href="#ggacd0443505a96d8e7fb968dbaeb98d9e5a61897a9000247e720f1efc1e57d03f66">MTB_PMBUS_STATUS_L1_CMDS_MISSING</a> = MTB_PMBUS_HAL_STATUS_L1_CMDS_MISSING
 <br />
  }</td></tr>
 <tr class="memdesc:gacd0443505a96d8e7fb968dbaeb98d9e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Used to return the statuses of most PMBus APIs.  <a href="#gacd0443505a96d8e7fb968dbaeb98d9e5">More...</a><br /></td></tr>
@@ -324,7 +326,9 @@ The mask byte, aligned with the bits of the corresponding status register. </td>
 </td></tr>
 <tr><td class="fieldname"><a id="ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591" name="ggacd0443505a96d8e7fb968dbaeb98d9e5a1beacb4946d6c7d299119d7484bd1591"></a>MTB_PMBUS_STATUS_IS_BUSY&#160;</td><td class="fielddoc"><p>The requested action is aborted as the PMBus instance takes part in communication. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a" name="ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a"></a>MTB_PMBUS_STATUS_L0_CMDS_MISSING&#160;</td><td class="fielddoc"><p>One or more mandatory Security Level 0 commands are missing from the command table. </p>
+<tr><td class="fieldname"><a id="ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a" name="ggacd0443505a96d8e7fb968dbaeb98d9e5a6266ae8d7a41dd535e76095aa873169a"></a>MTB_PMBUS_STATUS_L0_CMDS_MISSING&#160;</td><td class="fielddoc"><p>One or more mandatory Security Level 0 commands are missing from the command table; see <a class="el" href="group__group__pmbus__sec__func.html#gad204380eb4c5000f11fe656d508be713">mtb_pmbus_sec_check_l0_cmds</a>. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ggacd0443505a96d8e7fb968dbaeb98d9e5a61897a9000247e720f1efc1e57d03f66" name="ggacd0443505a96d8e7fb968dbaeb98d9e5a61897a9000247e720f1efc1e57d03f66"></a>MTB_PMBUS_STATUS_L1_CMDS_MISSING&#160;</td><td class="fielddoc"><p>One or more mandatory Security Level 1 commands are missing from the command table, or SECURITY_BYTE is registered without mandatory PEC; see <a class="el" href="group__group__pmbus__sec__func.html#ga2045f5541dd91afbc3c04aad322e1680">mtb_pmbus_sec_check_l1_cmds</a>. </p>
 </td></tr>
 </table>
 
@@ -357,7 +361,7 @@ The mask byte, aligned with the bits of the corresponding status register. </td>
 <p>ACCESS_CONTROL writes are blocked. Only accepting passkey write attempts for unlock. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ggaf8b939707aa3cb72ecfc2bc82bf9d968abb643b82a555798020f077df95b98507" name="ggaf8b939707aa3cb72ecfc2bc82bf9d968abb643b82a555798020f077df95b98507"></a>MTB_PMBUS_PASSKEY_ST_LOCKED_OUT&#160;</td><td class="fielddoc"><p>Fail count reached <code>MTB_PMBUS_PASSKEY_MAX_FAIL_CNT</code>. </p>
-<p>All passkey writes are silently ACKed. State is permanently frozen until power cycle. </p>
+<p>All passkey writes with a block count of 2 or more are ACKed without an error event; 0 and 1 stay NACKed (Part II 19.3.7, 19.3.9). The command callback events are still delivered. State is permanently frozen until power cycle. </p>
 </td></tr>
 </table>
 
@@ -406,7 +410,7 @@ The mask byte, aligned with the bits of the corresponding status register. </td>
 <tr><td class="fieldname"><a id="gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef" name="gga58111478da7ce36de344157aba68a84aab16ca94792a17019ae2679d9acc18fef"></a>MTB_PMBUS_QUICK_CMD_WR_EVENT&#160;</td><td class="fielddoc"><p>Quick command event with Write bit. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga58111478da7ce36de344157aba68a84aae5d1e72797b1b827cc9ab8f21c05527a" name="gga58111478da7ce36de344157aba68a84aae5d1e72797b1b827cc9ab8f21c05527a"></a>MTB_PMBUS_RECEIVE_BYTE_EVENT&#160;</td><td class="fielddoc"><p>Receive byte is requested by the controller. </p>
-<p>Use this event to update data byte before sending. This event is triggered in two cases: when the controller requests the Receive byte or when the controller sends Quick command with Read bit. Use <a class="el" href="#gga58111478da7ce36de344157aba68a84aa44bf3f13c5bb9e316fd8c59e54102f29">MTB_PMBUS_RECEIVE_BYTE_CMPLT_EVENT</a> to determine if the controller requests Receive byte or Quick command is executed. </p>
+<p>Use this event to set the byte to send with <a class="el" href="group__group__pmbus__miscellaneous__func.html#ga6041de297f41503206c849f2c4adc393">mtb_pmbus_set_received_byte</a>. This event is triggered in two cases: when the controller requests the Receive byte or when the controller sends Quick command with Read bit. Use <a class="el" href="#gga58111478da7ce36de344157aba68a84aa44bf3f13c5bb9e316fd8c59e54102f29">MTB_PMBUS_RECEIVE_BYTE_CMPLT_EVENT</a> to determine if the controller requests Receive byte or Quick command is executed. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="gga58111478da7ce36de344157aba68a84aa44bf3f13c5bb9e316fd8c59e54102f29" name="gga58111478da7ce36de344157aba68a84aa44bf3f13c5bb9e316fd8c59e54102f29"></a>MTB_PMBUS_RECEIVE_BYTE_CMPLT_EVENT&#160;</td><td class="fielddoc"><p>Receive byte protocol is executed. </p>
 </td></tr>
